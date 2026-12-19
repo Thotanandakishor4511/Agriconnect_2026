@@ -61,6 +61,7 @@ import {
   useQueriesList,
   useRefresh,
   useTodayAttendance,
+  useVillages,
   useVisitReports,
   useVisitSchedules,
 } from './hooks';
@@ -134,8 +135,8 @@ export function StaffLoginScreen({
   const hydrated = useAuthStore((s) => s.hydrated);
   const profile = useAuthStore((s) => s.profile);
   const setProfile = useAuthStore((s) => s.setProfile);
-  const [identifier, setIdentifier] = useState(demoEmail);
-  const [password, setPassword] = useState(demoPassword);
+  const [identifier, setIdentifier] = useState(isDemoMode ? demoEmail : '');
+  const [password, setPassword] = useState(isDemoMode ? demoPassword : '');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
@@ -202,31 +203,39 @@ export function StaffLoginScreen({
         <ScrollView contentContainerStyle={styles.loginBody} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.loginCard}>
             <Text style={typography.h2}>{ROLE_LABELS[role]} sign in</Text>
-            <Text style={[typography.small, { marginTop: 3, marginBottom: 14 }]}>Use your work account. Demo accounts are pre-filled below.</Text>
+            <Text style={[typography.small, { marginTop: 3, marginBottom: 14 }]}>
+              {isDemoMode
+                ? 'Use your work account. Demo accounts are pre-filled below.'
+                : 'Use the work email or mobile number and password created for you by the branch admin.'}
+            </Text>
             {banner ? (
               <View style={styles.loginBanner}>
                 <Ionicons name="information-circle" size={17} color={colors.info} />
                 <Text style={{ flex: 1, fontSize: 12.5, color: colors.info, lineHeight: 17 }}>{banner}</Text>
               </View>
             ) : null}
-            <TextField label="Email or mobile number" required icon="person-outline" value={identifier} onChangeText={setIdentifier} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" error={errors.identifier} placeholder="name@agriconnect.demo" />
+            <TextField label="Email or mobile number" required icon="person-outline" value={identifier} onChangeText={setIdentifier} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" error={errors.identifier} placeholder={isDemoMode ? 'name@agriconnect.demo' : 'name@example.com'} />
             <TextField label="Password" required icon="lock-closed-outline" value={password} onChangeText={setPassword} secureTextEntry placeholder="Your password" error={errors.password} hint={isDemoMode ? `Demo password: ${demoPassword}` : undefined} />
             <Button title="Sign in" icon="log-in-outline" onPress={() => void signIn()} loading={busy} />
 
-            <View style={styles.pressCard}>
-              <Text style={styles.pressTitle}>Demo credentials</Text>
-              <Pressable onPress={() => { setIdentifier(demoEmail); setPassword(demoPassword); setErrors({}); }} style={styles.credRow}>
-                <Ionicons name="mail-outline" size={16} color={colors.primary} />
-                <Text style={styles.credText}>
-                  {demoEmail} · <Text style={{ fontWeight: '800', color: colors.text }}>{demoPassword}</Text>
+            {isDemoMode ? (
+              <View style={styles.pressCard}>
+                <Text style={styles.pressTitle}>Demo credentials</Text>
+                <Pressable onPress={() => { setIdentifier(demoEmail); setPassword(demoPassword); setErrors({}); }} style={styles.credRow}>
+                  <Ionicons name="mail-outline" size={16} color={colors.primary} />
+                  <Text style={styles.credText}>
+                    {demoEmail} · <Text style={{ fontWeight: '800', color: colors.text }}>{demoPassword}</Text>
+                  </Text>
+                </Pressable>
+                <Text style={[typography.small, { marginTop: 2 }]}>
+                  Farmers sign in with mobile OTP ({MOCK_OTP}) in the Farmer app. Admin uses the web dashboard.
                 </Text>
-              </Pressable>
-              <Text style={[typography.small, { marginTop: 2 }]}>
-                {isDemoMode
-                  ? `Farmers sign in with mobile OTP (${MOCK_OTP}) in the Farmer app. Admin uses the web dashboard.`
-                  : 'Use the account created in your Supabase project with this demo password.'}
+              </View>
+            ) : (
+              <Text style={[typography.small, { marginTop: 12 }]}>
+                No account yet? Ask your branch admin to add you from the Admin Console → Team &amp; users.
               </Text>
-            </View>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -942,8 +951,22 @@ export function StaffVisitsScreen({ allowGenerate = false }: { allowGenerate?: b
   const profile = useProfile();
   const { refreshing, onRefresh } = useRefresh();
   const [tab, setTab] = useState<'upcoming' | 'done' | 'reports'>('upcoming');
-  const schedules = useVisitSchedules({ profileId: profile.id, role: profile.role, limit: 120 });
-  const reports = useVisitReports({ profileId: profile.id, limit: 50 });
+  // Visit schedules belong to the agronomist who performs them. Channel partners
+  // get a read-only view of the visits planned across their assigned villages.
+  const isChannelPartner = profile.role === 'channel_partner';
+  const villages = useVillages();
+  const cpVillageIds = useMemo(
+    () => (villages.data ?? []).filter((v) => v.assigned_channel_partner_id === profile.id).map((v) => v.id),
+    [villages.data, profile.id],
+  );
+  const scheduleScope = isChannelPartner
+    ? { villageIds: cpVillageIds }
+    : { profileId: profile.id, role: profile.role };
+  const reportScope = isChannelPartner
+    ? { villageIds: cpVillageIds }
+    : { profileId: profile.id, role: profile.role };
+  const schedules = useVisitSchedules({ ...scheduleScope, limit: 120 }, !isChannelPartner || !villages.isLoading);
+  const reports = useVisitReports({ ...reportScope, limit: 50 }, !isChannelPartner || !villages.isLoading);
   const generate = useApiMutation(() => getApi().visits.generateTimetable(profile.id, 14), {
     onSuccess: (count) => toast(count > 0 ? `${count} new village visits scheduled (1 village per day)` : 'Timetable is already up to date', 'success'),
   });
@@ -996,7 +1019,7 @@ export function StaffVisitsScreen({ allowGenerate = false }: { allowGenerate?: b
                   ) : null}
                   <ScheduleCard
                     schedule={s}
-                    onComplete={s.status !== 'completed' ? () => router.push(`/visit/${s.id}` as Href) : undefined}
+                    onComplete={!isChannelPartner && s.status !== 'completed' ? () => router.push(`/visit/${s.id}` as Href) : undefined}
                   />
                 </View>
               );
@@ -1099,6 +1122,15 @@ export function StaffVisitCompleteScreen() {
       <Screen>
         <TopBar title="Complete visit" profileId={profile.id} onBack={() => router.back()} showCart={false} />
         <SkeletonList count={2} height={120} />
+      </Screen>
+    );
+  }
+
+  if (profile.role === 'channel_partner') {
+    return (
+      <Screen>
+        <TopBar title="Complete visit" profileId={profile.id} onBack={() => router.back()} showCart={false} />
+        <ErrorState title="Not available" message="Village visits are completed and reported by the assigned agronomist." onRetry={() => router.back()} />
       </Screen>
     );
   }

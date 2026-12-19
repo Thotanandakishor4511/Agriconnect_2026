@@ -5,6 +5,10 @@ import { Providers } from '@/components/providers';
 export const metadata: Metadata = {
   title: 'AgriConnect Admin Console',
   description: 'Farmers Digital Marketplace & Agriculture Management Platform — admin console for orders, inventory, commissions, field teams and reports.',
+  icons: {
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
+    shortcut: '/icon.svg',
+  },
 };
 
 export const viewport: Viewport = {

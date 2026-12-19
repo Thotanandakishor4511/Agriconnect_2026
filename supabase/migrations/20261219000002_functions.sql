@@ -439,16 +439,30 @@ begin
   v_prev := v_order.status;
   v_is_final := p_status in ('delivered', 'payment_pending', 'payment_confirmed');
 
-  -- Finalisation: consume reserved stock, deduct ledger and create commissions
+  -- Persist the new status before calculating commission so the commission function
+  -- sees the order as delivered / payment-confirmed.
+  update public.orders
+     set status = p_status,
+         is_on_hold = (p_status = 'on_hold'),
+         payment_status = case
+           when p_status in ('delivered', 'payment_confirmed') or p_payment_collected is true then 'collected'::public.payment_status
+           else payment_status
+         end
+   where id = p_order_id;
+
+  -- Finalisation: consume reserved stock once and create commissions
   if v_is_final then
-    for v_item in select * from public.order_items where order_id = p_order_id loop
-      update public.inventory
-         set reserved_qty = greatest(0, reserved_qty - v_item.qty),
-             updated_at = now()
-       where variant_id = v_item.variant_id;
-      insert into public.stock_ledger (variant_id, type, qty, order_id, note, created_by)
-      values (v_item.variant_id, 'deducted', v_item.qty, p_order_id, 'Deducted on delivery of ' || v_order.order_no, v_actor);
-    end loop;
+    -- A payment_pending -> payment_confirmed transition must not deduct stock twice.
+    if v_prev not in ('delivered', 'payment_pending', 'payment_confirmed') then
+      for v_item in select * from public.order_items where order_id = p_order_id loop
+        update public.inventory
+           set reserved_qty = greatest(0, reserved_qty - v_item.qty),
+               updated_at = now()
+         where variant_id = v_item.variant_id;
+        insert into public.stock_ledger (variant_id, type, qty, order_id, note, created_by)
+        values (v_item.variant_id, 'deducted', v_item.qty, p_order_id, 'Deducted on delivery of ' || v_order.order_no, v_actor);
+      end loop;
+    end if;
     perform public.calculate_commission(p_order_id);
   end if;
 
@@ -465,15 +479,6 @@ begin
               'Released on ' || case when p_status = 'rejected' then 'rejection' else 'cancellation' end || ' of ' || v_order.order_no, v_actor);
     end loop;
   end if;
-
-  update public.orders
-     set status = p_status,
-         is_on_hold = (p_status = 'on_hold'),
-         payment_status = case
-           when p_status in ('delivered', 'payment_confirmed') or p_payment_collected is true then 'collected'::public.payment_status
-           else payment_status
-         end
-   where id = p_order_id;
 
   v_note := coalesce(nullif(trim(p_note), ''),
     case when v_actor_profile.role = 'farmer' and p_status = 'cancelled' then 'Cancellation requested by farmer'

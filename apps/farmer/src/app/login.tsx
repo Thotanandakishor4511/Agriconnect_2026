@@ -14,7 +14,7 @@ import {
   otpSchema,
   phoneSchema,
 } from '@agriconnect/shared';
-import { getApi } from '@agriconnect/supabase';
+import { getApi, isDemoMode } from '@agriconnect/supabase';
 import {
   Button,
   SegmentedTabs,
@@ -40,11 +40,11 @@ export default function LoginScreen() {
 
   const [mode, setMode] = useState<'otp' | 'password'>('otp');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
-  const [phone, setPhone] = useState(DEMO_PHONE);
+  const [phone, setPhone] = useState(isDemoMode ? DEMO_PHONE : '');
   const [otpPhone, setOtpPhone] = useState('');
   const [code, setCode] = useState('');
-  const [identifier, setIdentifier] = useState(DEMO_EMAIL);
-  const [password, setPassword] = useState('Demo@123');
+  const [identifier, setIdentifier] = useState(isDemoMode ? DEMO_EMAIL : '');
+  const [password, setPassword] = useState(isDemoMode ? 'Demo@123' : '');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
@@ -63,7 +63,11 @@ export default function LoginScreen() {
     setOtpPhone(normalizePhone(phone));
     setCode('');
     setStep('otp');
-    setBanner(`Demo mode sends no SMS. Use OTP ${MOCK_OTP} to continue.`);
+    setBanner(
+      isDemoMode
+        ? `Demo mode sends no SMS. Use OTP ${MOCK_OTP} to continue.`
+        : `No SMS is sent in this demo. Use verification code ${MOCK_OTP} to continue.`,
+    );
   };
 
   const verifyOtp = async () => {
@@ -192,7 +196,7 @@ export default function LoginScreen() {
                   keyboardType="number-pad"
                   maxLength={10}
                   error={errors.phone}
-                  hint="We'll send a 6-digit verification code (demo OTP: 123456)."
+                  hint={isDemoMode ? `We'll send a 6-digit verification code (demo OTP: ${MOCK_OTP}).` : `A 6-digit verification code (demo OTP: ${MOCK_OTP}).`}
                 />
                 <Button title="Send OTP" icon="chatbubble-ellipses-outline" onPress={sendOtp} />
               </>
@@ -219,12 +223,16 @@ export default function LoginScreen() {
                   keyboardType="number-pad"
                   maxLength={6}
                   error={errors.code}
-                  hint={`Use ${MOCK_OTP} for any demo number. An unknown number will continue to registration.`}
+                  hint={
+                    isDemoMode
+                      ? `Use ${MOCK_OTP} for any demo number. An unknown number will continue to registration.`
+                      : `Enter ${MOCK_OTP}. A new number will continue to registration.`
+                  }
                   inputStyle={{ letterSpacing: 6, fontSize: 18, fontWeight: '800' }}
                 />
                 <Button title="Verify & continue" icon="checkmark-circle-outline" onPress={verifyOtp} loading={busy} />
                 <Pressable onPress={() => setCode(MOCK_OTP)} style={{ marginTop: 10, alignSelf: 'center' }}>
-                  <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 13 }}>Fill demo OTP ({MOCK_OTP})</Text>
+                  <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 13 }}>Fill OTP ({MOCK_OTP})</Text>
                 </Pressable>
               </>
             ) : null}
@@ -237,7 +245,7 @@ export default function LoginScreen() {
                   icon="person-outline"
                   value={identifier}
                   onChangeText={setIdentifier}
-                  placeholder="e.g. ramesh.farmer@agriconnect.demo"
+                  placeholder={isDemoMode ? 'e.g. ramesh.farmer@agriconnect.demo' : 'Mobile number or email'}
                   autoCapitalize="none"
                   autoCorrect={false}
                   keyboardType="email-address"
@@ -258,24 +266,26 @@ export default function LoginScreen() {
             ) : null}
           </View>
 
-          <View style={styles.pressCard}>
-            <Text style={styles.pressTitle}>Press card · Demo credentials</Text>
-            <Pressable onPress={() => { setMode('otp'); setStep('phone'); setPhone(DEMO_PHONE); }} style={styles.credRow}>
-              <Ionicons name="phone-portrait-outline" size={16} color={colors.primary} />
-              <Text style={styles.credText}>
-                OTP login: <Text style={styles.credStrong}>{DEMO_PHONE}</Text> · OTP <Text style={styles.credStrong}>{MOCK_OTP}</Text>
+          {isDemoMode ? (
+            <View style={styles.pressCard}>
+              <Text style={styles.pressTitle}>Press card · Demo credentials</Text>
+              <Pressable onPress={() => { setMode('otp'); setStep('phone'); setPhone(DEMO_PHONE); }} style={styles.credRow}>
+                <Ionicons name="phone-portrait-outline" size={16} color={colors.primary} />
+                <Text style={styles.credText}>
+                  OTP login: <Text style={styles.credStrong}>{DEMO_PHONE}</Text> · OTP <Text style={styles.credStrong}>{MOCK_OTP}</Text>
+                </Text>
+              </Pressable>
+              <Pressable onPress={() => { setMode('password'); setIdentifier(DEMO_EMAIL); setPassword('Demo@123'); }} style={styles.credRow}>
+                <Ionicons name="mail-outline" size={16} color={colors.primary} />
+                <Text style={styles.credText}>
+                  Password login: <Text style={styles.credStrong}>{DEMO_EMAIL}</Text> · <Text style={styles.credStrong}>Demo@123</Text>
+                </Text>
+              </Pressable>
+              <Text style={[typography.small, { marginTop: 4 }]}>
+                Other seeded farmers use 9830000002 … 9830000008. Try an unused number like 9876543210 to see registration.
               </Text>
-            </Pressable>
-            <Pressable onPress={() => { setMode('password'); setIdentifier(DEMO_EMAIL); setPassword('Demo@123'); }} style={styles.credRow}>
-              <Ionicons name="mail-outline" size={16} color={colors.primary} />
-              <Text style={styles.credText}>
-                Password login: <Text style={styles.credStrong}>{DEMO_EMAIL}</Text> · <Text style={styles.credStrong}>Demo@123</Text>
-              </Text>
-            </Pressable>
-            <Text style={[typography.small, { marginTop: 4 }]}>
-              Other seeded farmers use 9830000002 … 9830000008. Try an unused number like 9876543210 to see registration.
-            </Text>
-          </View>
+            </View>
+          ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </View>

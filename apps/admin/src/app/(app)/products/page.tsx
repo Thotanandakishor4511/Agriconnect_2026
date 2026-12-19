@@ -36,7 +36,7 @@ export default function ProductsPage() {
   const [brandFilter, setBrandFilter] = useState('');
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<ProductListItem | null>(null);
-  const [packsFor, setPacksFor] = useState<ProductListItem | null>(null);
+  const [packsForId, setPacksForId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const products = useQuery({ queryKey: ['products', 'admin'], queryFn: () => api.catalog.listProducts({ includeInactive: true }) });
@@ -46,6 +46,7 @@ export default function ProductsPage() {
   const all = products.data ?? [];
   const cats = categories.data ?? [];
   const brs = brands.data ?? [];
+  const packsFor = packsForId ? all.find((p) => p.id === packsForId) ?? null : null;
 
   const filtered = useMemo(
     () => all.filter((p) => (categoryFilter ? p.category_id === categoryFilter : true)).filter((p) => (brandFilter ? p.brand_id === brandFilter : true)),
@@ -172,7 +173,7 @@ export default function ProductsPage() {
             <Button variant="outline" size="sm" onClick={() => setEditing(row.original)}>
               <Pencil className="size-3.5" /> Edit
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setPacksFor(row.original)}>
+            <Button variant="outline" size="sm" onClick={() => setPacksForId(row.original.id)}>
               <Layers className="size-3.5" /> Packs
             </Button>
             <Button variant={row.original.is_active ? 'dangerOutline' : 'secondary'} size="sm" loading={busyId === row.original.id} onClick={() => void toggleActive(row.original)}>
@@ -282,7 +283,7 @@ export default function ProductsPage() {
       )}
 
       <ProductFormDialog
-        key={editing?.id ?? (formOpen ? 'new' : 'closed')}
+        key={editing ? `edit-${editing.id}` : formOpen ? 'create-open' : 'create-closed'}
         open={formOpen || !!editing}
         product={editing ?? undefined}
         categories={cats}
@@ -299,9 +300,9 @@ export default function ProductsPage() {
       />
 
       <VariantsDialog
-        key={packsFor?.id ?? 'closed'}
+        key={packsForId ? `packs-${packsForId}` : 'packs-closed'}
         product={packsFor}
-        onClose={() => setPacksFor(null)}
+        onClose={() => setPacksForId(null)}
         onChanged={() => void refresh()}
       />
     </div>

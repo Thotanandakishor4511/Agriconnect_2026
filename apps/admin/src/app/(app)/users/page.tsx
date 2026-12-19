@@ -14,7 +14,7 @@ import {
   type UserRow,
   type VillageRow,
 } from '@agriconnect/shared';
-import { api } from '@/lib/api';
+import { api, isDemoMode } from '@/lib/api';
 import { DataTable, type AdminColumn } from '@/components/data-table';
 import { Avatar, Badge, Button, Card, Checkbox, Dialog, Field, Input, PageHeader, Select, Tabs } from '@/components/ui';
 import { RolePill } from '@/components/badges';
@@ -193,7 +193,11 @@ export default function UsersPage() {
               { value: 'farmer', label: 'Farmers', count: counts.farmer ?? 0 },
             ]}
           />
-          <span className="text-[11px] font-semibold text-ink-muted">Demo password for new staff: Demo@123</span>
+          <span className="text-[11px] font-semibold text-ink-muted">
+            {isDemoMode
+              ? 'Demo password for new staff: Demo@123'
+              : 'New staff sign in with the email and initial password you set'}
+          </span>
         </div>
         <DataTable
           data={filtered}
@@ -208,6 +212,7 @@ export default function UsersPage() {
       </Card>
 
       <UserFormDialog
+        key={createOpen ? 'create-open' : 'create-closed'}
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         villages={villages.data ?? []}
@@ -217,7 +222,7 @@ export default function UsersPage() {
         }}
       />
       <UserFormDialog
-        key={editUser?.id ?? 'none'}
+        key={editUser ? `edit-${editUser.id}` : 'edit-closed'}
         open={!!editUser}
         user={editUser ?? undefined}
         onClose={() => setEditUser(null)}
@@ -228,7 +233,7 @@ export default function UsersPage() {
         }}
       />
       <AgronomistVillagesDialog
-        key={villagesUser?.id ?? 'none'}
+        key={villagesUser ? `villages-${villagesUser.id}` : 'villages-closed'}
         user={villagesUser}
         villages={villages.data ?? []}
         onClose={() => setVillagesUser(null)}
@@ -261,7 +266,7 @@ function UserFormDialog({
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [role, setRole] = useState<'channel_partner' | 'agronomist'>(user?.role === 'agronomist' ? 'agronomist' : 'channel_partner');
-  const [password, setPassword] = useState('Demo@123');
+  const [password, setPassword] = useState(isDemoMode ? 'Demo@123' : '');
   const [villageIds, setVillageIds] = useState<string[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
@@ -280,6 +285,8 @@ function UserFormDialog({
 
   const submit = async () => {
     setBanner(null);
+    // The Edge Function validates and provisions the account; keep client-side
+    // checks for fast feedback (password min length is enforced by the schema).
     if (editing && user) {
       if (fullName.trim().length < 3) {
         setErrors({ full_name: 'Full name must be at least 3 characters' });
@@ -343,7 +350,11 @@ function UserFormDialog({
         if (!o) onClose();
       }}
       title={editing ? `Edit ${user?.full_name}` : 'Add staff user'}
-      description={editing ? 'Update basic profile details. Villages for agronomists are managed separately.' : 'Channel partners and agronomists can log in immediately with the email and password you set.'}
+      description={
+        editing
+          ? 'Update basic profile details. Villages for agronomists are managed separately.'
+          : 'Channel partners and agronomists can log in immediately with the email and password you set in Supabase Auth.'
+      }
       size="lg"
       footer={
         <>
@@ -362,7 +373,7 @@ function UserFormDialog({
           <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Kavita Deshmukh" error={errors.full_name} autoFocus />
         </Field>
         <Field label="Work email" required error={errors.email}>
-          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@agriconnect.demo" error={errors.email} />
+          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isDemoMode ? 'name@agriconnect.demo' : 'name@example.com'} error={errors.email} />
         </Field>
         <Field label="Mobile number" required error={errors.phone}>
           <Input value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))} placeholder="10-digit mobile" error={errors.phone} inputMode="numeric" />
@@ -376,7 +387,7 @@ function UserFormDialog({
               </Select>
             </Field>
             <Field label="Initial password" required error={errors.password} hint="Share this with the staff member. Minimum 6 characters.">
-              <Input value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
+              <Input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 6 characters" error={errors.password} autoComplete="new-password" />
             </Field>
           </>
         ) : (

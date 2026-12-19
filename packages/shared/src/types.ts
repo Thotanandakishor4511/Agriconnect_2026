@@ -486,6 +486,8 @@ export interface RegisterFarmerInput {
   full_name: string;
   phone: string;
   email?: string;
+  /** Required for real-mode self-registration (email + password sign-in). */
+  password?: string;
   village_id: string;
   address: string;
   pincode: string;

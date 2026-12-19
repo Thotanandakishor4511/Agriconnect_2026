@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { normalizePhone, registrationSchema } from '@agriconnect/shared';
-import { getApi } from '@agriconnect/supabase';
+import { getApi, isDemoMode } from '@agriconnect/supabase';
 import {
   Banner,
   Button,
@@ -35,6 +35,7 @@ export default function RegisterScreen() {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState(normalizePhone(params.phone ?? ''));
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [villageId, setVillageId] = useState('');
   const [address, setAddress] = useState('');
   const [pincode, setPincode] = useState('');
@@ -56,10 +57,27 @@ export default function RegisterScreen() {
   const toggleCrop = (id: string) => setCropIds((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
 
   const submit = async () => {
-    const parsed = registrationSchema.safeParse({ full_name: fullName, phone, email, village_id: villageId, address, pincode, photo_url: null });
+    const fullNameValue = fullName.trim();
+    const emailValue = email.trim();
+    const parsed = registrationSchema.safeParse({
+      full_name: fullName,
+      phone,
+      email: emailValue,
+      village_id: villageId,
+      address,
+      pincode,
+      photo_url: null,
+    });
+    const map: Record<string, string> = {};
     if (!parsed.success) {
-      const map: Record<string, string> = {};
       for (const issue of parsed.error.issues) map[String(issue.path[0])] = issue.message;
+    }
+    if (!isDemoMode) {
+      if (!emailValue) map.email = 'Email is required to create your password login';
+      if (password.length < 6) map.password = 'Password must be at least 6 characters';
+      else if (password.length > 72) map.password = 'Password must be at most 72 characters';
+    }
+    if (Object.keys(map).length) {
       setErrors(map);
       return;
     }
@@ -68,16 +86,22 @@ export default function RegisterScreen() {
     setBusy(true);
     try {
       const profile = await getApi().auth.registerFarmer({
-        full_name: parsed.data.full_name.trim(),
-        phone: normalizePhone(parsed.data.phone),
-        email: parsed.data.email || undefined,
-        village_id: parsed.data.village_id,
-        address: parsed.data.address.trim(),
-        pincode: parsed.data.pincode,
+        full_name: fullNameValue,
+        phone: normalizePhone(phone),
+        email: emailValue || undefined,
+        password: isDemoMode ? undefined : password,
+        village_id: villageId,
+        address: address.trim(),
+        pincode,
         crop_ids: cropIds,
       });
       setProfile(profile);
-      toast('Welcome to AgriConnect! Your farmer profile is ready.', 'success');
+      toast(
+        isDemoMode
+          ? 'Welcome to AgriConnect! Your farmer profile is ready.'
+          : 'Welcome to AgriConnect! You are signed in — use your email + password or mobile OTP next time.',
+        'success',
+      );
       router.replace('/(tabs)' as Href);
     } catch (e) {
       setBanner(errorMessage(e));
@@ -120,7 +144,33 @@ export default function RegisterScreen() {
         />
         <TextArea label="Address" required value={address} onChangeText={setAddress} placeholder="House / Gat number, landmark, post office" error={errors.address} />
         <TextField label="Pincode" required icon="navigate-outline" value={pincode} onChangeText={(t) => setPincode(t.replace(/[^0-9]/g, '').slice(0, 6))} keyboardType="number-pad" maxLength={6} placeholder="6-digit pincode" error={errors.pincode} />
-        <TextField label="Email (optional)" icon="mail-outline" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholder="you@example.com" error={errors.email} />
+        <TextField
+          label={isDemoMode ? 'Email (optional)' : 'Email'}
+          required={!isDemoMode}
+          icon="mail-outline"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          placeholder="you@example.com"
+          error={errors.email}
+          hint={isDemoMode ? undefined : 'You will sign in with this email and password.'}
+        />
+        {!isDemoMode ? (
+          <TextField
+            label="Create password"
+            required
+            icon="lock-closed-outline"
+            value={password}
+            onChangeText={setPassword}
+            placeholder="Minimum 6 characters"
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            error={errors.password}
+            hint="You can also sign in later with your mobile number + OTP."
+          />
+        ) : null}
       </Card>
 
       <Text style={[typography.h3, { marginTop: spacing.lg }]}>Crops grown this season</Text>
@@ -132,7 +182,11 @@ export default function RegisterScreen() {
       </View>
 
       <Button title="Create profile & continue" icon="checkmark-circle-outline" onPress={submit} loading={busy} style={{ marginTop: spacing.lg }} />
-      <Text style={[typography.small, { textAlign: 'center', marginTop: 10 }]}>By continuing you agree to use AgriConnect for demo purposes.</Text>
+      <Text style={[typography.small, { textAlign: 'center', marginTop: 10 }]}>
+        {isDemoMode
+          ? 'By continuing you agree to use AgriConnect for demo purposes.'
+          : 'Your details are stored securely in Supabase and used for orders and advisory support.'}
+      </Text>
     </Screen>
   );
 }

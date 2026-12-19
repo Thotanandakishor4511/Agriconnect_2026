@@ -1,9 +1,6 @@
 import {
-  ADMIN_PASSWORD,
-  DEMO_PASSWORD,
   FALLBACK_PRODUCT_IMAGE,
   MOCK_OTP,
-  getCurrentSeason,
   normalizePhone,
   round2,
   stockStatusFor,
@@ -40,6 +37,7 @@ import {
   fetchProfiles,
   fetchVillages,
   indexById,
+  invokeEdge,
   lower,
   maybe,
   unwrap,
@@ -58,7 +56,22 @@ export function createCoreApi(sb: AgriSupabaseClient): CoreApi {
 
   const signInViaAuth = async (email: string, password: string): Promise<void> => {
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(authErrorMessage(error.message));
+  };
+
+  const fetchOwnProfileAfterSignIn = async (): Promise<Profile> => {
+    const { data } = await sb.auth.getSession();
+    const userId = data.session?.user?.id;
+    const fresh = userId ? await fetchProfile(userId) : null;
+    if (!fresh) {
+      await sb.auth.signOut();
+      throw new Error('Your account profile could not be loaded. Contact the branch admin.');
+    }
+    if (!fresh.is_active) {
+      await sb.auth.signOut();
+      throw new Error('Your account has been deactivated. Please contact the branch admin.');
+    }
+    return fresh;
   };
 
   const auth: CoreApi['auth'] = {
@@ -89,25 +102,63 @@ export function createCoreApi(sb: AgriSupabaseClient): CoreApi {
     },
 
     async signInWithPassword(identifier, password) {
-      const key = identifier.trim().toLowerCase();
-      const phone = normalizePhone(identifier);
-      const profile = key.includes('@')
-        ? await maybe<Profile>(sb.from('profiles').select('*').eq('email', key).maybeSingle())
-        : phone.length === 10
-          ? await maybe<Profile>(sb.from('profiles').select('*').eq('phone', phone).maybeSingle())
-          : null;
-      if (!profile) throw new Error('No account found with these credentials');
-      if (!profile.is_active) throw new Error('Your account has been deactivated. Please contact the branch admin.');
-      try {
-        await signInViaAuth(profile.phone ? `${profile.phone}@otp.agriconnect.demo` : key, password);
-      } catch {
-        // Fall back to the literal email (for auth users created outside the seed).
-        await signInViaAuth(key, password).catch(() => {
-          throw new Error('Incorrect password. Try the demo credentials listed on the login screen.');
-        });
+      const key = identifier.trim();
+      const emailInput = key.toLowerCase();
+
+      if (key.includes('@')) {
+        await signInViaAuth(emailInput, password);
+        return fetchOwnProfileAfterSignIn();
       }
-      const { data } = await sb.auth.getSession();
-      const fresh = data.session?.user ? await fetchProfile(data.session.user.id) : null;
+
+      // Mobile sign-in: resolve the account's login email through the auth
+      // gateway (profiles are not readable by anonymous clients under RLS).
+      const phone = normalizePhone(key);
+      if (phone.length !== 10) throw new Error('Enter a valid 10-digit mobile number or email');
+      const lookup = await invokeEdge<PhoneLookup>(sb, 'farmer-auth', { action: 'lookup', phone });
+      if (!lookup?.exists || !lookup.profile) {
+        throw new Error('No account found with this mobile number. Check the number or register first.');
+      }
+      if (!lookup.profile.is_active) {
+        throw new Error('Your account has been deactivated. Please contact the branch admin.');
+      }
+      const profileEmail = lookup.profile.email?.trim().toLowerCase();
+      const syntheticEmail = `${phone}@otp.agriconnect.demo`;
+      const candidates = Array.from(new Set([profileEmail, syntheticEmail].filter((v): v is string => !!v)));
+      let lastError: unknown = null;
+      for (const email of candidates) {
+        try {
+          await signInViaAuth(email, password);
+          return await fetchOwnProfileAfterSignIn();
+        } catch (e) {
+          lastError = e;
+          // Only try the synthetic login email when the profile has another email
+          // (e.g. a staff-registered farmer whose optional email differs from auth).
+          if (candidates.length === 1) break;
+        }
+      }
+      throw lastError instanceof Error ? lastError : new Error('Sign in failed');
+    },
+
+    async lookupPhone(phone): Promise<PhoneLookup> {
+      return invokeEdge<PhoneLookup>(sb, 'farmer-auth', { action: 'lookup', phone });
+    },
+
+    async verifyPhoneOtp(phone, code) {
+      if (code !== MOCK_OTP) throw new Error(`Invalid OTP. Enter ${MOCK_OTP}.`);
+      const result = await invokeEdge<{
+        profile: Profile | null;
+        needsRegistration: boolean;
+        session?: { access_token: string; refresh_token: string };
+      }>(sb, 'farmer-auth', { action: 'verify', phone, code });
+      if (result.needsRegistration || !result.profile) {
+        return { profile: null, needsRegistration: true };
+      }
+      if (!result.session?.access_token || !result.session.refresh_token) {
+        throw new Error('Could not start a login session. Please try password login.');
+      }
+      const { error } = await sb.auth.setSession(result.session);
+      if (error) throw new Error(error.message);
+      const fresh = await fetchProfile(result.profile.id);
       if (!fresh) {
         await sb.auth.signOut();
         throw new Error('Your account profile could not be loaded. Contact the branch admin.');
@@ -116,70 +167,29 @@ export function createCoreApi(sb: AgriSupabaseClient): CoreApi {
         await sb.auth.signOut();
         throw new Error('Your account has been deactivated. Please contact the branch admin.');
       }
-      return fresh;
-    },
-
-    async lookupPhone(phone): Promise<PhoneLookup> {
-      const normalized = normalizePhone(phone);
-      const profile = await maybe<Profile>(sb.from('profiles').select('*').eq('phone', normalized).maybeSingle());
-      if (!profile) return { exists: false, profile: null };
-      if (!profile.is_active) throw new Error('Your account has been deactivated. Please contact the branch admin.');
-      return { exists: true, profile };
-    },
-
-    async verifyPhoneOtp(phone, code) {
-      if (code !== MOCK_OTP) throw new Error('Invalid OTP. For this demo use 123456.');
-      const normalized = normalizePhone(phone);
-      const profile = await maybe<Profile>(sb.from('profiles').select('*').eq('phone', normalized).maybeSingle());
-      if (!profile) {
-        // Create the auth user that will own the farmer profile after registration.
-        const { error } = await sb.auth.signUp({
-          email: `${normalized}@otp.agriconnect.demo`,
-          password: MOCK_OTP,
-          options: { data: { role: 'farmer', phone: normalized } },
-        });
-        if (error) throw new Error(error.message);
-        return { profile: null, needsRegistration: true };
-      }
-      if (!profile.is_active) throw new Error('Your account has been deactivated. Please contact the branch admin.');
-      const candidates = [MOCK_OTP, DEMO_PASSWORD, ADMIN_PASSWORD];
-      let lastError = '';
-      for (const pwd of candidates) {
-        try {
-          await signInViaAuth(`${profile.phone}@otp.agriconnect.demo`, pwd);
-          lastError = '';
-          break;
-        } catch (e) {
-          lastError = e instanceof Error ? e.message : 'Sign in failed';
-        }
-      }
-      if (lastError) throw new Error(lastError);
-      return { profile, needsRegistration: false };
+      return { profile: fresh, needsRegistration: false };
     },
 
     async registerFarmer(input) {
-      const phone = normalizePhone(input.phone);
-      const raw = (await unwrap(
-        sb.rpc('register_farmer', {
-          p_full_name: input.full_name.trim(),
-          p_phone: phone,
-          p_village_id: input.village_id,
-          p_address: input.address.trim(),
-          p_pincode: input.pincode,
-          p_email: input.email?.trim() || null,
-          p_photo_url: input.photo_url ?? null,
-        }),
-        'Registration failed',
-      )) as unknown as Record<string, string>;
-      const profileId = raw.profile_id;
-      const { season, year } = getCurrentSeason();
-      const cropIds = input.crop_ids ?? [];
-      if (cropIds.length) {
-        await sb.from('farmer_crops').insert(cropIds.map((crop_id) => ({ farmer_id: raw.farmer_id, crop_id, season, year })));
-      }
-      const profile = await fetchProfile(profileId);
-      if (!profile) throw new Error('Registration could not be completed. Please try logging in again.');
-      return profile;
+      // Self-registration creates a confirmed email+password Supabase Auth user
+      // and the linked farmer/profile rows atomically in the Edge Function.
+      const email = input.email?.trim().toLowerCase() ?? '';
+      const password = input.password ?? '';
+      await invokeEdge<{ ok: boolean; profile_id: string }>(sb, 'farmer-auth', {
+        action: 'register',
+        full_name: input.full_name.trim(),
+        phone: normalizePhone(input.phone),
+        email,
+        password,
+        village_id: input.village_id,
+        address: input.address.trim(),
+        pincode: input.pincode,
+        photo_url: input.photo_url ?? null,
+        crop_ids: input.crop_ids ?? [],
+      });
+      // Establish the browser/app auth session the same way as password login.
+      await signInViaAuth(email, password);
+      return fetchOwnProfileAfterSignIn();
     },
 
     async signOut() {
@@ -532,25 +542,20 @@ export function createCoreApi(sb: AgriSupabaseClient): CoreApi {
     getById: getFarmerDetail,
     list: queryFarmers,
 
-    async register(input: RegisterFarmerInput, registeredBy?: Profile) {
-      const phone = normalizePhone(input.phone);
-      const raw = (await unwrap(
-        sb.rpc('register_farmer', {
-          p_full_name: input.full_name.trim(),
-          p_phone: phone,
-          p_village_id: input.village_id,
-          p_address: input.address.trim(),
-          p_pincode: input.pincode,
-          p_email: input.email?.trim() || null,
-          p_photo_url: input.photo_url ?? null,
-          p_registered_by: registeredBy?.id ?? null,
-        }),
-        'Farmer could not be registered',
-      )) as unknown as Record<string, string>;
-      const { season, year } = getCurrentSeason();
-      for (const cropId of input.crop_ids ?? []) {
-        await sb.from('farmer_crops').insert({ farmer_id: raw.farmer_id, crop_id: cropId, season, year });
-      }
+    async register(input: RegisterFarmerInput, _registeredBy?: Profile) {
+      // Real-mode staff registration provisions a Supabase Auth account for the
+      // farmer (via the JWT-verified Edge Function) so they can log in with OTP.
+      const raw = await invokeEdge<{ profile_id: string; farmer_id: string }>(sb, 'farmer-auth', {
+        action: 'staff_register',
+        full_name: input.full_name.trim(),
+        phone: normalizePhone(input.phone),
+        email: input.email?.trim() || null,
+        village_id: input.village_id,
+        address: input.address.trim(),
+        pincode: input.pincode,
+        photo_url: input.photo_url ?? null,
+        crop_ids: input.crop_ids ?? [],
+      });
       const detail = await getFarmerDetail(raw.farmer_id);
       if (!detail) throw new Error('Farmer was registered but could not be loaded');
       return detail;
@@ -600,5 +605,12 @@ export function createCoreApi(sb: AgriSupabaseClient): CoreApi {
 }
 
 const stockStatusOfNoop = () => null;
+
+function authErrorMessage(message: string): string {
+  if (/invalid login credentials/i.test(message)) return 'Incorrect email/mobile number or password.';
+  if (/email not confirmed/i.test(message)) return 'Your email address is not confirmed yet. Contact the branch admin.';
+  if (/rate limit|too many requests/i.test(message)) return 'Too many attempts. Please wait a moment and try again.';
+  return message || 'Sign in failed';
+}
 
 export type { OrderItem, OrderSource, OrderStatus };

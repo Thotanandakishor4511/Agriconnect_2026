@@ -59,23 +59,13 @@ import {
   fetchProfiles,
   fetchVillages,
   indexById,
+  invokeEdge,
   isSaleStatus,
-  lower,
   maybe,
   unwrap,
 } from './supabase-helpers';
 
 type AdminPart = Pick<AgriApi, 'dashboard' | 'admin'>;
-
-function uuid(): string {
-  const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
-  if (c?.randomUUID) return c.randomUUID();
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
-    const r = (Math.random() * 16) | 0;
-    const v = ch === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
 
 function monthlySeries(orders: Pick<Order, 'created_at' | 'status' | 'total'>[], months = 6): MonthlyPoint[] {
   const now = new Date();
@@ -433,42 +423,12 @@ export function createAdminApi(sb: AgriSupabaseClient): AdminPart {
   }
 
   async function createUser(input: AdminUserInput): Promise<Profile> {
-    const email = input.email.trim().toLowerCase();
-    const phone = input.phone.trim();
-    const profiles = await fetchProfiles(sb);
-    if (profiles.some((p) => lower(p.email) === email)) throw new Error('A user with this email already exists');
-    if (profiles.some((p) => p.phone === phone)) throw new Error('A user with this phone number already exists');
-    const villageIds = Array.from(new Set(input.village_ids ?? []));
-    if (input.role === 'agronomist' && villageIds.length > MAX_VILLAGES_PER_AGRONOMIST) {
-      throw new Error(`An agronomist can be assigned at most ${MAX_VILLAGES_PER_AGRONOMIST} villages`);
-    }
-    const profile = await unwrap<Profile>(
-      sb
-        .from('profiles')
-        .insert({
-          id: uuid(),
-          role: input.role,
-          full_name: input.full_name.trim(),
-          phone,
-          email,
-          avatar_url: null,
-          is_active: true,
-          language: 'en',
-        })
-        .select('*')
-        .single(),
-    );
-    if (input.role === 'agronomist' && villageIds.length) {
-      await unwrap(sb.from('agronomist_villages').insert(villageIds.map((village_id) => ({ agronomist_id: profile.id, village_id }))));
-      await sb.rpc('generate_visit_timetable', { p_agronomist_id: profile.id, p_start_date: toDateKey(), p_days: 14 });
-    }
-    await sb.from('notifications').insert({
-      profile_id: profile.id,
-      title: 'Welcome to AgriConnect',
-      body: 'Your staff account has been created. You can now log in with your email and password.',
-      type: 'registration',
-    });
-    return profile;
+    // Provisioned through the admin-users Edge Function because creating a
+    // Supabase Auth login requires the service role (and the caller's JWT is
+    // verified + checked for the admin role server-side).
+    const result = await invokeEdge<{ profile: Profile }>(sb, 'admin-users', { action: 'create', input });
+    if (!result?.profile) throw new Error('User was created but the profile could not be loaded');
+    return result.profile;
   }
 
   async function setUserActive(profileId: string, isActive: boolean): Promise<void> {
@@ -482,22 +442,9 @@ export function createAdminApi(sb: AgriSupabaseClient): AdminPart {
   }
 
   async function updateUser(profileId: string, patch: Partial<Pick<Profile, 'full_name' | 'phone' | 'email'>>): Promise<void> {
-    const profile = await maybe<Profile>(sb.from('profiles').select('*').eq('id', profileId).maybeSingle());
-    if (!profile) throw new Error('User profile not found');
-    const update: Partial<Pick<Profile, 'full_name' | 'phone' | 'email'>> = {};
-    const profiles = await fetchProfiles(sb);
-    if (patch.email !== undefined) {
-      const email = lower(patch.email);
-      if (email && profiles.some((p) => p.id !== profileId && lower(p.email) === email)) throw new Error('Email is already in use');
-      update.email = email || null;
-    }
-    if (patch.phone !== undefined) {
-      if (!/^[6-9]\d{9}$/.test(patch.phone)) throw new Error('Enter a valid 10-digit mobile number');
-      if (profiles.some((p) => p.id !== profileId && p.phone === patch.phone)) throw new Error('Phone number is already in use');
-      update.phone = patch.phone;
-    }
-    if (patch.full_name !== undefined) update.full_name = patch.full_name.trim();
-    if (Object.keys(update).length) await unwrap(sb.from('profiles').update(update).eq('id', profileId));
+    // Runs server-side so the Supabase Auth login email stays in sync with the
+    // profile (service-role admin API) and validation is shared.
+    await invokeEdge<{ ok: boolean }>(sb, 'admin-users', { action: 'update', userId: profileId, patch });
   }
 
   async function setAgronomistVillages(agronomistId: string, villageIds: string[]): Promise<void> {

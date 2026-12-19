@@ -5,7 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Redirect, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { APP_NAME, ROLE_LABELS, type Role } from '@agriconnect/shared';
-import { getApi } from '@agriconnect/supabase';
+import { getApi, isDemoMode } from '@agriconnect/supabase';
 import { useAuthStore, useCartStore } from './store';
 import { Button, ToastHost } from './ui';
 import { colors, radius, spacing, typography } from './theme';
@@ -76,7 +76,7 @@ export function RoleGate({ role, children }: { role: Role; children: ReactNode }
         </View>
         <Text style={styles.brand}>Wrong app for this account</Text>
         <Text style={styles.mismatch}>
-          You are signed in as {profile.full_name} ({ROLE_LABELS[profile.role]}). This app is for {ROLE_LABELS[role]}s only. Sign out and use the {ROLE_LABELS[role]} demo account.
+          You are signed in as {profile.full_name} ({ROLE_LABELS[profile.role]}). This app is for {ROLE_LABELS[role]}s only. Sign out and use the {ROLE_LABELS[role]} app{isDemoMode ? ' with the matching demo account' : ''}.
         </Text>
         <Button
           title="Sign out"

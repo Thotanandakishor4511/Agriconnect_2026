@@ -86,7 +86,7 @@ export default function CpDashboard() {
             <>
               <SectionTitle title="Today's visits" icon="navigate-outline" />
               {d.today_visits.map((v) => (
-                <ScheduleCard key={v.id} schedule={v} onComplete={v.status !== 'completed' ? () => router.push(`/visit/${v.id}` as Href) : undefined} />
+                <ScheduleCard key={v.id} schedule={v} />
               ))}
             </>
           ) : null}

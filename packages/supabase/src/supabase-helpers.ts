@@ -62,6 +62,56 @@ export function indexById<T extends { id: string }>(rows: T[]): Map<string, T> {
 
 export const lower = (v: string | null | undefined) => (v ?? '').toLowerCase();
 
+/* ─────────────────────────── edge functions ─────────────────────────── */
+
+type EdgeErrorWithContext = {
+  message?: string;
+  context?: {
+    clone?: () => { json?: () => Promise<unknown>; text?: () => Promise<string> };
+  };
+};
+
+/** Reads the JSON `{ error }` (or plain text) body of a failed Edge Function response. */
+async function edgeErrorMessage(error: unknown): Promise<string> {
+  const err = error as EdgeErrorWithContext | null;
+  const response = err?.context?.clone?.();
+  if (response) {
+    try {
+      const body = await response.json?.();
+      if (body && typeof body === 'object') {
+        const record = body as Record<string, unknown>;
+        if (typeof record.error === 'string' && record.error.trim()) return record.error;
+        if (typeof record.message === 'string' && record.message.trim()) return record.message;
+      }
+    } catch {
+      // fall through to text body
+    }
+    try {
+      const text = await response.text?.();
+      if (text && text.trim()) return text.trim().slice(0, 240);
+    } catch {
+      // fall through to generic message
+    }
+  }
+  if (err?.message && /failed to send|relay error|failed to fetch|network/i.test(err.message)) {
+    return 'Could not reach the server. Check your connection and try again.';
+  }
+  return err?.message || 'Request failed';
+}
+
+/**
+ * Invokes a Supabase Edge Function. Session JWT forwarding is handled by
+ * supabase-js automatically; thrown errors carry the function's JSON message.
+ */
+export async function invokeEdge<T>(sb: AgriSupabaseClient, name: string, body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await sb.functions.invoke(name, { body });
+  if (error) throw new Error(await edgeErrorMessage(error));
+  if (data && typeof data === 'object' && typeof (data as { error?: unknown }).error === 'string') {
+    throw new Error((data as { error: string }).error);
+  }
+  return data as T;
+}
+
 export const SALE_STATUSES = ['delivered', 'payment_confirmed', 'payment_pending'];
 export const isSaleStatus = (status: string) => SALE_STATUSES.includes(status);
 

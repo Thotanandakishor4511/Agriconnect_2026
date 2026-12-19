@@ -17,8 +17,8 @@ export default function LoginPage() {
   const profile = useAuth((s) => s.profile);
   const setProfile = useAuth((s) => s.setProfile);
 
-  const [email, setEmail] = useState(ADMIN_EMAIL);
-  const [password, setPassword] = useState(ADMIN_PASSWORD);
+  const [email, setEmail] = useState(isDemoMode ? ADMIN_EMAIL : '');
+  const [password, setPassword] = useState(isDemoMode ? ADMIN_PASSWORD : '');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
@@ -103,7 +103,9 @@ export default function LoginPage() {
         </div>
 
         <div className="relative text-xs text-white/70">
-          Demo mode runs a full in-browser data engine seeded with Maharashtra's Nashik & Pune belt.
+          {isDemoMode
+            ? "Demo mode runs a full in-browser data engine seeded with Maharashtra's Nashik & Pune belt."
+            : 'Connected to your Supabase project — every record you add here is stored in Postgres.'}
         </div>
       </div>
 
@@ -136,7 +138,7 @@ export default function LoginPage() {
                 <Input
                   type="email"
                   autoComplete="username"
-                  placeholder="admin@agriconnect.demo"
+                  placeholder={isDemoMode ? 'admin@agriconnect.demo' : 'you@example.com'}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   error={errors.email}
@@ -171,26 +173,34 @@ export default function LoginPage() {
             </form>
 
             <div className="mt-6 rounded-xl border border-dashed border-line bg-cream/70 p-4">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-ink-muted">Demo credentials</div>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail(ADMIN_EMAIL);
-                  setPassword(ADMIN_PASSWORD);
-                  setErrors({});
-                }}
-                className="mt-2 flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-left text-[13px] text-ink-soft ring-1 ring-line transition-colors hover:bg-agri-50"
-              >
-                <span>
-                  <span className="font-bold text-ink">{ADMIN_EMAIL}</span> · <span className="font-mono font-bold text-ink">{ADMIN_PASSWORD}</span>
-                </span>
-                <span className="shrink-0 text-[11px] font-extrabold text-agri-700">Use</span>
-              </button>
-              <p className="mt-2 text-[11.5px] leading-relaxed text-ink-muted">
-                {isDemoMode
-                  ? 'Demo mode is active: data lives in this browser and can be reset from the top bar. Channel partners, agronomists and farmers sign in through their mobile apps.'
-                  : 'Connected to Supabase: sign in with an admin account created in your project.'}
-              </p>
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-ink-muted">
+                {isDemoMode ? 'Demo credentials' : 'Supabase live mode'}
+              </div>
+              {isDemoMode ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEmail(ADMIN_EMAIL);
+                      setPassword(ADMIN_PASSWORD);
+                      setErrors({});
+                    }}
+                    className="mt-2 flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-left text-[13px] text-ink-soft ring-1 ring-line transition-colors hover:bg-agri-50"
+                  >
+                    <span>
+                      <span className="font-bold text-ink">{ADMIN_EMAIL}</span> · <span className="font-mono font-bold text-ink">{ADMIN_PASSWORD}</span>
+                    </span>
+                    <span className="shrink-0 text-[11px] font-extrabold text-agri-700">Use</span>
+                  </button>
+                  <p className="mt-2 text-[11.5px] leading-relaxed text-ink-muted">
+                    Demo mode is active: data lives in this browser and can be reset from the top bar. Channel partners, agronomists and farmers sign in through their mobile apps.
+                  </p>
+                </>
+              ) : (
+                <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-muted">
+                  Sign in with your Supabase admin account. Staff accounts you add in Team &amp; users and farmer accounts created from the mobile apps get real Supabase Auth logins.
+                </p>
+              )}
             </div>
           </Card>
 

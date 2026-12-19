@@ -32,8 +32,14 @@ import {
   useRefresh,
   useToast,
 } from '@agriconnect/mobile-ui';
-import { ACTIVE_ORDER_STATUSES, formatCurrency, toDateKey, type OrderStatus } from '@agriconnect/shared';
+import { ACTIVE_ORDER_STATUSES, formatCurrency, formatDate, toDateKey, type OrderStatus } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
+
+/** First name without honorifics, e.g. "Dr. Anil Kulkarni" → "Anil". */
+function greetName(fullName: string): string {
+  const cleaned = fullName.replace(/^(dr|mr|mrs|ms|shri|smt)\.?\s+/i, '').trim();
+  return cleaned.split(/\s+/)[0] || fullName;
+}
 
 export default function AgronomistDashboard() {
   const router = useRouter();
@@ -49,7 +55,7 @@ export default function AgronomistDashboard() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <TopBar title={`Namaste, ${profile.full_name.split(' ')[0]}`} subtitle="Agronomist workspace" profileId={profile.id} />
+      <TopBar title={`Namaste, ${greetName(profile.full_name)}`} subtitle="Agronomist workspace" profileId={profile.id} />
 
       {dashboard.isLoading ? (
         <SkeletonList count={5} height={110} />
@@ -58,7 +64,7 @@ export default function AgronomistDashboard() {
       ) : (
         <>
           <LinearGradient colors={[colors.primary, colors.primaryDeep]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-            <Text style={styles.heroLabel}>TODAY · {toDateKey()}</Text>
+            <Text style={styles.heroLabel}>TODAY · {formatDate(toDateKey()).toUpperCase()}</Text>
             <Text style={styles.heroTitle}>
               {d.today_schedule ? `${d.today_schedule.village?.name} village visit` : 'No village visit planned today'}
             </Text>
