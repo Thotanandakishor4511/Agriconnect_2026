@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --color-agri-50: #f2f9f5;
+  --color-agri-100: #e7f4ec;
+  --color-agri-200: #cde7d6;
+  --color-agri-500: #2e9a62;
+  --color-agri-600: #1b7f4b;
+  --color-agri-700: #14603a;
+  --color-agri-900: #0e4429;
+  --color-cream: #faf7f0;
+  --color-cream-dark: #f3efe5;
+  --color-ink: #15271d;
+  --color-ink-soft: #3e5147;
+  --color-ink-muted: #73827a;
+  --color-line: #e5e8e2;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  * {
+    border-color: var(--color-line);
+  }
+  ::selection {
+    background-color: var(--color-agri-200);
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #cfd6ce;
+    border-radius: 999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@keyframes agri-shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+.skeleton {
+  background-color: #e9ece7;
+  border-radius: 8px;
+  animation: agri-shimmer 1.4s ease-in-out infinite;
+}

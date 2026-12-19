@@ -1,0 +1,143 @@
+import React, { useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useRouter, type Href } from 'expo-router';
+import { checkoutSchema, computeOrderTotals, formatCurrency } from '@agriconnect/shared';
+import { getApi } from '@agriconnect/supabase';
+import {
+  Banner,
+  BottomBar,
+  Button,
+  Card,
+  KeyValue,
+  Screen,
+  SectionTitle,
+  SelectField,
+  TextArea,
+  TopBar,
+  colors,
+  errorMessage,
+  spacing,
+  typography,
+  useCartStore,
+  useProfile,
+  useToast,
+  useVillages,
+} from '@agriconnect/mobile-ui';
+import { CartTotalsCard } from './cart';
+
+export default function CheckoutScreen() {
+  const router = useRouter();
+  const toast = useToast();
+  const profile = useProfile();
+  const villages = useVillages();
+  const items = useCartStore((s) => s.items);
+  const farmerId = useCartStore((s) => s.farmerId);
+  const farmerName = useCartStore((s) => s.farmerName);
+  const savedAddress = useCartStore((s) => s.deliveryAddress);
+  const savedVillage = useCartStore((s) => s.villageId);
+
+  const [address, setAddress] = useState(savedAddress);
+  const [villageId, setVillageId] = useState(savedVillage ?? '');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [banner, setBanner] = useState<string | null>(null);
+
+  const villageOptions = useMemo(
+    () => (villages.data ?? []).filter((v) => v.is_active).map((v) => ({ label: v.name, value: v.id, hint: `${v.taluka}, ${v.district} · ${v.pincode}` })),
+    [villages.data],
+  );
+
+  const totals = computeOrderTotals(items);
+
+  const placeOrder = async () => {
+    if (!farmerId) {
+      setBanner('Your cart is not linked to a farmer profile. Please add items from the marketplace again.');
+      return;
+    }
+    if (items.length === 0) {
+      setBanner('Your cart is empty.');
+      return;
+    }
+    const parsed = checkoutSchema.safeParse({ delivery_address: address, village_id: villageId || savedVillage || '' });
+    if (!parsed.success) {
+      const map: Record<string, string> = {};
+      for (const issue of parsed.error.issues) map[String(issue.path[0])] = issue.message;
+      setErrors(map);
+      return;
+    }
+    setErrors({});
+    setBanner(null);
+    setBusy(true);
+    try {
+      const order = await getApi().orders.place({
+        farmerId,
+        source: 'farmer',
+        placedByProfileId: profile.id,
+        items: items.map((i) => ({ variantId: i.variantId, qty: i.qty })),
+        deliveryAddress: parsed.data.delivery_address.trim(),
+        villageId: parsed.data.village_id,
+      });
+      useCartStore.getState().setDelivery({ deliveryAddress: parsed.data.delivery_address.trim(), villageId: parsed.data.village_id });
+      useCartStore.getState().clear();
+      toast(`Order ${order.order_no} placed!`, 'success');
+      router.replace(`/order/${order.id}?placed=1` as Href);
+    } catch (e) {
+      setBanner(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Screen
+      footer={
+        <BottomBar>
+          <Button title={`Place order · ${formatCurrency(totals.total)} (COD)`} icon="checkmark-done-outline" onPress={placeOrder} loading={busy} disabled={items.length === 0} />
+        </BottomBar>
+      }
+    >
+      <TopBar title="Checkout" subtitle={farmerName ? `Ordering for ${farmerName}` : 'Cash on Delivery'} onBack={() => router.back()} profileId={profile.id} showCart={false} />
+
+      {banner ? <Banner tone="danger" title="Order not placed" message={banner} /> : null}
+
+      <SectionTitle title="Delivery details" icon="location-outline" />
+      <Card>
+        <SelectField
+          label="Delivery village"
+          required
+          value={villageId || savedVillage || ''}
+          options={villageOptions}
+          onChange={setVillageId}
+          placeholder={villages.isLoading ? 'Loading villages…' : 'Select village'}
+          error={errors.village_id}
+          searchable
+        />
+        <TextArea label="Delivery address" required value={address} onChangeText={setAddress} placeholder="House / Gat number, landmark" error={errors.delivery_address} />
+      </Card>
+
+      <SectionTitle title="Order summary" icon="receipt-outline" />
+      <Card style={{ gap: 8 }}>
+        {items.map((i) => (
+          <View key={i.variantId} style={styles.rowBetween}>
+            <Text style={{ fontSize: 13.5, color: colors.textSoft, flex: 1, paddingRight: 8 }} numberOfLines={1}>
+              {i.productName} ({i.packSize}) × {i.qty}
+            </Text>
+            <Text style={{ fontSize: 13.5, fontWeight: '700', color: colors.text }}>{formatCurrency(i.price * i.qty)}</Text>
+          </View>
+        ))}
+      </Card>
+      <View style={{ height: 10 }} />
+      <CartTotalsCard items={items} />
+
+      <Card tone="info" style={{ marginTop: spacing.md }}>
+        <Text style={[typography.small, { color: colors.info, lineHeight: 18 }]}>
+          How it works: stock is reserved for you immediately. Your channel partner delivers and collects cash. If the order is rejected or cancelled, the stock is released automatically.
+        </Text>
+      </Card>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+});

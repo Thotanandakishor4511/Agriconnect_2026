@@ -1,0 +1,26 @@
+{
+  "name": "agriconnect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AgriConnect — Farmers Digital Marketplace & Agriculture Management Platform",
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:admin": "pnpm --filter @agriconnect/admin dev",
+    "dev:farmer": "pnpm --filter @agriconnect/farmer start",
+    "dev:cp": "pnpm --filter @agriconnect/channel-partner start",
+    "dev:agronomist": "pnpm --filter @agriconnect/agronomist start",
+    "build": "turbo run build",
+    "build:admin": "pnpm --filter @agriconnect/admin build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "clean": "turbo run clean && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "turbo": "2.11.17",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

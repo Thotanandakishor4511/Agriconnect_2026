@@ -1,0 +1,40 @@
+node_modules
+.pnpm-store
+.turbo
+dist
+build
+coverage
+*.log
+.DS_Store
+
+# env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# next
+.next
+out
+next-env.d.ts
+
+# expo
+.expo
+.expo-shared
+web-build
+expo-env.d.ts
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# supabase
+supabase/.temp
+supabase/.branches
+
+# editor
+.idea
+.vscode/*
+!.vscode/extensions.json
