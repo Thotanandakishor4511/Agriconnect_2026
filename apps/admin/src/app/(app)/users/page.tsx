@@ -14,7 +14,7 @@ import {
   type UserRow,
   type VillageRow,
 } from '@agriconnect/shared';
-import { api, isDemoMode } from '@/lib/api';
+import { api } from '@/lib/api';
 import { DataTable, type AdminColumn } from '@/components/data-table';
 import { Avatar, Badge, Button, Card, Checkbox, Dialog, Field, Input, PageHeader, Select, Tabs } from '@/components/ui';
 import { RolePill } from '@/components/badges';
@@ -194,9 +194,7 @@ export default function UsersPage() {
             ]}
           />
           <span className="text-[11px] font-semibold text-ink-muted">
-            {isDemoMode
-              ? 'Demo password for new staff: Demo@123'
-              : 'New staff sign in with the email and initial password you set'}
+            New staff sign in with the email and initial password you set
           </span>
         </div>
         <DataTable
@@ -266,7 +264,7 @@ function UserFormDialog({
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [role, setRole] = useState<'channel_partner' | 'agronomist'>(user?.role === 'agronomist' ? 'agronomist' : 'channel_partner');
-  const [password, setPassword] = useState(isDemoMode ? 'Demo@123' : '');
+  const [password, setPassword] = useState('');
   const [villageIds, setVillageIds] = useState<string[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
@@ -373,7 +371,7 @@ function UserFormDialog({
           <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Kavita Deshmukh" error={errors.full_name} autoFocus />
         </Field>
         <Field label="Work email" required error={errors.email}>
-          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isDemoMode ? 'name@agriconnect.demo' : 'name@example.com'} error={errors.email} />
+          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" error={errors.email} />
         </Field>
         <Field label="Mobile number" required error={errors.phone}>
           <Input value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))} placeholder="10-digit mobile" error={errors.phone} inputMode="numeric" />

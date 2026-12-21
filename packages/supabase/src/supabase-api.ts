@@ -1,6 +1,4 @@
 import type { AgriApi } from './api-contract';
-import { createDemoApi } from './demo-api';
-import { isDemoMode } from './supabase-client';
 import { getSupabase } from './supabase-client';
 import { createAdminApi } from './supabase-api-admin';
 import { createCoreApi } from './supabase-api-core';
@@ -21,13 +19,9 @@ export function createSupabaseApi(): AgriApi {
 
 let cached: AgriApi | null = null;
 
-/**
- * Returns the singleton API for the current environment:
- *   - `demoApi`   when Supabase env vars are absent (default)
- *   - `supabaseApi` when Supabase URL + anon key are configured (and demo mode is not forced)
- */
+/** Returns the singleton Supabase API for the current environment. */
 export function getApi(): AgriApi {
   if (cached) return cached;
-  cached = isDemoMode ? createDemoApi() : createSupabaseApi();
+  cached = createSupabaseApi();
   return cached;
 }

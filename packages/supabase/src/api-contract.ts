@@ -209,7 +209,7 @@ export interface AdminSolutionInput {
 }
 
 export interface AgriApi {
-  mode: 'demo' | 'supabase';
+  mode: 'supabase';
 
   auth: {
     getCurrentProfile(): Promise<Profile | null>;
@@ -330,7 +330,6 @@ export interface AgriApi {
     deleteCropSolution(solutionId: string): Promise<void>;
     addFarmerCrop(farmerId: string, cropId: string, season: Season, year: number): Promise<void>;
     removeFarmerCrop(farmerId: string, cropId: string): Promise<void>;
-    resetDemo(): Promise<void>;
   };
 
   reports: {

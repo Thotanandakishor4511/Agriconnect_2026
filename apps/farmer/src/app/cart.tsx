@@ -24,13 +24,19 @@ import {
 export function CartTotalsCard({ items }: { items: { price: number; qty: number }[] }) {
   const totals = computeOrderTotals(items);
   const gap = DISCOUNT_THRESHOLD - totals.subtotal;
+  const progress = Math.min(100, Math.round((totals.subtotal / DISCOUNT_THRESHOLD) * 100));
   return (
-    <Card style={{ gap: 8 }}>
+    <Card style={{ gap: 10 }}>
       <KeyValue label="Subtotal" value={formatCurrency(totals.subtotal)} />
       {totals.discount > 0 ? (
-        <KeyValue label="Bulk discount (5%)" value={<Text style={{ color: colors.primary, fontWeight: '700' }}>− {formatCurrency(totals.discount)}</Text>} />
+        <KeyValue label="Bulk discount (5%)" value={<Text style={{ color: colors.primary, fontWeight: '800' }}>− {formatCurrency(totals.discount)}</Text>} />
       ) : (
-        <Text style={typography.small}>Add {formatCurrency(gap)} more to unlock a 5% discount on your entire order.</Text>
+        <View style={{ gap: 6 }}>
+          <View style={styles.progressTrack}>
+            <View style={[styles.progressFill, { width: `${Math.max(8, progress)}%` as `${number}%` }]} />
+          </View>
+          <Text style={typography.small}>Add {formatCurrency(gap)} more to unlock a 5% discount on your entire order.</Text>
+        </View>
       )}
       <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 2 }} />
       <KeyValue label="Order total (Cash on Delivery)" value={formatCurrency(totals.total)} strong />
@@ -104,4 +110,6 @@ export default function CartScreen() {
 
 const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  progressTrack: { height: 7, borderRadius: 999, backgroundColor: colors.primaryLight, overflow: 'hidden' },
+  progressFill: { height: 7, borderRadius: 999, backgroundColor: colors.primary },
 });

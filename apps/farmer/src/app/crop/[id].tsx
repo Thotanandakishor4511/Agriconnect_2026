@@ -64,7 +64,9 @@ export default function CropDetailScreen() {
     <Screen>
       <TopBar title={crop.name} subtitle="Crop calendar · stage → problem → solution" profileId={profile.id} onBack={() => router.back()} />
 
-      <RemoteImage uri={crop.image_url} height={150} radius={radius.lg} />
+      <View style={styles.heroImage}>
+        <RemoteImage uri={crop.image_url} height={164} radius={radius.lg} />
+      </View>
 
       {crop.stages.length === 0 ? (
         <EmptyState icon="leaf-outline" title="Calendar coming soon" message="Stages and solutions for this crop will be published shortly." />
@@ -196,10 +198,11 @@ export default function CropDetailScreen() {
 
 const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  heroImage: { borderRadius: radius.lg, shadowColor: '#0E261A', shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 7 }, elevation: 4 },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stageChip: {
-    paddingHorizontal: 13,
-    paddingVertical: 9,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderRadius: 999,
     backgroundColor: colors.card,
     borderWidth: 1,

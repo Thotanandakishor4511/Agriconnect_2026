@@ -20,7 +20,6 @@ import {
   CONSULTATION_STATUS_TONES,
   CONSULTATION_TYPE_LABELS,
   DISCOUNT_THRESHOLD,
-  MOCK_OTP,
   ORDER_STATUS_LABELS,
   ORDER_TRANSITIONS,
   REPORT_RANGES,
@@ -44,7 +43,7 @@ import {
   type Role,
   type VisitReportValues,
 } from '@agriconnect/shared';
-import { getApi, isDemoMode } from '@agriconnect/supabase';
+import { getApi } from '@agriconnect/supabase';
 import {
   useApiMutation,
   useAttendanceList,
@@ -117,15 +116,11 @@ import { NotificationItem } from './domain';
 
 export function StaffLoginScreen({
   role,
-  demoEmail,
-  demoPassword = 'Demo@123',
   heroTitle,
   heroSubtitle,
   highlights,
 }: {
   role: Extract<Role, 'channel_partner' | 'agronomist'>;
-  demoEmail: string;
-  demoPassword?: string;
   heroTitle: string;
   heroSubtitle: string;
   highlights: { icon: IconName; label: string }[];
@@ -135,8 +130,8 @@ export function StaffLoginScreen({
   const hydrated = useAuthStore((s) => s.hydrated);
   const profile = useAuthStore((s) => s.profile);
   const setProfile = useAuthStore((s) => s.setProfile);
-  const [identifier, setIdentifier] = useState(isDemoMode ? demoEmail : '');
-  const [password, setPassword] = useState(isDemoMode ? demoPassword : '');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
@@ -204,9 +199,7 @@ export function StaffLoginScreen({
           <View style={styles.loginCard}>
             <Text style={typography.h2}>{ROLE_LABELS[role]} sign in</Text>
             <Text style={[typography.small, { marginTop: 3, marginBottom: 14 }]}>
-              {isDemoMode
-                ? 'Use your work account. Demo accounts are pre-filled below.'
-                : 'Use the work email or mobile number and password created for you by the branch admin.'}
+              Use the work email or mobile number and password created for you by the branch admin.
             </Text>
             {banner ? (
               <View style={styles.loginBanner}>
@@ -214,28 +207,13 @@ export function StaffLoginScreen({
                 <Text style={{ flex: 1, fontSize: 12.5, color: colors.info, lineHeight: 17 }}>{banner}</Text>
               </View>
             ) : null}
-            <TextField label="Email or mobile number" required icon="person-outline" value={identifier} onChangeText={setIdentifier} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" error={errors.identifier} placeholder={isDemoMode ? 'name@agriconnect.demo' : 'name@example.com'} />
-            <TextField label="Password" required icon="lock-closed-outline" value={password} onChangeText={setPassword} secureTextEntry placeholder="Your password" error={errors.password} hint={isDemoMode ? `Demo password: ${demoPassword}` : undefined} />
+            <TextField label="Email or mobile number" required icon="person-outline" value={identifier} onChangeText={setIdentifier} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" error={errors.identifier} placeholder="name@example.com" />
+            <TextField label="Password" required icon="lock-closed-outline" value={password} onChangeText={setPassword} secureTextEntry placeholder="Your password" error={errors.password} />
             <Button title="Sign in" icon="log-in-outline" onPress={() => void signIn()} loading={busy} />
 
-            {isDemoMode ? (
-              <View style={styles.pressCard}>
-                <Text style={styles.pressTitle}>Demo credentials</Text>
-                <Pressable onPress={() => { setIdentifier(demoEmail); setPassword(demoPassword); setErrors({}); }} style={styles.credRow}>
-                  <Ionicons name="mail-outline" size={16} color={colors.primary} />
-                  <Text style={styles.credText}>
-                    {demoEmail} · <Text style={{ fontWeight: '800', color: colors.text }}>{demoPassword}</Text>
-                  </Text>
-                </Pressable>
-                <Text style={[typography.small, { marginTop: 2 }]}>
-                  Farmers sign in with mobile OTP ({MOCK_OTP}) in the Farmer app. Admin uses the web dashboard.
-                </Text>
-              </View>
-            ) : (
-              <Text style={[typography.small, { marginTop: 12 }]}>
-                No account yet? Ask your branch admin to add you from the Admin Console → Team &amp; users.
-              </Text>
-            )}
+            <Text style={[typography.small, { marginTop: 12 }]}>
+              No account yet? Ask your branch admin to add you from the Admin Console → Team &amp; users.
+            </Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -1187,7 +1165,7 @@ export function StaffVisitCompleteScreen() {
             </Pressable>
           ) : null}
         </View>
-        <Text style={[typography.small, { marginTop: 8 }]}>Optional. Photos are stored in the visit-photos bucket{isDemoMode ? ' (demo mode keeps the local image URI)' : ''}.</Text>
+        <Text style={[typography.small, { marginTop: 8 }]}>Optional. Photos are stored in the visit-photos bucket.</Text>
       </Card>
       <Button title="Submit report & complete visit" icon="checkmark-done-outline" onPress={() => void submit()} loading={busy} style={{ marginTop: 16 }} />
     </Screen>
@@ -1441,7 +1419,7 @@ export function StaffProfileScreen({ children }: { children?: React.ReactNode })
       <Card tone="flat" style={{ marginTop: spacing.lg }}>
         <Text style={typography.small}>
           <Text style={{ fontWeight: '800' }}>Data source: </Text>
-          {isDemoMode ? 'Built-in demo mode (seeded data in this app process)' : 'Supabase cloud project'}
+          Supabase cloud project
         </Text>
         <Text style={[typography.small, { marginTop: 4 }]}>
           <Text style={{ fontWeight: '800' }}>Season: </Text>
@@ -1473,10 +1451,6 @@ const styles = StyleSheet.create({
   loginBody: { padding: spacing.lg, paddingBottom: 40 },
   loginCard: { backgroundColor: colors.card, borderRadius: radius.xl, padding: spacing.xl, marginTop: -26, borderWidth: 1, borderColor: colors.border, ...shadow },
   loginBanner: { flexDirection: 'row', gap: 8, backgroundColor: colors.infoLight, borderRadius: radius.md, padding: 10, marginBottom: 14 },
-  pressCard: { marginTop: spacing.lg, backgroundColor: colors.bgAlt, borderRadius: radius.lg, padding: spacing.lg, borderWidth: 1, borderColor: colors.border, borderStyle: 'dashed' },
-  pressTitle: { fontSize: 12, fontWeight: '800', color: colors.textSoft, letterSpacing: 0.4, textTransform: 'uppercase', marginBottom: 8 },
-  credRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5 },
-  credText: { flex: 1, fontSize: 12.5, color: colors.textSoft, lineHeight: 18 },
   variantRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, padding: 12 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },

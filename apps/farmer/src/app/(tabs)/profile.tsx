@@ -1,12 +1,11 @@
 import React from 'react';
-import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ROLE_LABELS, formatDate, currentSeasonLabel } from '@agriconnect/shared';
-import { isDemoMode } from '@agriconnect/supabase';
 import {
   Avatar,
-  Badge,
   Card,
   ListRow,
   Screen,
@@ -14,6 +13,7 @@ import {
   SkeletonList,
   TopBar,
   colors,
+  radius,
   spacing,
   typography,
   useAuthStore,
@@ -50,22 +50,33 @@ export default function FarmerProfileTab() {
     <Screen>
       <TopBar title="My profile" subtitle="Farmer account" profileId={profile.id} showCart={false} />
 
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
-          <Avatar name={profile.full_name} uri={profile.avatar_url} size={62} />
+      <LinearGradient colors={[colors.primary, '#11613A', colors.primaryDeep]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.profileHero}>
+        <View pointerEvents="none" style={styles.heroOrb} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View style={styles.avatarRing}>
+            <Avatar name={profile.full_name} uri={profile.avatar_url} size={66} />
+          </View>
           <View style={{ flex: 1 }}>
-            <Text style={typography.h2}>{profile.full_name}</Text>
-            <Text style={typography.small}>
+            <Text style={styles.profileHeroName}>{profile.full_name}</Text>
+            <Text style={styles.profileHeroMeta} numberOfLines={2}>
               +91 {profile.phone}
               {profile.email ? ` · ${profile.email}` : ''}
             </Text>
-            <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>
-              <Badge label={ROLE_LABELS[profile.role]} tone="green" size="sm" icon="leaf" />
-              <Badge label={profile.is_active ? 'Active' : 'Inactive'} tone={profile.is_active ? 'success' : 'danger'} size="sm" />
+            <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
+              <View style={styles.heroPill}>
+                <Ionicons name="leaf" size={11} color={colors.white} />
+                <Text style={styles.heroPillText}>{ROLE_LABELS[profile.role]}</Text>
+              </View>
+              <View style={[styles.heroPill, { backgroundColor: profile.is_active ? 'rgba(255,255,255,0.92)' : 'rgba(255,210,200,0.95)' }]}>
+                <View style={[styles.statusDot, { backgroundColor: profile.is_active ? colors.primary : colors.danger }]} />
+                <Text style={[styles.heroPillText, { color: profile.is_active ? colors.primaryDark : colors.danger }]}>
+                  {profile.is_active ? 'Active' : 'Inactive'}
+                </Text>
+              </View>
             </View>
           </View>
         </View>
-      </Card>
+      </LinearGradient>
 
       <SectionTitle title="Farm details" icon="home-outline" actionLabel="Edit" onAction={() => router.push('/edit-profile' as Href)} />
       {farmer.isLoading ? (
@@ -75,7 +86,7 @@ export default function FarmerProfileTab() {
           <Text style={typography.small}>Your farmer record is not linked yet. Contact your channel partner.</Text>
         </Card>
       ) : (
-        <Card style={{ gap: 10 }}>
+        <Card style={{ paddingVertical: 6 }}>
           <Row label="Village" value={`${f.village?.name ?? '—'}${f.village ? `, ${f.village.taluka}, ${f.village.district}` : ''}`} />
           <Row label="Address" value={f.address || '—'} />
           <Row label="Pincode" value={f.pincode || '—'} />
@@ -83,7 +94,7 @@ export default function FarmerProfileTab() {
           <Row label="Agronomist" value={f.agronomist ? `${f.agronomist.full_name} · +91 ${f.agronomist.phone}` : 'Not assigned'} />
           <Row label="Crops this season" value={f.crops.length ? f.crops.join(', ') : 'Not set'} />
           <Row label="Season" value={currentSeasonLabel()} />
-          <Row label="Member since" value={formatDate(f.created_at)} />
+          <Row label="Member since" value={formatDate(f.created_at)} last />
         </Card>
       )}
 
@@ -95,34 +106,64 @@ export default function FarmerProfileTab() {
         <ListRow icon="notifications-outline" tone="purple" title="Notifications" onPress={() => router.push('/notifications' as Href)} last />
       </Card>
 
-      <Card tone="flat" style={{ marginTop: spacing.lg }}>
+      <View style={styles.dataSource}>
+        <Ionicons name="cloud-done-outline" size={16} color={colors.muted} />
         <Text style={typography.small}>
-          <Text style={{ fontWeight: '800' }}>Data source: </Text>
-          {isDemoMode ? 'Built-in demo mode (seeded data stored on this device)' : 'Supabase cloud project'}
-        </Text>
-      </Card>
-
-      <View style={{ marginTop: spacing.lg }}>
-        <Text
-          onPress={() => void confirmSignOut()}
-          style={styles.signOut}
-        >
-          <Ionicons name="log-out-outline" size={16} color={colors.danger} /> Sign out
+          <Text style={{ fontWeight: '800', color: colors.textSoft }}>Data source: </Text>
+          Supabase cloud project
         </Text>
       </View>
+
+      <Pressable onPress={() => void confirmSignOut()} style={({ pressed }) => [styles.signOutBtn, pressed && { opacity: 0.85 }]}>
+        <Ionicons name="log-out-outline" size={18} color={colors.danger} />
+        <Text style={styles.signOutText}>Sign out</Text>
+      </Pressable>
     </Screen>
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value, last = false }: { label: string; value: string; last?: boolean }) {
   return (
-    <View>
+    <View style={[styles.detailRow, !last && styles.detailRowBorder]}>
       <Text style={typography.label}>{label}</Text>
-      <Text style={{ fontSize: 14, color: colors.text, fontWeight: '600', marginTop: 2, lineHeight: 20 }}>{value}</Text>
+      <Text style={styles.detailValue}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  signOut: { textAlign: 'center', color: colors.danger, fontWeight: '800', fontSize: 15, paddingVertical: 14 },
+  profileHero: {
+    borderRadius: radius.xl,
+    padding: 18,
+    overflow: 'hidden',
+    shadowColor: '#0E261A',
+    shadowOpacity: 0.2,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 9 },
+    elevation: 7,
+  },
+  heroOrb: { position: 'absolute', width: 170, height: 170, borderRadius: 85, backgroundColor: 'rgba(255,255,255,0.07)', top: -78, right: -48 },
+  avatarRing: { padding: 3, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.26)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
+  profileHeroName: { color: colors.white, fontSize: 21, fontWeight: '800', letterSpacing: -0.35 },
+  profileHeroMeta: { color: 'rgba(255,255,255,0.84)', fontSize: 12.5, lineHeight: 18, marginTop: 3 },
+  heroPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 9, paddingVertical: 4.5, borderRadius: 999 },
+  heroPillText: { color: colors.white, fontSize: 10.5, fontWeight: '800', letterSpacing: 0.15 },
+  statusDot: { width: 6, height: 6, borderRadius: 3 },
+  detailRow: { paddingVertical: 10 },
+  detailRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  detailValue: { fontSize: 14.5, color: colors.text, fontWeight: '600', marginTop: 3, lineHeight: 20 },
+  dataSource: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: spacing.lg, paddingVertical: 4 },
+  signOutBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    height: 50,
+    marginTop: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: '#F1CBC5',
+  },
+  signOutText: { color: colors.danger, fontWeight: '800', fontSize: 15 },
 });

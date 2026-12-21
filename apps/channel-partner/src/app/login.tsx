@@ -5,7 +5,6 @@ export default function LoginScreen() {
   return (
     <StaffLoginScreen
       role="channel_partner"
-      demoEmail="rajesh.cp@agriconnect.demo"
       heroTitle="Manage your villages, farmers & COD deliveries."
       heroSubtitle="Track farmer orders, spot idle farmers, mark deliveries and collect cash — with commissions calculated automatically."
       highlights={[

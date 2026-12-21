@@ -104,11 +104,15 @@ export default function ProductDetailScreen() {
     >
       <TopBar title={p.name} subtitle={p.brand?.name ?? p.category?.name ?? undefined} onBack={() => router.back()} profileId={profile.id} />
 
-      <RemoteImage uri={p.images[0]} height={230} radius={radius.lg} />
+      <View style={styles.heroImage}>
+        <RemoteImage uri={p.images[0]} height={242} radius={radius.lg} />
+      </View>
       {p.images.length > 1 ? (
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+        <View style={{ flexDirection: 'row', gap: 9, marginTop: 10 }}>
           {p.images.slice(0, 4).map((img, i) => (
-            <RemoteImage key={`${img}-${i}`} uri={img} height={58} radius={10} style={{ width: 58 }} />
+            <View key={`${img}-${i}`} style={styles.thumbWrap}>
+              <RemoteImage uri={img} height={60} radius={12} style={{ width: 60 }} />
+            </View>
           ))}
         </View>
       ) : null}
@@ -138,7 +142,7 @@ export default function ProductDetailScreen() {
               <Pressable
                 key={v.id}
                 onPress={() => setVariantId(v.id)}
-                style={[styles.variantRow, active && { borderColor: colors.primary, backgroundColor: colors.primaryLight }, !v.in_stock && { opacity: 0.7 }]}
+                style={[styles.variantRow, active && styles.variantRowActive, !v.in_stock && { opacity: 0.7 }]}
               >
                 <View style={[styles.radio, active && { borderColor: colors.primary }]}>{active ? <View style={styles.radioDot} /> : null}</View>
                 <View style={{ flex: 1 }}>
@@ -222,9 +226,12 @@ function TagLine({ label, values }: { label: string; values: string[] }) {
 
 const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  variantRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, padding: 12 },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  heroImage: { borderRadius: radius.lg, shadowColor: '#0E261A', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
+  thumbWrap: { borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 2, backgroundColor: colors.card },
+  variantRow: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, padding: 13, minHeight: 64 },
+  variantRowActive: { borderColor: colors.primary, backgroundColor: colors.primaryLight, shadowColor: colors.primaryDeep, shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  radio: { width: 21, height: 21, borderRadius: 11, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
-  label: { ...typography.label, fontSize: 11 },
-  codNote: { flexDirection: 'row', gap: 10, backgroundColor: colors.primaryLight, borderRadius: radius.md, padding: 12, marginTop: spacing.lg, alignItems: 'flex-start' },
+  label: { ...typography.label, fontSize: 10.5 },
+  codNote: { flexDirection: 'row', gap: 10, backgroundColor: colors.primaryLight, borderRadius: radius.md, padding: 13, marginTop: spacing.lg, alignItems: 'flex-start', borderWidth: 1, borderColor: colors.primaryMid },
 });

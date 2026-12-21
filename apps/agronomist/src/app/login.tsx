@@ -5,7 +5,6 @@ export default function LoginScreen() {
   return (
     <StaffLoginScreen
       role="agronomist"
-      demoEmail="anil.agro@agriconnect.demo"
       heroTitle="Advisory, visits & farmer queries in one place."
       heroSubtitle="Cover up to 6 villages with a 1-village-per-day visit timetable, resolve farmer queries and recommend the right products from the catalog."
       highlights={[

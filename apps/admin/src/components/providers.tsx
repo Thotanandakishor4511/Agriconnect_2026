@@ -26,7 +26,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     void bootstrap();
     try {
       return api.auth.onAuthStateChange((profile) => {
-        // Demo mode emits for every sign-in / sign-out; Supabase emits for token events too.
+        // Supabase emits for sign-in / sign-out and token events.
         if (profile) setProfile(profile);
       });
     } catch {

@@ -214,7 +214,7 @@ export function formatPhone(input: string): string {
   return p.length === 10 ? `+91 ${p.slice(0, 5)} ${p.slice(5)}` : input;
 }
 
-/** Phone OTP logins map to a synthetic email so Supabase email/password auth can be used in cloud mode. */
+/** Phone OTP logins map to a synthetic email so Supabase email/password auth can be used alongside mobile login. */
 export function phoneToEmail(phone: string): string {
   return `${normalizePhone(phone)}@otp.agriconnect.demo`;
 }

@@ -16,10 +16,11 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { FALLBACK_PRODUCT_IMAGE, initials, type Tone } from '@agriconnect/shared';
-import { colors, radius, shadow, spacing, toneColors, typography } from './theme';
+import { colors, radius, shadow, shadowFloating, shadowSoft, spacing, toneColors, typography } from './theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -183,12 +184,12 @@ export function Chip({
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.chip, selected && styles.chipSelected]}
+      style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && { opacity: 0.85 }]}
       accessibilityRole="button"
       accessibilityState={{ selected }}
     >
-      {icon ? <Ionicons name={icon} size={13} color={selected ? colors.white : colors.textSoft} style={{ marginRight: 4 }} /> : null}
-      <Text style={[styles.chipText, selected && { color: colors.white }]}>{label}</Text>
+      {icon ? <Ionicons name={icon} size={13} color={selected ? colors.white : colors.textSoft} style={{ marginRight: 5 }} /> : null}
+      <Text style={[styles.chipText, selected && { color: colors.white, fontWeight: '700' }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -229,8 +230,9 @@ export function Button({
     danger: { bg: colors.danger, fg: colors.white, border: colors.danger },
   };
   const p = palette[variant];
-  const height = size === 'lg' ? 52 : size === 'sm' ? 38 : 46;
+  const height = size === 'lg' ? 54 : size === 'sm' ? 40 : 50;
   const fg = isDisabled ? colors.muted : p.fg;
+  const isPrimary = variant === 'primary' && !isDisabled;
   return (
     <Pressable
       onPress={isDisabled ? undefined : onPress}
@@ -243,19 +245,29 @@ export function Button({
           height,
           backgroundColor: isDisabled ? (variant === 'primary' ? colors.primaryMid : colors.neutralLight) : p.bg,
           borderColor: isDisabled ? 'transparent' : p.border,
-          paddingHorizontal: size === 'sm' ? 12 : 18,
-          opacity: pressed ? 0.85 : 1,
+          paddingHorizontal: size === 'sm' ? 14 : 20,
+          opacity: pressed ? 0.9 : 1,
+          transform: [{ scale: pressed ? 0.985 : 1 }],
         },
+        isPrimary && styles.btnPrimaryShadow,
         !fullWidth && { alignSelf: 'flex-start' },
         style,
       ]}
     >
+      {isPrimary ? (
+        <LinearGradient
+          colors={[colors.primaryBright, colors.primary, colors.primaryDark]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[StyleSheet.absoluteFill, { borderRadius: radius.md }]}
+        />
+      ) : null}
       {loading ? (
         <ActivityIndicator size="small" color={fg} style={{ marginRight: 8 }} />
       ) : icon ? (
-        <Ionicons name={icon} size={size === 'sm' ? 15 : 18} color={fg} style={{ marginRight: 7 }} />
+        <Ionicons name={icon} size={size === 'sm' ? 15 : 18} color={fg} style={{ marginRight: 8 }} />
       ) : null}
-      <Text style={[typography.button, { color: fg, fontSize: size === 'sm' ? 13.5 : 15 }]} numberOfLines={1}>
+      <Text style={[typography.button, { color: fg, fontSize: size === 'sm' ? 13.5 : 15.5 }]} numberOfLines={1}>
         {title}
       </Text>
       {iconRight && !loading ? <Ionicons name={iconRight} size={16} color={fg} style={{ marginLeft: 6 }} /> : null}
@@ -280,7 +292,7 @@ export function IconButton({
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }) {
-  const bg = tone === 'green' ? colors.primaryLight : tone === 'dark' ? 'rgba(255,255,255,0.16)' : colors.card;
+  const bg = tone === 'green' ? colors.primaryLight : tone === 'dark' ? 'rgba(255,255,255,0.18)' : colors.card;
   const fg = tone === 'dark' ? colors.white : colors.text;
   return (
     <Pressable
@@ -288,7 +300,7 @@ export function IconButton({
       hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={[styles.iconBtn, { width: size, height: size, borderRadius: size / 2, backgroundColor: bg }, tone === 'light' && { borderWidth: 1, borderColor: colors.border }, style]}
+      style={({ pressed }) => [styles.iconBtn, { width: size, height: size, borderRadius: size / 2, backgroundColor: bg, opacity: pressed ? 0.82 : 1 }, tone === 'light' && styles.iconBtnLight, style]}
     >
       <Ionicons name={icon} size={size * 0.5} color={fg} />
       {badge ? (
@@ -326,8 +338,8 @@ export function TextField({ label, error, hint, required, icon, right, container
       <View
         style={[
           styles.inputWrap,
-          multiline && { minHeight: 96, alignItems: 'flex-start', paddingVertical: 10 },
-          focused && { borderColor: colors.primary, backgroundColor: colors.white },
+          multiline && { minHeight: 104, alignItems: 'flex-start', paddingVertical: 11 },
+          focused && styles.inputWrapFocused,
           error ? { borderColor: colors.danger } : null,
           rest.editable === false && { backgroundColor: colors.neutralLight },
         ]}
@@ -770,7 +782,7 @@ export function StatCard({
     </>
   );
   return onPress ? (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.statCard, { opacity: pressed ? 0.85 : 1 }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.statCard, { opacity: pressed ? 0.9 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
       {inner}
     </Pressable>
   ) : (
@@ -852,12 +864,14 @@ export function SegmentedTabs<T extends string>({
   value,
   onChange,
   scrollable = false,
+  fill = false,
   style,
 }: {
   tabs: { value: T; label: string; count?: number }[];
   value: T;
   onChange: (v: T) => void;
   scrollable?: boolean;
+  fill?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const wrap = (children: ReactNode) =>
@@ -872,7 +886,7 @@ export function SegmentedTabs<T extends string>({
     tabs.map((t) => {
       const active = t.value === value;
       return (
-        <Pressable key={t.value} onPress={() => onChange(t.value)} style={[styles.segment, active && styles.segmentActive]} accessibilityRole="tab" accessibilityState={{ selected: active }}>
+        <Pressable key={t.value} onPress={() => onChange(t.value)} style={[styles.segment, fill && styles.segmentFill, active && styles.segmentActive]} accessibilityRole="tab" accessibilityState={{ selected: active }}>
           <Text style={[styles.segmentText, active && { color: colors.primaryDark, fontWeight: '800' }]} numberOfLines={1}>
             {t.label}
             {t.count !== undefined ? ` (${t.count})` : ''}
@@ -885,7 +899,7 @@ export function SegmentedTabs<T extends string>({
 
 export function SearchBar({ value, onChange, placeholder = 'Search…', style }: { value: string; onChange: (v: string) => void; placeholder?: string; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[styles.inputWrap, { borderRadius: radius.full, paddingHorizontal: 14 }, style]}>
+    <View style={[styles.inputWrap, styles.searchWrap, style]}>
       <Ionicons name="search" size={18} color={colors.muted} style={{ marginRight: 8 }} />
       <TextInput
         value={value}
@@ -974,38 +988,42 @@ export function errorMessage(err: unknown): string {
 export const styles = StyleSheet.create({
   flex: { flex: 1 },
   safe: { flex: 1, backgroundColor: colors.bg },
-  screenPadded: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xxl },
+  screenPadded: { paddingHorizontal: 18, paddingTop: spacing.sm, paddingBottom: 34 },
   screenGrow: { flexGrow: 1 },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.md, gap: 8, marginBottom: 4 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, gap: 10, marginBottom: 4 },
   headerTitle: { ...typography.h2 },
   headerSub: { ...typography.small, marginTop: 2 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  backBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', ...shadowSoft },
   backBtnGreen: { backgroundColor: 'rgba(255,255,255,0.16)', borderColor: 'transparent' },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, ...shadow },
-  cardPadded: { padding: spacing.lg },
-  sectionTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.lg, marginBottom: spacing.sm },
-  sectionTitle: { ...typography.h3 },
-  sectionAction: { fontSize: 13, fontWeight: '700', color: colors.primary },
-  badge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.full, borderWidth: 1, alignSelf: 'flex-start' },
+  cardPadded: { padding: 18 },
+  sectionTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.xl, marginBottom: 10 },
+  sectionTitle: { ...typography.h3, letterSpacing: -0.2 },
+  sectionAction: { fontSize: 12.5, fontWeight: '800', color: colors.primary },
+  badge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4.5, borderRadius: radius.full, borderWidth: 1, alignSelf: 'flex-start' },
   badgeSm: { paddingHorizontal: 7, paddingVertical: 2 },
   badgeText: { fontSize: 11.5, fontWeight: '700' },
-  chip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 13, paddingVertical: 8, borderRadius: radius.full, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, marginRight: 8 },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.full, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary, ...shadowSoft },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.textSoft },
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: 1 },
   iconBtn: { alignItems: 'center', justifyContent: 'center' },
+  iconBtnLight: { borderWidth: 1, borderColor: colors.border, ...shadowSoft },
+  btnPrimaryShadow: { shadowColor: colors.primaryDeep, shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
   iconBadge: { position: 'absolute', top: -3, right: -3, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: colors.bg },
   iconBadgeText: { color: colors.white, fontSize: 9.5, fontWeight: '800' },
-  fieldLabel: { fontSize: 13, fontWeight: '700', color: colors.textSoft, marginBottom: 6 },
-  inputWrap: { flexDirection: 'row', alignItems: 'center', minHeight: 46, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.card, paddingHorizontal: 12 },
-  input: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 0, minHeight: 44 },
-  fieldError: { fontSize: 12, color: colors.danger, marginTop: 4, fontWeight: '600' },
-  fieldHint: { fontSize: 12, color: colors.muted, marginTop: 4 },
+  fieldLabel: { fontSize: 12.5, fontWeight: '800', color: colors.textSoft, marginBottom: 7, letterSpacing: 0.1 },
+  inputWrap: { flexDirection: 'row', alignItems: 'center', minHeight: 50, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.cardTint, paddingHorizontal: 14 },
+  inputWrapFocused: { borderColor: colors.primary, backgroundColor: colors.white, ...shadowSoft },
+  searchWrap: { borderRadius: radius.full, minHeight: 50, backgroundColor: colors.card, paddingHorizontal: 16, ...shadowSoft },
+  input: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 0, minHeight: 46 },
+  fieldError: { fontSize: 12, color: colors.danger, marginTop: 5, fontWeight: '600' },
+  fieldHint: { fontSize: 12, color: colors.muted, marginTop: 5, lineHeight: 17 },
   modalBackdrop: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
-  sheet: { backgroundColor: colors.card, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.xl, paddingBottom: 32, maxHeight: '82%' },
+  sheet: { backgroundColor: colors.card, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.xl, paddingBottom: 32, maxHeight: '82%', ...shadowFloating },
   sheetHandle: { width: 42, height: 5, borderRadius: 3, backgroundColor: colors.borderStrong, alignSelf: 'center', marginBottom: 14 },
   optionRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 10, borderRadius: radius.sm },
   stepper: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primaryLight, borderRadius: radius.full, padding: 3 },
@@ -1013,25 +1031,26 @@ export const styles = StyleSheet.create({
   stepperValue: { minWidth: 30, textAlign: 'center', fontWeight: '800', fontSize: 15, color: colors.primaryDark },
   toggleTrack: { width: 44, height: 26, borderRadius: 13, backgroundColor: colors.borderStrong, padding: 3, justifyContent: 'center' },
   toggleThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.white, ...shadow },
-  empty: { alignItems: 'center', paddingVertical: 36, paddingHorizontal: 20 },
-  emptyIcon: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  emptyTitle: { fontSize: 16, fontWeight: '700', color: colors.text, textAlign: 'center' },
-  emptyText: { fontSize: 13.5, color: colors.muted, textAlign: 'center', marginTop: 5, lineHeight: 19 },
-  banner: { flexDirection: 'row', gap: 9, padding: 12, borderRadius: radius.md },
-  statCard: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 13, marginBottom: 12, gap: 4, ...shadow },
+  empty: { alignItems: 'center', paddingVertical: 38, paddingHorizontal: 22 },
+  emptyIcon: { width: 66, height: 66, borderRadius: 24, backgroundColor: colors.primaryLight, borderWidth: 1, borderColor: colors.primaryMid, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  emptyTitle: { fontSize: 17, fontWeight: '800', color: colors.text, textAlign: 'center', letterSpacing: -0.2 },
+  emptyText: { fontSize: 13.5, color: colors.muted, textAlign: 'center', marginTop: 6, lineHeight: 20 },
+  banner: { flexDirection: 'row', gap: 10, padding: 13, borderRadius: radius.md },
+  statCard: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 14, marginBottom: 12, gap: 5, ...shadow },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   statLabel: { fontSize: 12.5, color: colors.muted, fontWeight: '600', flex: 1, paddingRight: 6 },
-  statIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  statValue: { fontSize: 22, fontWeight: '800', color: colors.text, letterSpacing: -0.3 },
-  listRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, gap: 11 },
-  listRowIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  listRowTitle: { fontSize: 14.5, fontWeight: '700', color: colors.text },
-  segmentWrap: { flexDirection: 'row', backgroundColor: colors.bgAlt, borderRadius: radius.md, padding: 4, gap: 4 },
-  segment: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius.sm + 1, alignItems: 'center', justifyContent: 'center' },
-  segmentActive: { backgroundColor: colors.card, ...shadow },
+  statIcon: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  statValue: { fontSize: 24, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
+  listRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 13, gap: 12 },
+  listRowIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  listRowTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  segmentWrap: { flexDirection: 'row', backgroundColor: colors.bgAlt, borderRadius: radius.md, padding: 4, gap: 4, borderWidth: 1, borderColor: colors.border },
+  segment: { paddingVertical: 9, paddingHorizontal: 12, borderRadius: radius.sm + 1, alignItems: 'center', justifyContent: 'center' },
+  segmentFill: { flex: 1 },
+  segmentActive: { backgroundColor: colors.card, ...shadowSoft },
   segmentText: { fontSize: 13, fontWeight: '600', color: colors.muted },
-  fab: { position: 'absolute', right: 18, bottom: 22, height: 56, paddingHorizontal: 18, borderRadius: 28, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', ...shadow, elevation: 6 },
-  bottomBar: { backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  fab: { position: 'absolute', right: 18, bottom: 22, height: 58, paddingHorizontal: 20, borderRadius: 29, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', ...shadowFloating },
+  bottomBar: { backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: spacing.lg, paddingTop: 12, shadowColor: '#0E261A', shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: -6 }, elevation: 12 },
   toastWrap: { position: 'absolute', left: 16, right: 16, bottom: 96, alignItems: 'center' },
-  toast: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 11, borderRadius: radius.md, maxWidth: 520, width: '100%', ...shadow, elevation: 8 },
+  toast: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, paddingVertical: 12, borderRadius: radius.md, maxWidth: 520, width: '100%', ...shadowFloating },
 });

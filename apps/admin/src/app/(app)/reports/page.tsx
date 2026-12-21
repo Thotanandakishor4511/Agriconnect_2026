@@ -24,7 +24,7 @@ import {
   type ReportId,
   type ReportRange,
 } from '@agriconnect/shared';
-import { api, isDemoMode } from '@/lib/api';
+import { api } from '@/lib/api';
 import { Badge, Button, Card, EmptyState, PageHeader, Select, Spinner } from '@/components/ui';
 import { downloadCsv } from '@/lib/utils';
 
@@ -123,7 +123,6 @@ export default function ReportsPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-extrabold text-ink">{data?.title ?? meta.title}</h2>
                 <Badge tone="green">{REPORT_RANGE_LABELS[range]}</Badge>
-                {isDemoMode ? <Badge tone="neutral">Demo data</Badge> : null}
               </div>
               <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-muted">{data?.description ?? meta.blurb}</p>
             </div>

@@ -1,11 +1,8 @@
 export const APP_NAME = 'AgriConnect';
 export const TAGLINE = 'Empowering Farmers, Digitizing Agriculture.';
 
-/** Demo authentication constants (see README → Demo credentials). */
+/** Fixed verification code used by the mobile OTP login and farmer registration flow. */
 export const MOCK_OTP = '123456';
-export const ADMIN_EMAIL = 'admin@agriconnect.demo';
-export const ADMIN_PASSWORD = 'Admin@123';
-export const DEMO_PASSWORD = 'Demo@123';
 
 export const MAX_VILLAGES_PER_AGRONOMIST = 6;
 export const DEFAULT_LOW_STOCK_THRESHOLD = 20;
@@ -70,7 +67,7 @@ export const ORDER_STATUS_TONES: Record<(typeof ORDER_STATUSES)[number], Tone> =
   cancelled: 'neutral',
 };
 
-/** Valid order status transitions — enforced identically in the SQL RPC and the demo engine. */
+/** Valid order status transitions — enforced identically in the SQL RPC and client-side validation. */
 export const ORDER_TRANSITIONS: Record<(typeof ORDER_STATUSES)[number], (typeof ORDER_STATUSES)[number][]> = {
   new: ['under_review', 'on_hold', 'accepted', 'rejected', 'cancelled'],
   under_review: ['on_hold', 'accepted', 'rejected', 'cancelled'],

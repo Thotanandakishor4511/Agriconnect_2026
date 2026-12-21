@@ -685,10 +685,6 @@ export function createAdminApi(sb: AgriSupabaseClient): AdminPart {
     async removeFarmerCrop(farmerId, cropId) {
       await unwrap(sb.from('farmer_crops').delete().eq('farmer_id', farmerId).eq('crop_id', cropId));
     },
-
-    async resetDemo() {
-      throw new Error('Reset is only available in demo mode.');
-    },
   };
 
   void addDays;

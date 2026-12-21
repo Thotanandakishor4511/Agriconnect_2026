@@ -3,13 +3,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { normalizePhone, registrationSchema } from '@agriconnect/shared';
-import { getApi, isDemoMode } from '@agriconnect/supabase';
+import { getApi } from '@agriconnect/supabase';
 import {
   Banner,
   Button,
   Card,
   Chip,
   Screen,
+  SectionTitle,
   SelectField,
   TextArea,
   TextField,
@@ -72,11 +73,9 @@ export default function RegisterScreen() {
     if (!parsed.success) {
       for (const issue of parsed.error.issues) map[String(issue.path[0])] = issue.message;
     }
-    if (!isDemoMode) {
-      if (!emailValue) map.email = 'Email is required to create your password login';
-      if (password.length < 6) map.password = 'Password must be at least 6 characters';
-      else if (password.length > 72) map.password = 'Password must be at most 72 characters';
-    }
+    if (!emailValue) map.email = 'Email is required to create your password login';
+    if (password.length < 6) map.password = 'Password must be at least 6 characters';
+    else if (password.length > 72) map.password = 'Password must be at most 72 characters';
     if (Object.keys(map).length) {
       setErrors(map);
       return;
@@ -88,8 +87,8 @@ export default function RegisterScreen() {
       const profile = await getApi().auth.registerFarmer({
         full_name: fullNameValue,
         phone: normalizePhone(phone),
-        email: emailValue || undefined,
-        password: isDemoMode ? undefined : password,
+        email: emailValue,
+        password,
         village_id: villageId,
         address: address.trim(),
         pincode,
@@ -97,9 +96,7 @@ export default function RegisterScreen() {
       });
       setProfile(profile);
       toast(
-        isDemoMode
-          ? 'Welcome to AgriConnect! Your farmer profile is ready.'
-          : 'Welcome to AgriConnect! You are signed in — use your email + password or mobile OTP next time.',
+        'Welcome to AgriConnect! You are signed in — use your email + password or mobile OTP next time.',
         'success',
       );
       router.replace('/(tabs)' as Href);
@@ -118,15 +115,23 @@ export default function RegisterScreen() {
         </Pressable>
         <View style={{ flex: 1 }}>
           <Text style={typography.h2}>Create your farmer profile</Text>
-          <Text style={typography.small}>Mobile +91 {phone} verified. Tell us about your farm.</Text>
+          <View style={styles.verifiedRow}>
+            <Ionicons name="checkmark-circle" size={14} color={colors.primary} />
+            <Text style={styles.verifiedText}>Mobile +91 {phone} verified</Text>
+          </View>
         </View>
       </View>
 
       {banner ? <Banner tone="danger" title="Could not register" message={banner} /> : null}
 
-      <Card style={{ marginTop: spacing.md }}>
+      <SectionTitle title="Personal details" icon="person-outline" style={{ marginTop: spacing.md }} />
+      <Card>
         <TextField label="Full name" required icon="person-outline" value={fullName} onChangeText={setFullName} placeholder="e.g. Ramesh Shinde" error={errors.full_name} autoCapitalize="words" />
-        <TextField label="Mobile number" value={phone} editable={false} icon="call-outline" />
+        <TextField label="Mobile number" value={phone} editable={false} icon="call-outline" containerStyle={{ marginBottom: 0 }} />
+      </Card>
+
+      <SectionTitle title="Farm details" icon="home-outline" />
+      <Card>
         <SelectField
           label="Village"
           required
@@ -143,10 +148,14 @@ export default function RegisterScreen() {
           searchable
         />
         <TextArea label="Address" required value={address} onChangeText={setAddress} placeholder="House / Gat number, landmark, post office" error={errors.address} />
-        <TextField label="Pincode" required icon="navigate-outline" value={pincode} onChangeText={(t) => setPincode(t.replace(/[^0-9]/g, '').slice(0, 6))} keyboardType="number-pad" maxLength={6} placeholder="6-digit pincode" error={errors.pincode} />
+        <TextField label="Pincode" required icon="navigate-outline" value={pincode} onChangeText={(t) => setPincode(t.replace(/[^0-9]/g, '').slice(0, 6))} keyboardType="number-pad" maxLength={6} placeholder="6-digit pincode" error={errors.pincode} containerStyle={{ marginBottom: 0 }} />
+      </Card>
+
+      <SectionTitle title="Login credentials" icon="lock-closed-outline" />
+      <Card>
         <TextField
-          label={isDemoMode ? 'Email (optional)' : 'Email'}
-          required={!isDemoMode}
+          label="Email"
+          required
           icon="mail-outline"
           value={email}
           onChangeText={setEmail}
@@ -154,45 +163,48 @@ export default function RegisterScreen() {
           autoCapitalize="none"
           placeholder="you@example.com"
           error={errors.email}
-          hint={isDemoMode ? undefined : 'You will sign in with this email and password.'}
+          hint="You will sign in with this email and password."
         />
-        {!isDemoMode ? (
-          <TextField
-            label="Create password"
-            required
-            icon="lock-closed-outline"
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Minimum 6 characters"
-            secureTextEntry
-            autoCapitalize="none"
-            autoCorrect={false}
-            error={errors.password}
-            hint="You can also sign in later with your mobile number + OTP."
-          />
-        ) : null}
+        <TextField
+          label="Create password"
+          required
+          icon="lock-closed-outline"
+          value={password}
+          onChangeText={setPassword}
+          placeholder="Minimum 6 characters"
+          secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
+          error={errors.password}
+          hint="You can also sign in later with your mobile number + OTP."
+          containerStyle={{ marginBottom: 0 }}
+        />
       </Card>
 
-      <Text style={[typography.h3, { marginTop: spacing.lg }]}>Crops grown this season</Text>
-      <Text style={[typography.small, { marginBottom: 8 }]}>Optional — helps your agronomist support you better.</Text>
+      <SectionTitle title="Crops grown this season" icon="leaf-outline" />
+      <Text style={[typography.small, { marginBottom: 10 }]}>Optional — helps your agronomist support you better.</Text>
       <View style={styles.chips}>
         {(crops.data ?? []).map((c) => (
           <Chip key={c.id} label={c.name} icon="leaf-outline" selected={cropIds.includes(c.id)} onPress={() => toggleCrop(c.id)} />
         ))}
       </View>
 
-      <Button title="Create profile & continue" icon="checkmark-circle-outline" onPress={submit} loading={busy} style={{ marginTop: spacing.lg }} />
-      <Text style={[typography.small, { textAlign: 'center', marginTop: 10 }]}>
-        {isDemoMode
-          ? 'By continuing you agree to use AgriConnect for demo purposes.'
-          : 'Your details are stored securely in Supabase and used for orders and advisory support.'}
-      </Text>
+      <Button title="Create profile & continue" icon="checkmark-circle-outline" size="lg" onPress={submit} loading={busy} style={{ marginTop: spacing.xl }} />
+      <View style={styles.secureNote}>
+        <Ionicons name="shield-checkmark-outline" size={14} color={colors.muted} />
+        <Text style={[typography.small, { flex: 1 }]}>
+          Your details are stored securely in Supabase and used for orders and advisory support.
+        </Text>
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: spacing.sm },
-  back: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: spacing.sm, marginBottom: spacing.sm },
+  back: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  verifiedRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
+  verifiedText: { fontSize: 12.5, fontWeight: '700', color: colors.primaryDark },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
+  secureNote: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 6, marginTop: 14, paddingHorizontal: 8 },
 });

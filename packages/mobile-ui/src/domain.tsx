@@ -40,7 +40,7 @@ import {
 } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import { useApiMutation } from './hooks';
-import { colors, radius, shadow, spacing, toneColors, typography } from './theme';
+import { colors, radius, shadow, shadowSoft, spacing, toneColors, typography } from './theme';
 import { Avatar, Badge, Button, Card, RemoteImage, SectionTitle, useToast, type IconName } from './ui';
 
 /* ─────────────────────────── Status badges ─────────────────────────── */
@@ -77,9 +77,9 @@ export function StockBadge({ status, size = 'md' }: { status: StockStatus; size?
 
 export function ProductCard({ product, onPress, onAdd }: { product: ProductListItem; onPress: () => void; onAdd?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.productCard, pressed && { opacity: 0.9 }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.productCard, pressed && { opacity: 0.92, transform: [{ scale: 0.99 }] }]}>
       <View>
-        <RemoteImage uri={product.images[0]} height={124} radius={radius.md} />
+        <RemoteImage uri={product.images[0]} height={128} radius={radius.md} />
         {product.variants.length > 0 ? (
           <View style={styles.packTag}>
             <Text style={styles.packTagText}>{product.variants.length} pack{product.variants.length > 1 ? 's' : ''}</Text>
@@ -91,18 +91,18 @@ export function ProductCard({ product, onPress, onAdd }: { product: ProductListI
           </View>
         ) : null}
       </View>
-      <View style={{ paddingTop: 8, flex: 1, justifyContent: 'space-between' }}>
+      <View style={{ paddingTop: 9, flex: 1, justifyContent: 'space-between' }}>
         <View>
-          <Text style={typography.small} numberOfLines={1}>
+          <Text style={styles.productBrand} numberOfLines={1}>
             {product.brand?.name ?? product.category?.name ?? 'AgriConnect'}
           </Text>
           <Text style={styles.productName} numberOfLines={2}>
             {product.name}
           </Text>
         </View>
-        <View style={[styles.rowBetween, { marginTop: 6 }]}>
+        <View style={[styles.rowBetween, { marginTop: 9 }]}>
           <View style={{ flex: 1 }}>
-            <Text style={typography.small}>{product.min_price === product.max_price ? 'Price' : 'From'}</Text>
+            <Text style={styles.productPriceLabel}>{product.min_price === product.max_price ? 'Price' : 'From'}</Text>
             <Text style={styles.productPrice}>{formatCurrency(product.min_price)}</Text>
           </View>
           {onAdd ? (
@@ -110,10 +110,10 @@ export function ProductCard({ product, onPress, onAdd }: { product: ProductListI
               onPress={onAdd}
               disabled={!product.in_stock}
               hitSlop={6}
-              style={[styles.addBtn, !product.in_stock && { backgroundColor: colors.neutralLight }]}
+              style={({ pressed }) => [styles.addBtn, !product.in_stock && { backgroundColor: colors.neutralLight, shadowOpacity: 0, elevation: 0 }, pressed && { opacity: 0.85 }]}
               accessibilityLabel={`Add ${product.name} to cart`}
             >
-              <Ionicons name="add" size={20} color={product.in_stock ? colors.white : colors.muted} />
+              <Ionicons name="add" size={21} color={product.in_stock ? colors.white : colors.muted} />
             </Pressable>
           ) : null}
         </View>
@@ -577,20 +577,22 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 9,
-    marginBottom: 12,
+    padding: 10,
+    marginBottom: 13,
     ...shadow,
   },
-  packTag: { position: 'absolute', top: 7, left: 7, backgroundColor: 'rgba(14, 38, 26, 0.72)', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 999 },
+  packTag: { position: 'absolute', top: 8, left: 8, backgroundColor: 'rgba(14, 38, 26, 0.78)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
   packTagText: { color: colors.white, fontSize: 10, fontWeight: '700' },
-  outOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  outOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.66)', borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   outText: { backgroundColor: colors.danger, color: colors.white, fontSize: 11, fontWeight: '800', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
-  productName: { fontSize: 14, fontWeight: '700', color: colors.text, lineHeight: 18, marginTop: 1 },
-  productPrice: { fontSize: 15.5, fontWeight: '800', color: colors.primaryDark },
-  addBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  orderNo: { fontSize: 13.5, fontWeight: '800', color: colors.primaryDark, letterSpacing: 0.2 },
-  orderItemsBox: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.bgAlt, borderRadius: radius.md, padding: 8 },
-  orderTotal: { fontSize: 15.5, fontWeight: '800', color: colors.text },
+  productBrand: { fontSize: 10.5, fontWeight: '800', color: colors.muted, letterSpacing: 0.55, textTransform: 'uppercase' },
+  productName: { fontSize: 14.5, fontWeight: '800', color: colors.text, lineHeight: 19, marginTop: 3, letterSpacing: -0.15 },
+  productPriceLabel: { fontSize: 10.5, fontWeight: '600', color: colors.muted, marginBottom: 1 },
+  productPrice: { fontSize: 16.5, fontWeight: '800', color: colors.primaryDark, letterSpacing: -0.3 },
+  addBtn: { width: 36, height: 36, borderRadius: 13, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', shadowColor: colors.primaryDeep, shadowOpacity: 0.24, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  orderNo: { fontSize: 14.5, fontWeight: '800', color: colors.primaryDark, letterSpacing: 0.1 },
+  orderItemsBox: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: colors.bgAlt, borderRadius: radius.md, padding: 9, borderWidth: 1, borderColor: colors.border },
+  orderTotal: { fontSize: 16, fontWeight: '800', color: colors.text, letterSpacing: -0.3 },
   timelineDot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2.5, marginTop: 3 },
   timelineLine: { width: 2, flex: 1, backgroundColor: colors.border, marginTop: 2, marginBottom: -8 },
   commissionCard: { backgroundColor: colors.primary, borderRadius: radius.lg, padding: spacing.lg, ...shadow },
@@ -602,8 +604,8 @@ const styles = StyleSheet.create({
   commissionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   commissionIcon: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   resolutionBox: { marginTop: 8, backgroundColor: colors.primaryLight, borderRadius: radius.sm, padding: 9 },
-  notifRow: { flexDirection: 'row', gap: 11, padding: 12, borderRadius: radius.md, marginBottom: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  notifIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  notifRow: { flexDirection: 'row', gap: 12, padding: 13, borderRadius: radius.lg, marginBottom: 10, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, ...shadowSoft },
+  notifIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: 6 },
   attendanceIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
 });

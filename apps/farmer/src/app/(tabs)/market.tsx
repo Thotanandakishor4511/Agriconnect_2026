@@ -42,7 +42,7 @@ export default function MarketTab() {
       <TopBar title="Marketplace" subtitle="Genuine inputs delivered to your village · Cash on Delivery" profileId={profile.id} />
       <SearchBar value={search} onChange={setSearch} placeholder="Search urea, neem oil, bollworm…" />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingVertical: 12, gap: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingTop: 12, paddingBottom: 14, paddingRight: 6, gap: 8 }}>
         <Chip label="All categories" selected={!categoryId} onPress={() => setCategoryId('')} />
         {(categories.data ?? []).map((c) => (
           <Chip key={c.id} label={c.name} selected={categoryId === c.id} onPress={() => setCategoryId(categoryId === c.id ? '' : c.id)} />
@@ -50,7 +50,7 @@ export default function MarketTab() {
       </ScrollView>
 
       <View style={[styles.rowBetween, { marginBottom: spacing.md }]}>
-        <Text style={typography.small}>
+        <Text style={[typography.small, { fontWeight: '700', color: colors.textSoft }]}>
           {products.isLoading ? 'Loading products…' : `${count} product${count === 1 ? '' : 's'} found`}
         </Text>
         <Chip label="In stock only" icon={inStockOnly ? 'checkmark-circle' : 'ellipse-outline'} selected={inStockOnly} onPress={() => setInStockOnly((v) => !v)} />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,6 +15,7 @@ import {
 } from '@agriconnect/shared';
 import {
   Badge,
+  Button,
   Card,
   ErrorState,
   ListRow,
@@ -30,6 +31,7 @@ import {
   radius,
   spacing,
   typography,
+  type IconName,
   useFarmerDashboard,
   useProfile,
   useRefresh,
@@ -52,7 +54,9 @@ export default function FarmerHome() {
         <ErrorState message={dashboard.error?.message} onRetry={() => void dashboard.refetch()} />
       ) : (
         <>
-          <LinearGradient colors={[colors.primary, colors.primaryDeep]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          <LinearGradient colors={[colors.primary, '#11613A', colors.primaryDeep]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+            <View pointerEvents="none" style={styles.heroOrbOne} />
+            <View pointerEvents="none" style={styles.heroOrbTwo} />
             <View style={styles.heroBadge}>
               <Ionicons name="leaf" size={12} color={colors.primaryDeep} />
               <Text style={{ fontSize: 11, fontWeight: '800', color: colors.primaryDeep, marginLeft: 4 }}>{currentSeasonLabel()} season</Text>
@@ -62,19 +66,15 @@ export default function FarmerHome() {
               {data.farmer.crops.length ? `You grow ${data.farmer.crops.join(', ')}. ` : ''}
               Order from {data.farmer.village?.name ?? 'your village'} with cash on delivery.
             </Text>
-            <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-              <View style={styles.heroBtn}>
+            <View style={styles.heroActions}>
+              <Pressable onPress={() => router.push('/(tabs)/market' as Href)} style={({ pressed }) => [styles.heroBtn, pressed && { opacity: 0.88 }]}>
                 <Ionicons name="storefront-outline" size={16} color={colors.primaryDeep} />
-                <Text style={styles.heroBtnText} onPress={() => router.push('/(tabs)/market' as Href)}>
-                  Browse market
-                </Text>
-              </View>
-              <View style={[styles.heroBtn, { backgroundColor: 'rgba(255,255,255,0.16)' }]}>
+                <Text style={styles.heroBtnText}>Browse market</Text>
+              </Pressable>
+              <Pressable onPress={() => router.push('/(tabs)/crops' as Href)} style={({ pressed }) => [styles.heroBtn, styles.heroBtnGlass, pressed && { opacity: 0.88 }]}>
                 <Ionicons name="leaf-outline" size={16} color={colors.white} />
-                <Text style={[styles.heroBtnText, { color: colors.white }]} onPress={() => router.push('/(tabs)/crops' as Href)}>
-                  Crop calendar
-                </Text>
-              </View>
+                <Text style={[styles.heroBtnText, { color: colors.white }]}>Crop calendar</Text>
+              </Pressable>
             </View>
           </LinearGradient>
 
@@ -96,8 +96,15 @@ export default function FarmerHome() {
 
           <SectionTitle title="Recent orders" actionLabel="View all" onAction={() => router.push('/(tabs)/orders' as Href)} />
           {data.recent_orders.length === 0 ? (
-            <Card tone="flat">
-              <Text style={[typography.body, { color: colors.textSoft }]}>You haven’t placed an order yet. Explore the marketplace for seeds, fertilisers and crop protection.</Text>
+            <Card style={styles.emptyOrders}>
+              <View style={styles.emptyOrdersIcon}>
+                <Ionicons name="basket-outline" size={22} color={colors.primary} />
+              </View>
+              <Text style={styles.emptyOrdersTitle}>No orders yet</Text>
+              <Text style={[typography.small, { textAlign: 'center', marginTop: 4 }]}>
+                Explore the marketplace for seeds, fertilisers and crop protection.
+              </Text>
+              <Button title="Explore marketplace" icon="storefront-outline" variant="secondary" size="sm" fullWidth={false} onPress={() => router.push('/(tabs)/market' as Href)} style={{ marginTop: 12 }} />
             </Card>
           ) : (
             data.recent_orders.map((o) => <OrderCard key={o.id} order={o} onPress={() => router.push(`/order/${o.id}` as Href)} />)
@@ -139,12 +146,12 @@ export default function FarmerHome() {
           </Card>
 
           <SectionTitle title="Quick actions" icon="flash-outline" />
-          <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
-            <ListRow icon="leaf-outline" title="Crop calendar" subtitle="Stage-wise problems & solutions" onPress={() => router.push('/(tabs)/crops' as Href)} />
-            <ListRow icon="help-buoy-outline" tone="amber" title="Ask a question" subtitle="Get answers from agronomists" onPress={() => router.push('/queries' as Href)} />
-            <ListRow icon="chatbubbles-outline" tone="blue" title="Book a consultation" subtitle="Expert call or field visit" onPress={() => router.push('/consultations' as Href)} />
-            <ListRow icon="notifications-outline" tone="purple" title="Notifications" subtitle={`${data.unread_notifications} unread update${data.unread_notifications === 1 ? '' : 's'}`} onPress={() => router.push('/notifications' as Href)} last />
-          </Card>
+          <View style={styles.quickGrid}>
+            <QuickAction icon="leaf-outline" tone="green" title="Crop calendar" subtitle="Stage-wise problems & solutions" onPress={() => router.push('/(tabs)/crops' as Href)} />
+            <QuickAction icon="help-buoy-outline" tone="amber" title="Ask a question" subtitle="Get answers from agronomists" onPress={() => router.push('/queries' as Href)} />
+            <QuickAction icon="chatbubbles-outline" tone="blue" title="Book a consultation" subtitle="Expert call or field visit" onPress={() => router.push('/consultations' as Href)} />
+            <QuickAction icon="notifications-outline" tone="purple" title="Notifications" subtitle={`${data.unread_notifications} unread update${data.unread_notifications === 1 ? '' : 's'}`} onPress={() => router.push('/notifications' as Href)} />
+          </View>
         </>
       )}
     </Screen>
@@ -154,24 +161,88 @@ export default function FarmerHome() {
 function ConsultationCard({ consultation }: { consultation: ConsultationRow }) {
   return (
     <Card style={{ marginTop: spacing.lg }} tone="info">
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={typography.h3}>Upcoming consultation</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+          <View style={styles.consultIcon}>
+            <Ionicons name="chatbubbles-outline" size={16} color={colors.info} />
+          </View>
+          <Text style={typography.h3}>Upcoming consultation</Text>
+        </View>
         <Badge label={CONSULTATION_STATUS_LABELS[consultation.status]} tone={CONSULTATION_STATUS_TONES[consultation.status]} size="sm" />
       </View>
-      <Text style={[typography.body, { marginTop: 6, color: colors.textSoft }]}>
+      <Text style={[typography.body, { marginTop: 8, color: colors.textSoft }]}>
         {CONSULTATION_TYPE_LABELS[consultation.type]} on {formatDate(consultation.preferred_date)}
       </Text>
-      {consultation.assigned_agronomist_name ? <Text style={[typography.small, { marginTop: 2 }]}>With {consultation.assigned_agronomist_name}</Text> : null}
+      {consultation.assigned_agronomist_name ? <Text style={[typography.small, { marginTop: 3 }]}>With {consultation.assigned_agronomist_name}</Text> : null}
+    </Card>
+  );
+}
+
+function QuickAction({
+  icon,
+  tone,
+  title,
+  subtitle,
+  onPress,
+}: {
+  icon: IconName;
+  tone: 'green' | 'amber' | 'blue' | 'purple';
+  title: string;
+  subtitle: string;
+  onPress: () => void;
+}) {
+  const palette = {
+    green: { bg: colors.primaryLight, fg: colors.primary },
+    amber: { bg: colors.accentLight, fg: colors.warning },
+    blue: { bg: colors.infoLight, fg: colors.info },
+    purple: { bg: colors.purpleLight, fg: colors.purple },
+  }[tone];
+  return (
+    <Card onPress={onPress} style={styles.quickCard}>
+      <View style={styles.quickTop}>
+        <View style={[styles.quickIcon, { backgroundColor: palette.bg }]}>
+          <Ionicons name={icon} size={19} color={palette.fg} />
+        </View>
+        <Ionicons name="arrow-forward" size={15} color={colors.borderStrong} />
+      </View>
+      <Text style={styles.quickTitle}>{title}</Text>
+      <Text style={styles.quickSub} numberOfLines={2}>
+        {subtitle}
+      </Text>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: radius.xl, padding: spacing.xl, marginBottom: spacing.lg, shadowColor: '#0E261A', shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
-  heroBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.accentLight, alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
-  heroTitle: { color: colors.white, fontSize: 22, fontWeight: '800', marginTop: 10, letterSpacing: -0.3 },
-  heroSub: { color: 'rgba(255,255,255,0.86)', fontSize: 13.5, lineHeight: 19, marginTop: 5 },
-  heroBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, paddingHorizontal: 12, paddingVertical: 9, borderRadius: radius.full, gap: 5 },
+  hero: {
+    borderRadius: radius.xl,
+    padding: 20,
+    marginBottom: spacing.lg,
+    overflow: 'hidden',
+    shadowColor: '#0E261A',
+    shadowOpacity: 0.2,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 9 },
+    elevation: 7,
+  },
+  heroOrbOne: { position: 'absolute', width: 160, height: 160, borderRadius: 80, backgroundColor: 'rgba(255,255,255,0.075)', top: -66, right: -42 },
+  heroOrbTwo: { position: 'absolute', width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.05)', bottom: -58, right: 72 },
+  heroBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.accentLight, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  heroTitle: { color: colors.white, fontSize: 23.5, fontWeight: '800', marginTop: 12, letterSpacing: -0.45, lineHeight: 29 },
+  heroSub: { color: 'rgba(255,255,255,0.86)', fontSize: 13.5, lineHeight: 20, marginTop: 6 },
+  heroActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: 16 },
+  heroBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, paddingHorizontal: 13, paddingVertical: 10, borderRadius: radius.full, gap: 6 },
+  heroBtnGlass: { backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
   heroBtnText: { color: colors.primaryDeep, fontSize: 12.5, fontWeight: '800' },
-  callBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  callBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  consultIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' },
+  emptyOrders: { alignItems: 'center', paddingVertical: 22, paddingHorizontal: 18, backgroundColor: colors.cardTint, borderStyle: 'dashed' },
+  emptyOrdersIcon: { width: 50, height: 50, borderRadius: 18, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+  emptyOrdersTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
+  quickGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  quickCard: { width: '48.2%', padding: 14, marginBottom: 11 },
+  quickTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
+  quickIcon: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  quickTitle: { fontSize: 14, fontWeight: '800', color: colors.text, letterSpacing: -0.1 },
+  quickSub: { fontSize: 11.5, color: colors.muted, lineHeight: 16, marginTop: 3 },
 });
