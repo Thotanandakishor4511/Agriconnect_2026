@@ -8,36 +8,41 @@ import {
   rangeStart,
   round2,
   toDateKey,
-  type CommissionLedgerEntry,
-  type Farmer,
-  type Order,
-  type OrderItem,
-  type Product,
-  type ProductVariant,
-  type Profile,
-  type QueryRow,
+  type OrderSource,
+  type OrderStatus,
+  type PaymentStatus,
   type ReportId,
   type ReportRange,
   type ReportResult,
-  type VisitReport,
+  type Role,
 } from '@agriconnect/shared';
-import type { AgriApi } from './api-contract';
-import type { AgriSupabaseClient } from './supabase-client';
-import {
-  buildCommissionEntries,
-  enrichFarmers,
-  enrichOrders,
-  enrichVisitReports,
-  fetchInventoryRows,
-  fetchProfiles,
-  fetchVillages,
-  indexById,
-  unwrap,
-} from './supabase-helpers';
+import type { AgriSupabaseClient } from '../../supabase-client';
+import { SALE_STATUSES, indexById } from '../../supabase-helpers';
+import type { CommissionsRepository } from '../commissions/commissions.repository';
+import type { FarmersRepository } from '../farmers/farmers.repository';
+import type { ReportsContract } from './reports.contract';
+import { createReportsRepository } from './reports.repository';
 
-type ReportsApi = Pick<AgriApi, 'reports'>;
+/** Public reports contract (`AgriApi['reports']`). */
+export type ReportsService = ReportsContract;
 
-export function createReportsApi(sb: AgriSupabaseClient): ReportsApi {
+/** Repositories from other features injected into the reports service. */
+export type ReportsDependencies = {
+  commissions: CommissionsRepository;
+  farmers: FarmersRepository;
+};
+
+/**
+ * Business operations for the admin reports screen. Builds each report's
+ * columns and rows from repository reads for the selected date range.
+ */
+export function createReportsService(
+  sb: AgriSupabaseClient,
+  deps: ReportsDependencies,
+): ReportsService {
+  const repo = createReportsRepository(sb);
+
+  /** Builds the requested report for a date range (default yearly). */
   async function get(reportId: ReportId, range: ReportRange = 'yearly'): Promise<ReportResult> {
     const start = rangeStart(range);
     const startIso = start.toISOString();
@@ -45,8 +50,8 @@ export function createReportsApi(sb: AgriSupabaseClient): ReportsApi {
 
     switch (reportId) {
       case 'farmers': {
-        const raw = await unwrap<Farmer[]>(sb.from('farmers').select('*'));
-        const farmers = await enrichFarmers(sb, raw);
+        const raw = await repo.listFarmers();
+        const farmers = await deps.farmers.enrichFarmers(raw);
         const rows = farmers
           .sort((a, b) => a.profile.full_name.localeCompare(b.profile.full_name))
           .map((f) => ({
@@ -82,17 +87,16 @@ export function createReportsApi(sb: AgriSupabaseClient): ReportsApi {
       }
 
       case 'orders': {
-        const raw = await unwrap<Order[]>(sb.from('orders').select('*').gte('created_at', startIso).order('created_at', { ascending: false }));
-        const orders = await enrichOrders(sb, raw);
-        const rows = orders.map((o) => ({
+        const summaries = await repo.listOrderSummariesSince(startIso);
+        const rows = summaries.map((o) => ({
           order_no: o.order_no,
           date: formatDate(o.created_at),
           farmer: o.farmer_name,
           village: o.village_name ?? '—',
-          source: ORDER_SOURCE_LABELS[o.source],
-          status: ORDER_STATUS_LABELS[o.status],
-          payment: PAYMENT_STATUS_LABELS[o.payment_status],
-          items: o.items.reduce((s, i) => s + i.qty, 0),
+          source: ORDER_SOURCE_LABELS[o.source as OrderSource],
+          status: ORDER_STATUS_LABELS[o.status as OrderStatus],
+          payment: PAYMENT_STATUS_LABELS[o.payment_status as PaymentStatus],
+          items: o.total_qty,
           total: Number(o.total),
         }));
         return {
@@ -115,13 +119,10 @@ export function createReportsApi(sb: AgriSupabaseClient): ReportsApi {
       }
 
       case 'sales_by_product': {
-        const orders = await unwrap<Order[]>(
-          sb.from('orders').select('*').in('status', ['delivered', 'payment_confirmed', 'payment_pending']).gte('created_at', startIso),
-        );
-        const orderIds = orders.map((o) => o.id);
-        const items = orderIds.length ? await unwrap<OrderItem[]>(sb.from('order_items').select('*').in('order_id', orderIds)) : [];
-        const variants = await unwrap<ProductVariant[]>(sb.from('product_variants').select('*'));
-        const products = await unwrap<Product[]>(sb.from('products').select('*'));
+        const orders = await repo.listOrdersSince(startIso, { statuses: [...SALE_STATUSES] as OrderStatus[] });
+        const items = await repo.listOrderItemsForOrders(orders.map((o) => o.id));
+        const variants = await repo.listProductVariants();
+        const products = await repo.listProducts();
         const variantMap = indexById(variants);
         const productMap = indexById(products);
         const map = new Map<string, { product: string; pack: string; qty: number; orders: Set<string>; sales: number }>();
@@ -156,11 +157,11 @@ export function createReportsApi(sb: AgriSupabaseClient): ReportsApi {
 
       case 'cp_performance': {
         const [profiles, villages, farmers, orders, ledger] = await Promise.all([
-          fetchProfiles(sb),
-          fetchVillages(sb),
-          unwrap<Farmer[]>(sb.from('farmers').select('*')),
-          unwrap<Order[]>(sb.from('orders').select('*').gte('created_at', startIso)),
-          unwrap<CommissionLedgerEntry[]>(sb.from('commission_ledger').select('*').gte('created_at', startIso)),
+          repo.listProfiles(),
+          repo.listVillages(),
+          repo.listFarmers(),
+          repo.listOrdersSince(startIso),
+          repo.listCommissionLedgerSince(startIso),
         ]);
         const rows = profiles
           .filter((p) => p.role === 'channel_partner')
@@ -204,13 +205,13 @@ export function createReportsApi(sb: AgriSupabaseClient): ReportsApi {
 
       case 'agronomist_performance': {
         const [profiles, links, farmers, orders, reports, queries, ledger] = await Promise.all([
-          fetchProfiles(sb),
-          unwrap<{ agronomist_id: string; village_id: string }[]>(sb.from('agronomist_villages').select('agronomist_id, village_id')),
-          unwrap<Farmer[]>(sb.from('farmers').select('*')),
-          unwrap<Order[]>(sb.from('orders').select('*').gte('created_at', startIso)),
-          unwrap<VisitReport[]>(sb.from('visit_reports').select('*').gte('visit_date', startKey)),
-          unwrap<Pick<QueryRow, 'id' | 'status' | 'resolved_by' | 'created_at'>[]>(sb.from('queries').select('id, status, resolved_by, created_at').gte('created_at', startIso)),
-          unwrap<CommissionLedgerEntry[]>(sb.from('commission_ledger').select('*').gte('created_at', startIso)),
+          repo.listProfiles(),
+          repo.listAgronomistLinks(),
+          repo.listFarmers(),
+          repo.listOrdersSince(startIso),
+          repo.listVisitSummariesSince(startKey),
+          repo.listQueryStatsSince(startIso),
+          repo.listCommissionLedgerSince(startIso),
         ]);
         const rows = profiles
           .filter((p) => p.role === 'agronomist')
@@ -257,13 +258,11 @@ export function createReportsApi(sb: AgriSupabaseClient): ReportsApi {
       }
 
       case 'field_activity': {
-        const raw = await unwrap<VisitReport[]>(sb.from('visit_reports').select('*').gte('visit_date', startKey));
-        const reports = await enrichVisitReports(sb, raw);
-        reports.sort((a, b) => b.visit_date.localeCompare(a.visit_date));
+        const reports = await repo.listVisitSummariesSince(startKey);
         const rows = reports.map((r) => ({
           date: formatDate(r.visit_date),
-          staff: r.profile_name,
-          role: ROLE_LABELS[r.profile_role],
+          staff: r.full_name,
+          role: ROLE_LABELS[r.role as Role],
           village: r.village_name,
           farmers_contacted: r.farmers_contacted,
           new_registrations: r.new_registrations,
@@ -289,7 +288,7 @@ export function createReportsApi(sb: AgriSupabaseClient): ReportsApi {
       }
 
       case 'inventory': {
-        const inventory = (await fetchInventoryRows(sb)).sort((a, b) => a.product_name.localeCompare(b.product_name));
+        const inventory = await repo.listInventoryStatus();
         const rows = inventory.map((i) => ({
           product: i.product_name,
           pack: i.pack_size,
@@ -321,10 +320,8 @@ export function createReportsApi(sb: AgriSupabaseClient): ReportsApi {
       }
 
       case 'commissions': {
-        const raw = await unwrap<CommissionLedgerEntry[]>(
-          sb.from('commission_ledger').select('*').gte('created_at', startIso).order('created_at', { ascending: false }),
-        );
-        const entries = await buildCommissionEntries(sb, raw);
+        const raw = await repo.listCommissionLedgerSince(startIso, { order: 'desc' });
+        const entries = await deps.commissions.buildEntries(raw);
         const rows = entries.map((e) => ({
           date: formatDate(e.created_at),
           order_no: e.order_no,
@@ -360,7 +357,5 @@ export function createReportsApi(sb: AgriSupabaseClient): ReportsApi {
     }
   }
 
-  return { reports: { get } };
+  return { get };
 }
-
-export type { Profile };

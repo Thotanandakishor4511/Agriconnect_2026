@@ -1,0 +1,82 @@
+import type { Farmer, FarmerQuery, QueryRow } from '@agriconnect/shared';
+import type { AgriSupabaseClient } from '../../supabase-client';
+import { applyRange, fetchProfiles, fetchVillages, indexById, maybe, unwrap } from '../../supabase-helpers';
+
+/**
+ * Data access for farmer queries: query list, farmer lookup, creation, status
+ * updates and the resolve-query RPC.
+ */
+export function createQueriesRepository(sb: AgriSupabaseClient) {
+  return {
+    /** Reads queries newest first; applies SQL pagination unless a joined-field search is requested. */
+    async listRows(params: { search?: string; limit?: number; offset?: number } = {}): Promise<FarmerQuery[]> {
+      const ordered = sb.from('queries').select('*').order('created_at', { ascending: false });
+      if (!params.search?.trim()) return unwrap<FarmerQuery[]>(applyRange(ordered, params));
+      return unwrap<FarmerQuery[]>(ordered);
+    },
+
+    /** Loads a farmer's ids needed to validate and create a query. */
+    async findFarmer(farmerId: string): Promise<{ id: string; profile_id: string; village_id: string } | null> {
+      return maybe<{ id: string; profile_id: string; village_id: string }>(
+        sb.from('farmers').select('id, profile_id, village_id').eq('id', farmerId).maybeSingle(),
+      );
+    },
+
+    /** Inserts a new query and returns the saved row. */
+    async insertQuery(payload: {
+      farmer_id: string;
+      village_id: string;
+      subject: string;
+      description: string;
+      status: 'open';
+    }): Promise<FarmerQuery> {
+      return unwrap<FarmerQuery>(sb.from('queries').insert(payload).select('*').single());
+    },
+
+    /** Loads only the status of one query; null when missing. */
+    async getStatus(queryId: string): Promise<{ status: FarmerQuery['status'] } | null> {
+      return maybe<{ status: FarmerQuery['status'] }>(sb.from('queries').select('status').eq('id', queryId).maybeSingle());
+    },
+
+    /** Updates a query's status. */
+    async updateStatus(queryId: string, status: FarmerQuery['status']): Promise<void> {
+      await unwrap(sb.from('queries').update({ status }).eq('id', queryId));
+    },
+
+    /** Calls the SQL RPC that marks a query resolved with a resolution note. */
+    async resolveQuery(queryId: string, note: string): Promise<void> {
+      await unwrap(sb.rpc('resolve_query', { p_query_id: queryId, p_note: note }));
+    },
+
+    /** Attaches farmer, village and resolver names to raw query rows for display. */
+    async enrichQueries(queries: FarmerQuery[]): Promise<QueryRow[]> {
+      if (!queries.length) return [];
+      const [profiles, villages, farmers] = await Promise.all([
+        fetchProfiles(sb),
+        fetchVillages(sb),
+        unwrap<Pick<Farmer, 'id' | 'profile_id' | 'village_id'>[]>(
+          sb
+            .from('farmers')
+            .select('id, profile_id, village_id')
+            .in('id', Array.from(new Set(queries.map((q) => q.farmer_id)))),
+        ),
+      ]);
+      const profileMap = indexById(profiles);
+      const villageMap = indexById(villages);
+      const farmerMap = indexById(farmers);
+      return queries.map((q) => {
+        const farmer = farmerMap.get(q.farmer_id);
+        const fp = farmer ? profileMap.get(farmer.profile_id) : undefined;
+        return {
+          ...q,
+          farmer_name: fp?.full_name ?? 'Unknown farmer',
+          farmer_phone: fp?.phone ?? '',
+          village_name: q.village_id ? villageMap.get(q.village_id)?.name ?? null : null,
+          resolved_by_name: q.resolved_by ? profileMap.get(q.resolved_by)?.full_name ?? null : null,
+        };
+      });
+    },
+  };
+}
+
+export type QueriesRepository = ReturnType<typeof createQueriesRepository>;

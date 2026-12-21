@@ -1,14 +1,14 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 
+/** Typed Supabase client shared by every feature repository. */
 export type AgriSupabaseClient = SupabaseClient<Database>;
 
+/* ─────────────────────────── configuration ─────────────────────────── */
+
 /**
- * Environment access that works in both Next.js (NEXT_PUBLIC_*) and Expo
- * (EXPO_PUBLIC_*). Each variable is read through a literal
- * `process.env.NAME` member expression so Next.js/Turbopack and Expo Metro
- * can statically inline the values at build time. The try/catch guards the
- * platform that does not define that prefix (or `process` at runtime).
+ * Reads an Expo public env var. Uses literal `process.env.NAME` member
+ * expressions so Metro can statically inline the values at build time.
  */
 function readExpo(name: 'EXPO_PUBLIC_SUPABASE_URL' | 'EXPO_PUBLIC_SUPABASE_ANON_KEY'): string {
   try {
@@ -19,6 +19,10 @@ function readExpo(name: 'EXPO_PUBLIC_SUPABASE_URL' | 'EXPO_PUBLIC_SUPABASE_ANON_
   }
 }
 
+/**
+ * Reads a Next.js public env var. Uses literal `process.env.NAME` member
+ * expressions so Turbopack can statically inline the values at build time.
+ */
 function readNext(name: 'NEXT_PUBLIC_SUPABASE_URL' | 'NEXT_PUBLIC_SUPABASE_ANON_KEY'): string {
   try {
     if (name === 'NEXT_PUBLIC_SUPABASE_URL') return process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
@@ -39,7 +43,10 @@ function hasUsableCredentials(): boolean {
   return true;
 }
 
+/** Whether the current app has usable Supabase URL + anon key configured. */
 export const hasSupabaseConfig = hasUsableCredentials();
+
+/* ─────────────────────────── client singleton ─────────────────────────── */
 
 let client: AgriSupabaseClient | null = null;
 

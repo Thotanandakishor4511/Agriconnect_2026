@@ -1,8 +1,10 @@
 export { getApi, createSupabaseApi } from './supabase-api';
+export type { AgriApi } from './supabase-api';
+
 export { getSupabase, hasSupabaseConfig } from './supabase-client';
 export type { AgriSupabaseClient } from './supabase-client';
+
 export type {
-  AgriApi,
   AdminCropInput,
   AdminProblemInput,
   AdminSolutionInput,
@@ -22,5 +24,6 @@ export type {
   VisitCompleteInput,
   VisitReportParams,
   VisitScheduleParams,
-} from './api-contract';
+} from './features';
+
 export type { Database, Json } from './database.types';

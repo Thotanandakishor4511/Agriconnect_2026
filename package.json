@@ -13,6 +13,8 @@
     "build": "turbo run build",
     "build:admin": "pnpm --filter @agriconnect/admin build",
     "typecheck": "turbo run typecheck",
+    "test": "pnpm --filter @agriconnect/supabase test",
+    "db:types": "pnpm --filter @agriconnect/supabase db:types",
     "lint": "turbo run lint",
     "clean": "turbo run clean && rm -rf node_modules"
   },

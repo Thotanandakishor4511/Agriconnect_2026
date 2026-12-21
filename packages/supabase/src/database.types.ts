@@ -1,7 +1,10 @@
 /**
- * Database types for the AgriConnect Supabase project.
+ * Database schema types for the AgriConnect Supabase project.
  *
- * This file mirrors `supabase/migrations/*` and can be regenerated with:
+ * This is shared infrastructure rather than feature logic: Supabase needs one
+ * `Database` schema type (`SupabaseClient<Database>`), so all tables/views/
+ * functions stay in this single file. It mirrors `supabase/migrations/*` and
+ * can be regenerated with:
  *   supabase gen types typescript --project-id <ref> --schema public > packages/supabase/src/database.types.ts
  */
 
@@ -57,6 +60,8 @@ type ViewDef<Row> = {
   Update: RowOf<Row>;
   Relationships: [];
 };
+
+/* ─────────────────────────── SQL view row shapes ─────────────────────────── */
 
 export interface FarmerSummaryView {
   farmer_id: string;
@@ -161,6 +166,8 @@ export interface InventoryStatusView {
   stock_status: 'in_stock' | 'low_stock' | 'out_of_stock';
   stock_value: number;
   is_active: boolean;
+  inventory_id: string;
+  image_url: string | null;
 }
 
 export interface CommissionSummaryView {
@@ -202,14 +209,18 @@ export interface VisitSummaryView {
   created_at: string;
 }
 
+/* ─────────────────────────── schema consumed by SupabaseClient ─────────────────────────── */
+
 export interface Database {
   public: {
     Tables: {
+      // profiles & villages
       profiles: TableDef<Profile, 'id' | 'role' | 'full_name' | 'phone'>;
       villages: TableDef<Village, 'name' | 'taluka' | 'district' | 'state' | 'pincode'>;
       agronomist_villages: TableDef<AgronomistVillage, 'agronomist_id' | 'village_id'>;
       farmers: TableDef<Farmer, 'profile_id' | 'village_id'>;
       farmer_crops: TableDef<FarmerCrop, 'farmer_id' | 'crop_id' | 'season' | 'year'>;
+      // catalog: categories, brands, products, packs
       categories: TableDef<Category, 'name'>;
       brands: TableDef<Brand, 'name'>;
       products: TableDef<Product, 'name'>;
@@ -217,20 +228,26 @@ export interface Database {
       product_crops: TableDef<ProductTag, 'product_id' | 'name'>;
       product_pests: TableDef<ProductTag, 'product_id' | 'name'>;
       product_diseases: TableDef<ProductTag, 'product_id' | 'name'>;
+      // inventory & stock ledger
       inventory: TableDef<Inventory, 'variant_id'>;
       stock_ledger: TableDef<StockLedgerEntry, 'variant_id' | 'type' | 'qty'>;
+      // orders
       orders: TableDef<Order, 'order_no' | 'source' | 'farmer_id' | 'total'>;
       order_items: TableDef<OrderItem, 'order_id' | 'variant_id' | 'product_name' | 'pack_size' | 'unit_price' | 'qty' | 'line_total'>;
       order_status_history: TableDef<OrderStatusHistory, 'order_id' | 'status'>;
+      // commissions
       commission_rules: TableDef<CommissionRule, 'role' | 'rate_type' | 'rate_value'>;
       commission_ledger: TableDef<CommissionLedgerEntry, 'order_id' | 'order_item_id' | 'profile_id' | 'role' | 'amount'>;
+      // field staff: attendance & visits
       attendance: TableDef<Attendance, 'profile_id' | 'date'>;
       visit_schedules: TableDef<VisitSchedule, 'profile_id' | 'village_id' | 'scheduled_date'>;
       visit_reports: TableDef<VisitReport, 'profile_id' | 'role' | 'village_id' | 'visit_date'>;
+      // crop calendar
       crops: TableDef<Crop, 'name'>;
       crop_stages: TableDef<CropStage, 'crop_id' | 'name' | 'order_index'>;
       crop_problems: TableDef<CropProblem, 'stage_id' | 'name'>;
       crop_solutions: TableDef<CropSolution, 'problem_id'>;
+      // queries, consultations, notifications
       queries: TableDef<FarmerQuery, 'farmer_id' | 'subject' | 'description'>;
       consultations: TableDef<Consultation, 'farmer_id' | 'type' | 'preferred_date'>;
       notifications: TableDef<AppNotification, 'profile_id' | 'title' | 'body'>;
@@ -242,10 +259,12 @@ export interface Database {
       cp_performance: ViewDef<CpPerformanceView>;
       agronomist_performance: ViewDef<AgronomistPerformanceView>;
       inventory_status: ViewDef<InventoryStatusView>;
+
       commission_summary: ViewDef<CommissionSummaryView>;
       attendance_summary: ViewDef<AttendanceSummaryView>;
       visit_summary: ViewDef<VisitSummaryView>;
     };
+    // SQL RPC functions called through sb.rpc(...)
     Functions: {
       place_order: {
         Args: {
@@ -313,6 +332,7 @@ export interface Database {
         Returns: Json;
       };
     };
+    // Postgres enum types mirroring the values used by tables above
     Enums: {
       user_role: Profile['role'];
       order_source: Order['source'];

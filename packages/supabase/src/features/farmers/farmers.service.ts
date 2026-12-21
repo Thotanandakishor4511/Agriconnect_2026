@@ -1,0 +1,140 @@
+import type { FarmerDetail, FarmerListItem, RegisterFarmerInput } from '@agriconnect/shared';
+import type { AgriSupabaseClient } from '../../supabase-client';
+import { lower, paginateRows } from '../../supabase-helpers';
+import type { OrdersService } from '../orders/orders.service';
+import type { FarmerListParams, FarmersContract } from './farmers.contract';
+import { createFarmersRepository } from './farmers.repository';
+
+export type FarmersService = FarmersContract;
+
+/**
+ * Business operations for farmers (the .NET Service / use-case layer).
+ *
+ * - Uses `farmers.repository.ts` for all database and Edge Function calls.
+ * - Enriches rows into display models (`FarmerListItem`, `FarmerDetail`).
+ * - Uses the orders service only for a farmer's recent orders on the detail screen.
+ */
+export function createFarmersService(sb: AgriSupabaseClient, orders: OrdersService): FarmersService {
+  const repo = createFarmersRepository(sb);
+
+  /**
+   * Lists farmers, already enriched with profile, village, CP, agronomist, spend and crops.
+   * Used by admin (includeInactive: true), CP app (cpId), agronomist app (agronomistId), and search.
+   */
+  async function list(params: FarmerListParams = {}): Promise<FarmerListItem[]> {
+    const search = lower(params.search).trim();
+    const agroVillageIds = params.agronomistId ? await repo.listAgronomistVillageIds(params.agronomistId) : undefined;
+    const rawFarmers = await repo.listRows({
+      cpId: params.cpId,
+      villageIds: params.villageIds,
+      agronomistVillageIds: agroVillageIds,
+      includeInactive: params.includeInactive,
+    });
+    const items = await repo.enrichFarmers(rawFarmers);
+    const filtered = items
+      .filter((f) => (params.includeInactive ? true : f.is_active && f.profile.is_active))
+      .filter((f) => {
+        if (!search) return true;
+        return [f.profile.full_name, f.profile.phone, f.village?.name, f.village?.district]
+          .map(lower)
+          .join(' ')
+          .includes(search);
+      })
+      .sort((a, b) => a.profile.full_name.localeCompare(b.profile.full_name));
+    return paginateRows(filtered, params);
+  }
+
+  /**
+   * Returns one farmer's full detail: profile, village, CP/agronomist, spend,
+   * crops grown and the 10 most recent orders. Returns null when not found.
+   * Used by the admin farmer page and staff farmer detail screens.
+   */
+  async function getById(farmerId: string): Promise<FarmerDetail | null> {
+    const row = await repo.getById(farmerId);
+    if (!row) return null;
+    const [base] = await repo.enrichFarmers([row]);
+    if (!base) return null;
+    const [cropRows, crops, recentOrders] = await Promise.all([
+      repo.listCropRows(farmerId),
+      repo.listCropNames(),
+      orders.list({ farmerId }),
+    ]);
+    const cropNames = new Map(crops.map((c) => [c.id, c.name]));
+    return {
+      ...base,
+      crops_detail: cropRows.map((c) => ({
+        crop_id: c.crop_id,
+        name: cropNames.get(c.crop_id) ?? 'Unknown',
+        season: c.season,
+        year: c.year,
+      })),
+      recent_orders: recentOrders.slice(0, 10),
+    };
+  }
+
+  /**
+   * Returns the farmer linked to a logged-in farmer profile.
+   * Used by the farmer app to resolve "my farmer record" from the session profile.
+   */
+  async function getByProfile(profileId: string): Promise<FarmerListItem | null> {
+    const row = await repo.getByProfileId(profileId);
+    if (!row) return null;
+    const [item] = await repo.enrichFarmers([row]);
+    return item ?? null;
+  }
+
+  /**
+   * Registers a farmer from the admin/staff side. The Edge Function creates the
+   * Auth login + farmer row + crops; then the full farmer detail is returned.
+   */
+  async function register(input: RegisterFarmerInput): Promise<FarmerDetail> {
+    const raw = await repo.staffRegister(input);
+    const detail = await getById(raw.farmer_id);
+    if (!detail) throw new Error('Farmer was registered but could not be loaded');
+    return detail;
+  }
+
+  /**
+   * Activates or deactivates a farmer. Updates both the farmer row and the login
+   * profile, then sends an in-app notification. Used by admin/CP/agronomist actions.
+   */
+  async function setActive(farmerId: string, isActive: boolean): Promise<void> {
+    const profileId = await repo.findProfileId(farmerId);
+    if (!profileId) throw new Error('Farmer not found');
+    await repo.setFarmerActive(farmerId, isActive);
+    await repo.setProfileActive(profileId, isActive);
+    await repo.insertNotification(profileId, {
+      title: isActive ? 'Account reactivated' : 'Account deactivated',
+      body: isActive
+        ? 'Your farmer account has been reactivated by the branch.'
+        : 'Your farmer account has been deactivated. Contact the branch for help.',
+      type: 'registration',
+    });
+  }
+
+  /**
+   * Updates a farmer's address / pincode. If the village changes, the channel
+   * partner is automatically re-mapped from the new village's assigned CP.
+   */
+  async function update(
+    farmerId: string,
+    patch: { address?: string; pincode?: string; village_id?: string },
+  ): Promise<void> {
+    const currentVillageId = await repo.findVillageId(farmerId);
+    if (!currentVillageId) throw new Error('Farmer not found');
+    const update: { address?: string; pincode?: string; village_id?: string; channel_partner_id?: string | null } = {};
+    if (patch.address !== undefined) update.address = patch.address;
+    if (patch.pincode !== undefined) update.pincode = patch.pincode;
+    if (patch.village_id && patch.village_id !== currentVillageId) {
+      const village = await repo.findVillageAssignment(patch.village_id);
+      if (!village) throw new Error('Village not found');
+      update.village_id = village.id;
+      update.channel_partner_id = village.assigned_channel_partner_id;
+    }
+    if (Object.keys(update).length) {
+      await repo.updateFarmer(farmerId, update);
+    }
+  }
+
+  return { list, getById, getByProfile, register, setActive, update };
+}

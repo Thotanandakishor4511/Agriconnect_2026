@@ -39,7 +39,7 @@ agriconnect/
 │   ├── supabase/          Typed `AgriApi` contract + Supabase adapter
 │   └── mobile-ui/         Shared Expo UI kit, theme, stores, query hooks, staff screens
 ├── supabase/
-│   ├── migrations/        8 migrations: schema, RPCs/triggers, RLS, views, storage, auth-function support, RPC lockdown, delivery-commission fix
+│   ├── migrations/        9 migrations: schema, RPCs/triggers, RLS, views, storage, auth-function support, RPC lockdown, delivery-commission fix, performance indexes/view updates
 │   └── functions/         Deno Edge Functions: farmer-auth (public OTP/registration) and admin-users (admin-only provisioning)
 ├── .env.example           Env template
 ├── turbo.json
@@ -220,10 +220,14 @@ Sample records exist in the hosted Supabase project (see [Sample data on the hos
 
 ```
 packages/supabase/src/
-├── api-contract.ts        AgriApi interface — the only API surface apps consume
-├── supabase-api.ts        Implements AgriApi over supabase-js
-├── supabase-api-core.ts / ops / admin / reports                  Domain queries & RPC calls
-└── supabase-client.ts     Env validation + lazy Supabase client
+├── index.ts               Package public API (what apps import from @agriconnect/supabase)
+├── supabase-api.ts        AgriApi interface + composition root wiring feature services
+├── supabase-client.ts     Env validation + typed lazy Supabase client
+├── supabase-helpers.ts    Shared DB helpers (unwrap, maybe, edge invoke, reference reads)
+├── database.types.ts      Single Supabase schema type (tables, views, RPCs, enums)
+└── features/
+    ├── index.ts           Barrel: contracts + service factories (+ repos injected across features)
+    └── <module>/          <module>.contract.ts + .repository.ts + .service.ts
 ```
 
 - Apps call `getApi()` and type-check against `AgriApi`, which is implemented once over Supabase.
@@ -253,7 +257,7 @@ npx supabase db push --yes \
   --remote "postgresql://postgres.<project-ref>:<url-encoded-db-password>@aws-1-<region>.pooler.supabase.com:5432/postgres"
 ```
 
-All 8 migrations are in `supabase/migrations/` (`schema`, `functions`, `rls`, `views`, `storage`, `auth_functions_support`, `secure_register_farmer`, `fix_delivery_commission`).
+All 9 migrations are in `supabase/migrations/` (`schema`, `functions`, `rls`, `views`, `storage`, `auth_functions_support`, `secure_register_farmer`, `fix_delivery_commission`, `perf_indexes_and_view`).
 
 ### 2. Deploy the Edge Functions
 
@@ -404,6 +408,7 @@ The hosted project **`gjvesjpqkvffxsuqovkd`** is currently populated with a samp
 | `auth_functions_support.sql` | `handle_new_user()` skips profile creation when Edge Functions pass `skip_profile: true`; Dashboard/direct sign-ups keep the original trigger behaviour |
 | `secure_register_farmer.sql` | Revokes direct `register_farmer` execute from `public`/`anon`/`authenticated`; only `service_role` (used by `farmer-auth`) can call it |
 | `20261220000000_fix_delivery_commission.sql` | Replaces `update_order_status` so the new order status is persisted **before** `calculate_commission` runs on delivery finalisation, and so `payment_pending → payment_confirmed` does not deduct stock twice |
+| `20261221000000_perf_indexes_and_view.sql` | Extends `inventory_status` with `inventory_id` and `image_url`, keeps `visit_summary` role/village enrichment semantics, and adds targeted indexes for newest-first queries, consultations, visit schedules and village order rollups |
 
 ---
 
@@ -418,6 +423,8 @@ Run from the repository root (prefix `PATH` if pnpm is not on PATH):
 | `pnpm dev:admin` | Next.js admin dev server on :3000 |
 | `pnpm dev:farmer` / `pnpm dev:cp` / `pnpm dev:agronomist` | Start each Expo dev server |
 | `pnpm typecheck` | Typecheck all packages and apps (strict) |
+| `pnpm test` | Run lightweight Supabase helper/query/report tests |
+| `pnpm db:types` | Generate Supabase types into `packages/supabase/src/database.generated.ts` (uses `SUPABASE_DB_URL`, `SUPABASE_PROJECT_ID` or local stack) |
 | `pnpm build:admin` | Production build of the admin console |
 | `pnpm build` | Turbo build across workspaces |
 | `pnpm --filter @agriconnect/admin start` | Serve the production admin build on :3000 |
