@@ -79,25 +79,30 @@ cd agriconnect
 pnpm install
 ```
 
-### 2. Run the admin console
+### 2. Run all apps
 
 ```bash
-pnpm dev:admin
-# → http://localhost:3000  (redirects to /login)
-# Demo mode: credentials are pre-filled — click "Use", then "Sign in".
-# Real mode: sign in with the Supabase admin account bootstrapped below.
+npm run dev        # pnpm dev also works
 ```
 
-Production build check: `pnpm build:admin && pnpm --filter @agriconnect/admin start`.
+Turbo starts the Next.js admin console and all three Expo dev servers in parallel:
 
-### 3. Run the mobile apps
+| App | URL | Also |
+| --- | --- | --- |
+| Admin console | http://localhost:3000 | redirects to `/login` |
+| Farmer | http://localhost:8081 | QR code for Expo Go · press `w` for web, `i` for iOS, `a` for Android |
+| Channel partner | http://localhost:8082 | same Expo shortcuts |
+| Agronomist | http://localhost:8083 | same Expo shortcuts |
 
-In separate terminals:
+Every Expo port serves the **web build of that app** as well as the native bundle, so you can open the URLs directly in a browser or scan the QR code with **Expo Go**. Stop everything with `Ctrl+C`.
+
+### 3. Run apps individually (optional)
 
 ```bash
-pnpm dev:farmer           # http://localhost:8081  (press w for web, i for iOS simulator, a for Android)
-pnpm dev:cp               # channel partner app
-pnpm dev:agronomist       # agronomist app
+pnpm dev:admin            # admin only → http://localhost:3000
+pnpm dev:farmer           # farmer only → http://localhost:8081
+pnpm dev:cp               # channel partner only → http://localhost:8082
+pnpm dev:agronomist       # agronomist only → http://localhost:8083
 ```
 
 Expo prints a QR code for **Expo Go** on a physical device and keyboard shortcuts for simulators — press `w` for browser, `i` for iOS Simulator, `a` for Android Emulator. Each app runs on its own port (8081/8082/8083) so all three can run side by side.
@@ -466,6 +471,7 @@ Run from the repository root (prefix `PATH` if pnpm is not on PATH):
 | Command | Description |
 | --- | --- |
 | `pnpm install` | Install all workspace dependencies |
+| `pnpm dev` (or `npm run dev`) | Start **all** apps in parallel: admin on :3000 and farmer/CP/agronomist on :8081/:8082/:8083 |
 | `pnpm dev:admin` | Next.js admin dev server on :3000 |
 | `pnpm dev:farmer` / `pnpm dev:cp` / `pnpm dev:agronomist` | Start each Expo dev server |
 | `pnpm typecheck` | Typecheck all packages and apps (strict) |
