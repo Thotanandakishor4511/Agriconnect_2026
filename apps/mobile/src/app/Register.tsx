@@ -38,7 +38,7 @@ const ROLE_HINTS: Record<MobileRole, string> = {
 };
 
 const ROLE_NOTES: Record<MobileRole, string> = {
-  farmer: 'Your village maps you to your channel partner and agronomist automatically.',
+  farmer: 'Your village maps you to your Channel Partner and agronomist automatically.',
   agronomist: 'Your account is active right away. The branch admin assigns up to 6 villages to you after registration.',
   channel_partner: 'Your account is active right away. The branch admin assigns your villages after registration.',
 };
@@ -240,7 +240,7 @@ export default function RegisterScreen() {
               }}
               placeholder={villages.isLoading ? 'Loading villages…' : 'Select your village'}
               error={errors.village_id}
-              hint="Your channel partner and agronomist are mapped automatically from your village."
+              hint="Your Channel Partner and agronomist are mapped automatically from your village."
               searchable
             />
             <TextArea

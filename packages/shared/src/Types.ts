@@ -563,7 +563,7 @@ export interface ChannelPartnerDashboardData {
 
 export interface AgronomistDashboardData {
   villages: (Village & { channel_partner: Profile | null; farmers: number })[];
-  cps: { profile: Profile; villages: string[]; farmers: number; orders: number }[];
+  channel_partners: { profile: Profile; villages: string[]; farmers: number; orders: number }[];
   total_farmers: number;
   total_orders: number;
   orders_pending: number;
@@ -592,7 +592,7 @@ export interface AdminDashboardData {
     open_queries: number;
     total_commission_paid: number;
     pending_commission: number;
-    active_cps: number;
+    active_channel_partners: number;
     active_agronomists: number;
     villages_covered: number;
   };
@@ -620,7 +620,7 @@ export type ReportId =
   | 'farmers'
   | 'orders'
   | 'sales_by_product'
-  | 'cp_performance'
+  | 'channel_partner_performance'
   | 'agronomist_performance'
   | 'field_activity'
   | 'inventory'

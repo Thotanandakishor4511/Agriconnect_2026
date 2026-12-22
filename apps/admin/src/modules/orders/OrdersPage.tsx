@@ -41,7 +41,7 @@ function OrdersContent() {
     <div>
       <PageHeader
         title="Orders"
-        description="Every order from farmers, channel partners and agronomists. Click a row to update status, collect COD and view the timeline."
+        description="Every order from farmers, Channel Partners and agronomists. Click a row to update status, collect COD and view the timeline."
         actions={
           <Badge tone="info">
             {filtered.length} of {orders.data?.length ?? 0} orders

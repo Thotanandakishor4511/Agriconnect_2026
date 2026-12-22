@@ -1,6 +1,6 @@
 import type { Brand, Category, Inventory, Product, ProductTag, ProductVariant } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { maybe, unwrap } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { maybe, unwrap } from '../../SupabaseHelpers';
 
 /** Tag tables that hang off a product. */
 export type ProductTagTable = 'product_crops' | 'product_pests' | 'product_diseases';

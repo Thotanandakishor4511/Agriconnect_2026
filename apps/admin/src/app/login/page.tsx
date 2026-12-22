@@ -83,14 +83,14 @@ export default function LoginPage() {
             Run your agri-input network from one calm dashboard.
           </h1>
           <p className="mt-4 text-[15px] leading-relaxed text-white/85">
-            Farmers order through the AgriConnect app with COD, channel partners deliver, agronomists advise — and the admin console keeps stock, commissions, visits and queries in sync.
+            Farmers order through the AgriConnect app with COD, Channel Partners deliver, agronomists advise — and the admin console keeps stock, commissions, visits and queries in sync.
           </p>
           <div className="mt-8 grid grid-cols-2 gap-3">
             {[
               { icon: Sprout, label: 'Farmer & crop registry' },
               { icon: Boxes, label: 'Stock reserve · deduct · release' },
               { icon: Wallet, label: 'Role-based commissions' },
-              { icon: MapPin, label: 'Villages, CPs & agronomists' },
+              { icon: MapPin, label: 'Villages, Channel Partners & agronomists' },
               { icon: BarChart3, label: 'Live KPIs & 8 reports' },
               { icon: CheckCircle2, label: 'COD & payment tracking' },
             ].map((f) => (

@@ -1,6 +1,6 @@
 import { MAX_VILLAGES_PER_AGRONOMIST, toDateKey, type AdminUserInput, type Profile, type Role, type UserRow, type Village } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { indexById } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { indexById } from '../../SupabaseHelpers';
 import type { UsersAdminContract } from './users.contract';
 import { createUsersRepository } from './users.repository';
 

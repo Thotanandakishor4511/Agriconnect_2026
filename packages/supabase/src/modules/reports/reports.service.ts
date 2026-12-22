@@ -16,8 +16,8 @@ import {
   type ReportResult,
   type Role,
 } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { SALE_STATUSES, indexById } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { SALE_STATUSES, indexById } from '../../SupabaseHelpers';
 import type { CommissionsRepository } from '../commissions/commissions.repository';
 import type { FarmersRepository } from '../farmers/farmers.repository';
 import type { ReportsContract } from './reports.contract';
@@ -155,7 +155,7 @@ export function createReportsService(
         };
       }
 
-      case 'cp_performance': {
+      case 'channel_partner_performance': {
         const [profiles, villages, farmers, orders, ledger] = await Promise.all([
           repo.listProfileRows(),
           repo.listVillageRows(),
@@ -171,7 +171,7 @@ export function createReportsService(
             const cpOrders = orders.filter((o) => o.channel_partner_id === cp.id);
             const entries = ledger.filter((e) => e.profile_id === cp.id);
             return {
-              cp: cp.full_name,
+              channel_partner: cp.full_name,
               villages: cpVillages.length,
               farmers: cpFarmers.length,
               orders: cpOrders.length,
@@ -188,9 +188,9 @@ export function createReportsService(
         return {
           id: reportId,
           title: 'Channel Partner Performance',
-          description: 'Village coverage, orders influenced, sales and commission settlement for each channel partner.',
+          description: 'Village coverage, orders influenced, sales and commission settlement for each Channel Partner.',
           columns: [
-            { key: 'cp', label: 'Channel Partner' },
+            { key: 'channel_partner', label: 'Channel Partner' },
             { key: 'villages', label: 'Villages', align: 'right' },
             { key: 'farmers', label: 'Farmers', align: 'right' },
             { key: 'orders', label: 'Orders', align: 'right' },

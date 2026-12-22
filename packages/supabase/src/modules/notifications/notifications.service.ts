@@ -1,5 +1,5 @@
 import type { AppNotification } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
 import type { NotificationsContract } from './notifications.contract';
 import { createNotificationsRepository } from './notifications.repository';
 

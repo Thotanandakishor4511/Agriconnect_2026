@@ -76,7 +76,7 @@ export default function AgronomistFarmersScreen() {
 
       {cps.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 10, gap: 8 }}>
-          <Chip label="All channel partners" icon="people-outline" selected={!cpFilter} onPress={() => setCpFilter('')} />
+          <Chip label="All Channel Partners" icon="people-outline" selected={!cpFilter} onPress={() => setCpFilter('')} />
           {cps.map((cp) => (
             <Chip key={cp.id} label={cp.name} icon="person-outline" selected={cpFilter === cp.id} onPress={() => setCpFilter(cpFilter === cp.id ? '' : cp.id)} />
           ))}
@@ -102,7 +102,7 @@ export default function AgronomistFarmersScreen() {
       {dashboard.data && !noVillages ? (
         <View style={styles.strip}>
           <Text style={typography.small}>
-            {dashboard.data.villages.length} villages · {dashboard.data.cps.length} channel partner{dashboard.data.cps.length === 1 ? '' : 's'} · {dashboard.data.total_orders} orders
+            {dashboard.data.villages.length} villages · {dashboard.data.channel_partners.length} Channel Partner{dashboard.data.channel_partners.length === 1 ? '' : 's'} · {dashboard.data.total_orders} orders
           </Text>
         </View>
       ) : null}

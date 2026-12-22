@@ -27,7 +27,7 @@ export default function ChannelPartnerFarmersScreen() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const debounced = useDebounced(search, 300);
-  const farmers = useFarmers({ cpId: profile.id, search: debounced });
+  const farmers = useFarmers({ channelPartnerId: profile.id, search: debounced });
   const villages = useVillages();
   const noVillages = !villages.isLoading && !(villages.data ?? []).some((v) => v.assigned_channel_partner_id === profile.id);
 

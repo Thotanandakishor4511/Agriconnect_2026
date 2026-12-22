@@ -179,7 +179,7 @@ export default function AttendancePage() {
           getRowId={(a) => a.id}
           initialPageSize={15}
           emptyTitle="No attendance records in this period"
-          emptyMessage="Attendance is marked from the channel partner and agronomist mobile apps."
+          emptyMessage="Attendance is marked from the Channel Partner and agronomist mobile apps."
         />
       </Card>
     </div>

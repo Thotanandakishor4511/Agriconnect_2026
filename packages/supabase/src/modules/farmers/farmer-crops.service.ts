@@ -1,5 +1,5 @@
 import type { Season } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
 import type { FarmerCropsAdminContract } from './farmers.contract';
 import { createFarmersRepository } from './farmers.repository';
 

@@ -56,7 +56,7 @@ export function CropDialog({
         if (!o) onClose();
       }}
       title={crop ? `Edit ${crop.name}` : 'Add crop'}
-      description="Crops appear as cards in the farmer app's crop calendar."
+      description="Crops appear as cards in the AgriConnect mobile app's crop calendar."
       size="md"
       footer={
         <>

@@ -45,7 +45,7 @@ function FarmerOrderDetailsScreen() {
   const [cancelError, setCancelError] = useState<string | null>(null);
 
   const cancelMutation = useApiMutation(
-    (vars: { orderId: string; reason: string }) => getApi().orders.cancel(vars.orderId, vars.reason, profile),
+    (vars: { orderId: string; reason: string }) => getApi().orders.cancelOrderById(vars.orderId, vars.reason, profile),
     {
       onSuccess: () => {
         toast('Order cancelled. Reserved stock has been released.', 'success');
@@ -93,7 +93,7 @@ function FarmerOrderDetailsScreen() {
     <Screen>
       <TopBar title={o.order_no} subtitle={formatDateTime(o.created_at)} profileId={profile.id} onBack={() => router.back()} showCart={false} />
 
-      {placed ? <Banner tone="success" title="Order placed successfully" message="Stock has been reserved for you. Your channel partner will review and deliver your order. Pay cash on delivery." /> : null}
+      {placed ? <Banner tone="success" title="Order placed successfully" message="Stock has been reserved for you. Your Channel Partner will review and deliver your order. Pay cash on delivery." /> : null}
 
       <Card style={{ marginTop: spacing.md }}>
         <View style={styles.rowBetween}>
@@ -113,7 +113,7 @@ function FarmerOrderDetailsScreen() {
         ) : null}
         {o.status === 'payment_pending' ? (
           <Text style={[typography.small, { marginTop: 8, color: colors.danger, fontWeight: '600' }]}>
-            <Ionicons name="cash-outline" size={13} color={colors.danger} /> Delivered — please pay {formatCurrency(o.total)} in cash to your channel partner.
+            <Ionicons name="cash-outline" size={13} color={colors.danger} /> Delivered — please pay {formatCurrency(o.total)} in cash to your Channel Partner.
           </Text>
         ) : null}
         {o.status === 'payment_confirmed' || o.payment_status === 'collected' ? (

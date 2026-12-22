@@ -1,4 +1,4 @@
-import type { AgriSupabaseClient } from '../../supabase-client';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
 
 /** Storage bucket accepted by `api.storage.uploadFileToStorage`. */
 export type StorageBucket = 'avatars' | 'visit-photos' | 'product-images';

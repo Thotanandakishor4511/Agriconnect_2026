@@ -1,6 +1,6 @@
 import type { InventoryRow, StockLedgerRow } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { lower, paginateRows } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { lower, paginateRows } from '../../SupabaseHelpers';
 import type { InventoryContract } from './inventory.contract';
 import { createInventoryRepository } from './inventory.repository';
 

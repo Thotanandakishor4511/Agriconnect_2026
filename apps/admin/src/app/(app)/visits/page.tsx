@@ -301,7 +301,7 @@ export default function VisitsPage() {
             getRowId={(r) => r.id}
             initialPageSize={10}
             emptyTitle="No visit reports yet"
-            emptyMessage="Reports appear when agronomists or channel partners complete a scheduled visit in their app."
+            emptyMessage="Reports appear when agronomists or Channel Partners complete a scheduled visit in their app."
           />
         </Card>
       )}

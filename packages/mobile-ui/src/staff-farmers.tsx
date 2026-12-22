@@ -41,7 +41,7 @@ export function StaffFarmerDetailScreen() {
   const f = farmer.data;
   const active = !!f && f.is_active && f.profile.is_active;
 
-  const toggleActive = useApiMutation((next: boolean) => getApi().farmers.setActive(id, next), {
+  const toggleActive = useApiMutation((next: boolean) => getApi().farmers.updateFarmerActiveStatusById(id, next), {
     onSuccess: (_d, next) => toast(next ? 'Farmer account activated' : 'Farmer account deactivated', 'success'),
   });
 
@@ -203,7 +203,7 @@ export function StaffRegisterFarmerScreen() {
               ? v.agronomists.some((a) => a.id === profile.id)
               : true,
         )
-        .map((v) => ({ label: v.name, value: v.id, hint: `${v.taluka}, ${v.district}${v.channel_partner ? ` · Channel Partner: ${v.channel_partner.full_name}` : ' · no channel partner assigned'}` })),
+        .map((v) => ({ label: v.name, value: v.id, hint: `${v.taluka}, ${v.district}${v.channel_partner ? ` · Channel Partner: ${v.channel_partner.full_name}` : ' · no Channel Partner assigned'}` })),
     [villages.data, profile.id, profile.role],
   );
   const noVillagesAssigned = !villages.isLoading && profile.role !== 'admin' && villageOptions.length === 0;
@@ -223,18 +223,15 @@ export function StaffRegisterFarmerScreen() {
     setBanner(null);
     setBusy(true);
     try {
-      const detail = await getApi().farmers.register(
-        {
-          full_name: parsed.data.full_name.trim(),
-          phone: normalizePhone(parsed.data.phone),
-          email: parsed.data.email || undefined,
-          village_id: parsed.data.village_id,
-          address: parsed.data.address.trim(),
-          pincode: parsed.data.pincode,
-          crop_ids: cropIds,
-        },
-        profile,
-      );
+      const detail = await getApi().farmers.registerFarmerByStaff({
+        full_name: parsed.data.full_name.trim(),
+        phone: normalizePhone(parsed.data.phone),
+        email: parsed.data.email || undefined,
+        village_id: parsed.data.village_id,
+        address: parsed.data.address.trim(),
+        pincode: parsed.data.pincode,
+        crop_ids: cropIds,
+      });
       toast(`${detail.profile.full_name} registered. Channel partner & agronomist mapped from village.`, 'success');
       router.replace(`/FarmerDetails?id=${detail.id}` as Href);
     } catch (e) {
@@ -270,7 +267,7 @@ export function StaffRegisterFarmerScreen() {
           }}
           placeholder={villages.isLoading ? 'Loading villages…' : 'Select village'}
           error={errors.village_id}
-          hint="The village's channel partner and agronomist are auto-mapped."
+          hint="The village's Channel Partner and agronomist are auto-mapped."
           searchable
         />
         <TextArea label="Address" required value={address} onChangeText={setAddress} placeholder="House / Gat number, landmark" error={errors.address} />

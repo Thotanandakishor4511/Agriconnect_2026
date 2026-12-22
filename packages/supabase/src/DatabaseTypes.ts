@@ -5,7 +5,7 @@
  * `Database` schema type (`SupabaseClient<Database>`), so all tables/views/
  * functions stay in this single file. It mirrors `supabase/migrations/*` and
  * can be regenerated with:
- *   supabase gen types typescript --project-id <ref> --schema public > packages/supabase/src/database.types.ts
+ *   supabase gen types typescript --project-id <ref> --schema public > Embedded `DatabaseTypes.ts`
  */
 
 import type {

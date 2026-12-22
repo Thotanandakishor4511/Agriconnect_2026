@@ -12,9 +12,9 @@ import type {
   InventoryStatusView,
   OrderSummaryView,
   VisitSummaryView,
-} from '../../database.types';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { fetchProfiles, fetchVillages, unwrap } from '../../supabase-helpers';
+} from '../../DatabaseTypes';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { fetchProfiles, fetchVillages, unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for report queries. Each method fetches only the rows (or SQL

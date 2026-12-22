@@ -267,7 +267,7 @@ export default function CommissionsPage() {
     <div>
       <PageHeader
         title="Commissions"
-        description="Commission entries are generated once per delivered order item for the farmer's channel partner and village agronomist, using product → category → global rule priority."
+        description="Commission entries are generated once per delivered order item for the farmer's Channel Partner and village agronomist, using product → category → global rule priority."
         actions={
           tab === 'rules' ? (
             <Button onClick={() => setRuleFormOpen(true)}>
@@ -291,7 +291,7 @@ export default function CommissionsPage() {
         <StatCard label={`Earned · ${REPORT_RANGE_LABELS[range]}`} value={formatCurrency(totals.earned)} hint={`${all.length} entries`} icon={<IndianRupee className="size-4" />} tone="green" />
         <StatCard label="Pending" value={formatCurrency(totals.pending)} hint="Generated on delivery, not yet approved" tone="amber" />
         <StatCard label="Approved" value={formatCurrency(totals.approved)} hint="Ready to pay out" tone="blue" />
-        <StatCard label="Received / settled" value={formatCurrency(totals.received)} hint="Paid to channel partners & agronomists" tone="purple" />
+        <StatCard label="Received / settled" value={formatCurrency(totals.received)} hint="Paid to Channel Partners & agronomists" tone="purple" />
       </div>
 
       <Tabs

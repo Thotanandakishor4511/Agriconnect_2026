@@ -134,7 +134,7 @@ export default function DashboardPage() {
       {/* Secondary strip */}
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: 'Channel partners active', value: k.active_cps, icon: Users },
+          { label: 'Channel Partners active', value: k.active_channel_partners, icon: Users },
           { label: 'Agronomists active', value: k.active_agronomists, icon: Users },
           { label: 'Villages covered', value: k.villages_covered, icon: MapPin },
           { label: 'Field staff checked in today', value: `${d.today_attendance.checked_in}/${d.today_attendance.total_staff}`, icon: Clock },

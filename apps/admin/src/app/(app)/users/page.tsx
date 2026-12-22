@@ -172,7 +172,7 @@ export default function UsersPage() {
     <div>
       <PageHeader
         title="Team & users"
-        description="Admins, channel partners, agronomists and farmers. Farmers self-register from the app; staff accounts are created here."
+        description="Admins, Channel Partners, agronomists and farmers. Farmers self-register from the app; staff accounts are created here."
         actions={
           <Button onClick={() => setCreateOpen(true)}>
             <UserPlus className="size-4" /> Add staff user
@@ -351,7 +351,7 @@ function UserFormDialog({
       description={
         editing
           ? 'Update basic profile details. Villages for agronomists are managed separately.'
-          : 'Channel partners and agronomists can log in immediately with the email and password you set in Supabase Auth.'
+          : 'Channel Partners and agronomists can log in immediately with the email and password you set in Supabase Auth.'
       }
       size="lg"
       footer={
@@ -418,7 +418,7 @@ function UserFormDialog({
                       <span className="font-bold text-ink">{v.name}</span>
                       <span className="block text-[11px] text-ink-muted">
                         {v.taluka}, {v.district}
-                        {v.channel_partner ? ` · CP: ${v.channel_partner.full_name}` : ''}
+                        {v.channel_partner ? ` · Channel Partner: ${v.channel_partner.full_name}` : ''}
                       </span>
                     </span>
                   }
@@ -432,7 +432,7 @@ function UserFormDialog({
       {!editing ? (
         <div className="mt-4 flex items-start gap-2 rounded-xl border border-line bg-cream/60 px-3 py-2.5 text-[12px] leading-relaxed text-ink-muted">
           <KeyRound className="mt-0.5 size-3.5 shrink-0 text-agri-600" />
-          New staff sign in on their mobile app with this email and password. Channel partners are auto-linked to farmers registering in their assigned villages.
+          New staff sign in on their mobile app with this email and password. Channel Partners are auto-linked to farmers registering in their assigned villages.
         </div>
       ) : null}
     </Dialog>
@@ -519,7 +519,7 @@ function AgronomistVillagesDialog({
                   {!v.is_active ? <span className="ml-1.5 text-[10px] font-bold uppercase text-red-600">Inactive</span> : null}
                   <span className="block text-[11px] text-ink-muted">
                     {v.taluka}, {v.district} · {v.farmers_count} farmer{v.farmers_count === 1 ? '' : 's'}
-                    {v.channel_partner ? ` · CP: ${v.channel_partner.full_name}` : ''}
+                    {v.channel_partner ? ` · Channel Partner: ${v.channel_partner.full_name}` : ''}
                   </span>
                 </span>
               }

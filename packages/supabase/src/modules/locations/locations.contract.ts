@@ -21,5 +21,5 @@ export interface LocationsContract {
 export interface LocationsAdminContract {
   saveVillageRecord(input: VillageInput): Promise<Village>;
   updateVillageActiveStatusById(villageId: string, isActive: boolean): Promise<void>;
-  assignChannelPartnerToVillageById(villageId: string, cpId: string | null): Promise<void>;
+  assignChannelPartnerToVillageById(villageId: string, channelPartnerId: string | null): Promise<void>;
 }

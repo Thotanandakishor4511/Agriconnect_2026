@@ -11,8 +11,8 @@ import {
   type OrderItem,
   type ReportRange,
 } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { applyRange, fetchProfiles, indexById, unwrap } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { applyRange, fetchProfiles, indexById, unwrap } from '../../SupabaseHelpers';
 
 /** Columns written when a commission rule is created or updated. */
 export type CommissionRuleWriteRow = Pick<

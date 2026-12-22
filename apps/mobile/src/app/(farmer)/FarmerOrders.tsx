@@ -60,14 +60,14 @@ export default function FarmerOrdersScreen() {
       ) : farmer.isError || orders.isError ? (
         <ErrorState message={orders.error?.message ?? farmer.error?.message} onRetry={() => void orders.refetch()} />
       ) : !farmer.data ? (
-        <EmptyState icon="person-outline" title="Farmer profile missing" message="Please contact your channel partner to link your farmer profile." />
+        <EmptyState icon="person-outline" title="Farmer profile missing" message="Please contact your Channel Partner to link your farmer profile." />
       ) : all.length === 0 ? (
         <EmptyState
           icon="receipt-outline"
           title={filter === 'all' ? 'No orders yet' : 'No orders in this view'}
           message={
             filter === 'all'
-              ? 'Order seeds, fertilisers and crop protection from the marketplace. Your channel partner delivers to your village.'
+              ? 'Order seeds, fertilisers and crop protection from the marketplace. Your Channel Partner delivers to your village.'
               : 'Try a different filter to see your other orders.'
           }
           actionLabel={filter === 'all' ? 'Browse marketplace' : undefined}

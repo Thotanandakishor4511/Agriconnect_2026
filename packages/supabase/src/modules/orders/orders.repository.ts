@@ -6,8 +6,8 @@ import type {
   OrderWithRelations,
   PlaceOrderInput,
 } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { applyRange, fetchProfiles, fetchVillages, indexById, maybe, unwrap } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { applyRange, fetchProfiles, fetchVillages, indexById, maybe, unwrap } from '../../SupabaseHelpers';
 import type { OrderListParams, UpdateOrderStatusInput } from './orders.contract';
 
 /**
@@ -19,13 +19,13 @@ import type { OrderListParams, UpdateOrderStatusInput } from './orders.contract'
 export function createOrdersRepository(sb: AgriSupabaseClient) {
   return {
     /**
-     * Reads order rows filtered by farmer / CP / agronomist / status / date / search params.
-     * Used by the orders list (admin table, CP & agronomist order lists, farmer "My orders").
+     * Reads order rows filtered by farmer / Channel Partner / agronomist / status / date / search params.
+     * Used by the orders list (admin table, Channel Partner & agronomist order lists, farmer "My orders").
      */
     async listOrderRows(params: OrderListParams = {}): Promise<Order[]> {
       let q = sb.from('orders').select('*');
       if (params.farmerId) q = q.eq('farmer_id', params.farmerId);
-      if (params.cpId) q = q.eq('channel_partner_id', params.cpId);
+      if (params.channelPartnerId) q = q.eq('channel_partner_id', params.channelPartnerId);
       if (params.agronomistId) q = q.eq('agronomist_id', params.agronomistId);
       if (params.placedByProfileId) q = q.eq('placed_by_profile_id', params.placedByProfileId);
       if (params.villageIds) q = q.in('village_id', params.villageIds);

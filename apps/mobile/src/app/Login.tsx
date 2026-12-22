@@ -89,13 +89,13 @@ export default function LoginScreen() {
     setBanner(null);
     setBusy(true);
     try {
-      const result = await getApi().auth.verifyPhoneOtp(otpPhone, parsed.data.code);
+      const result = await getApi().auth.verifyPhoneOtpCode(otpPhone, parsed.data.code);
       if (result.needsRegistration || !result.profile) {
         router.push({ pathname: '/Register', params: { phone: otpPhone } } as unknown as Href);
         return;
       }
       if (!isMobileRole(result.profile.role)) {
-        await getApi().auth.signOut();
+        await getApi().auth.signOutCurrentSession();
         setProfile(null);
         setBanner(ADMIN_PORTAL_MESSAGE);
         return;
@@ -139,9 +139,9 @@ export default function LoginScreen() {
     setBanner(null);
     setBusy(true);
     try {
-      const p = await getApi().auth.signInWithPassword(key, password);
+      const p = await getApi().auth.signInWithEmailOrPhoneAndPassword(key, password);
       if (!isMobileRole(p.role)) {
-        await getApi().auth.signOut();
+        await getApi().auth.signOutCurrentSession();
         setProfile(null);
         setBanner(ADMIN_PORTAL_MESSAGE);
         return;

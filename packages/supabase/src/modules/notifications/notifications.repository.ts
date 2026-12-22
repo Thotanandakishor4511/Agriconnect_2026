@@ -1,6 +1,6 @@
 import type { AppNotification } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { unwrap } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for the `notifications` table (in-app notification inbox).

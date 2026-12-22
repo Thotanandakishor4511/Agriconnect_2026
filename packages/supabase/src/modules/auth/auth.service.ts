@@ -1,5 +1,5 @@
-import { MOCK_OTP, normalizePhone, type PhoneLookup, type Profile } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
+import { MOCK_OTP, normalizePhone, type PhoneLookup, type Profile, type RegisterMobileAccountInput } from '@agriconnect/shared';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
 import type { AuthContract } from './auth.contract';
 import { createAuthRepository } from './auth.repository';
 
@@ -17,9 +17,9 @@ function authErrorMessage(message: string): string {
 }
 
 /**
- * Business operations for authentication: password/phone/OTP sign-in, farmer
- * self-registration and session profile lookup. Uses `auth.repository.ts` for
- * all Supabase Auth and Edge Function calls.
+ * Business operations for authentication: password/phone/OTP sign-in, mobile
+ * role self-registration and session profile lookup. Uses `auth.repository.ts`
+ * for all Supabase Auth and Edge Function calls.
  */
 export function createAuthService(sb: AgriSupabaseClient): AuthService {
   const repo = createAuthRepository(sb);
@@ -88,7 +88,7 @@ export function createAuthService(sb: AgriSupabaseClient): AuthService {
       // gateway (profiles are not readable by anonymous clients under RLS).
       const phone = normalizePhone(key);
       if (phone.length !== 10) throw new Error('Enter a valid 10-digit mobile number or email');
-      const lookup = await repo.lookupFarmerProfileByPhoneViaEdge(phone);
+      const lookup = await repo.lookupUserProfileByPhoneViaEdge(phone);
       if (!lookup?.exists || !lookup.profile) {
         throw new Error('No account found with this mobile number. Check the number or register first.');
       }
@@ -113,15 +113,15 @@ export function createAuthService(sb: AgriSupabaseClient): AuthService {
       throw lastError instanceof Error ? lastError : new Error('Sign in failed');
     },
 
-    /** Looks up whether an account exists for a phone number (used by phone login). */
+    /** Looks up whether a mobile account exists for a phone number (used by phone login). */
     async lookupUserProfileByPhone(phone): Promise<PhoneLookup> {
-      return repo.lookupFarmerProfileByPhoneViaEdge(phone);
+      return repo.lookupUserProfileByPhoneViaEdge(phone);
     },
 
     /** Verifies the phone OTP, starts the session and returns the active profile (or needsRegistration). */
     async verifyPhoneOtpCode(phone, code) {
       if (code !== MOCK_OTP) throw new Error(`Invalid OTP. Enter ${MOCK_OTP}.`);
-      const result = await repo.verifyFarmerPhoneOtpViaEdge(phone, code);
+      const result = await repo.verifyPhoneOtpViaEdge(phone, code);
       if (result.needsRegistration || !result.profile) {
         return { profile: null, needsRegistration: true };
       }
@@ -141,23 +141,27 @@ export function createAuthService(sb: AgriSupabaseClient): AuthService {
       return { profile: fresh, needsRegistration: false };
     },
 
-    /** Self-registers a farmer through the Edge Function and signs them in. */
-    async registerFarmerAccount(input) {
+    /** Self-registers a Farmer, Agronomist or Channel Partner through the Edge Function and signs them in. */
+    async registerMobileAccount(input: RegisterMobileAccountInput) {
       // Self-registration creates a confirmed email+password Supabase Auth user
-      // and the linked farmer/profile rows atomically in the Edge Function.
-      const email = input.email?.trim().toLowerCase() ?? '';
-      const password = input.password ?? '';
-      await repo.registerFarmerViaAuthEdge({
+      // and the linked profile (plus farmer record for farmers) in the Edge Function.
+      const email = input.email.trim().toLowerCase();
+      const password = input.password;
+      const payload: Record<string, unknown> = {
+        role: input.role,
         full_name: input.full_name.trim(),
         phone: normalizePhone(input.phone),
         email,
         password,
-        village_id: input.village_id,
-        address: input.address.trim(),
-        pincode: input.pincode,
         photo_url: input.photo_url ?? null,
-        crop_ids: input.crop_ids ?? [],
-      });
+      };
+      if (input.role === 'farmer') {
+        payload.village_id = input.village_id ?? '';
+        payload.address = (input.address ?? '').trim();
+        payload.pincode = input.pincode ?? '';
+        payload.crop_ids = input.crop_ids ?? [];
+      }
+      await repo.registerMobileAccountViaEdge(payload);
       // Establish the browser/app auth session the same way as password login.
       await signInViaAuth(email, password);
       return fetchOwnProfileAfterSignIn();

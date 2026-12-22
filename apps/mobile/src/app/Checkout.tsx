@@ -73,7 +73,7 @@ function FarmerCheckoutScreen() {
     setBanner(null);
     setBusy(true);
     try {
-      const order = await getApi().orders.place({
+      const order = await getApi().orders.placeOrder({
         farmerId,
         source: 'farmer',
         placedByProfileId: profile.id,
@@ -141,7 +141,7 @@ function FarmerCheckoutScreen() {
 
       <Card tone="info" style={{ marginTop: spacing.md }}>
         <Text style={[typography.small, { color: colors.info, lineHeight: 18 }]}>
-          How it works: stock is reserved for you immediately. Your channel partner delivers and collects cash. If the order is rejected or cancelled, the stock is released automatically.
+          How it works: stock is reserved for you immediately. Your Channel Partner delivers and collects cash. If the order is rejected or cancelled, the stock is released automatically.
         </Text>
       </Card>
     </Screen>

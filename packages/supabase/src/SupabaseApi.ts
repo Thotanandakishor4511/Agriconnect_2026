@@ -46,7 +46,7 @@ import {
   type UsersAdminContract,
   type VisitsContract,
 } from './modules';
-import { getSupabase } from './supabase-client';
+import { getSupabase } from './SupabaseClient';
 
 /**
  * The public API surface apps consume. Composed from the module contracts in

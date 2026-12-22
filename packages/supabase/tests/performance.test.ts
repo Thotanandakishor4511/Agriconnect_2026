@@ -11,7 +11,7 @@ import {
   hasValidLimit,
   invalidateReferenceCache,
   paginateRows,
-} from '../src/supabase-helpers.ts';
+} from '../src/SupabaseHelpers.ts';
 import { createQueriesRepository } from '../src/modules/queries/queries.repository.ts';
 import { createQueriesService } from '../src/modules/queries/queries.service.ts';
 import { createReportsService } from '../src/modules/reports/reports.service.ts';

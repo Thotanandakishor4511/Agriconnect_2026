@@ -76,7 +76,7 @@ export function RegisterFarmerDialog({
         pincode: parsed.data.pincode,
         crop_ids: cropIds,
       });
-      toast.success(`${detail.profile.full_name} registered · CP and agronomist mapped from village`);
+      toast.success(`${detail.profile.full_name} registered · Channel Partner and agronomist mapped from village`);
       reset();
       onSaved(detail.id);
     } catch (e) {
@@ -94,7 +94,7 @@ export function RegisterFarmerDialog({
         }
       }}
       title="Register farmer"
-      description="The channel partner and agronomist are auto-mapped from the chosen village."
+      description="The Channel Partner and agronomist are auto-mapped from the chosen village."
       size="lg"
       footer={
         <>
@@ -118,7 +118,7 @@ export function RegisterFarmerDialog({
         <Field label="Full name" required error={errors.full_name}>
           <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Shankar Pawar" error={errors.full_name} autoFocus />
         </Field>
-        <Field label="Mobile number" required error={errors.phone} hint="Used for OTP 123456 login in the farmer app.">
+        <Field label="Mobile number" required error={errors.phone} hint="Used for OTP 123456 login in the AgriConnect mobile app.">
           <Input
             value={phone}
             onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}
@@ -143,7 +143,7 @@ export function RegisterFarmerDialog({
               .map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.name} — {v.taluka}, {v.district}
-                  {v.channel_partner ? ` · CP: ${v.channel_partner.full_name}` : ' · no CP'}
+                  {v.channel_partner ? ` · Channel Partner: ${v.channel_partner.full_name}` : ' · no Channel Partner'}
                 </option>
               ))}
           </Select>

@@ -1,6 +1,6 @@
 import type { Profile, Village } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { fetchProfiles, fetchVillages, invalidateReferenceCache, maybe, unwrap } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { fetchProfiles, fetchVillages, invalidateReferenceCache, maybe, unwrap } from '../../SupabaseHelpers';
 
 /** Columns written when a village is created or updated. */
 export type VillageWriteRow = Pick<
@@ -19,7 +19,7 @@ export function createLocationsRepository(sb: AgriSupabaseClient) {
       return fetchVillages(sb);
     },
 
-    /** Reads all profiles (used to attach CP/agronomist details to villages). */
+    /** Reads all profiles (used to attach Channel Partner/agronomist details to villages). */
     async listProfileRows(): Promise<Profile[]> {
       return fetchProfiles(sb);
     },
@@ -67,14 +67,14 @@ export function createLocationsRepository(sb: AgriSupabaseClient) {
     },
 
     /** Updates only the assigned channel partner of a village. */
-    async updateVillageChannelPartnerById(villageId: string, cpId: string | null): Promise<void> {
-      await unwrap(sb.from('villages').update({ assigned_channel_partner_id: cpId }).eq('id', villageId));
+    async updateVillageChannelPartnerById(villageId: string, channelPartnerId: string | null): Promise<void> {
+      await unwrap(sb.from('villages').update({ assigned_channel_partner_id: channelPartnerId }).eq('id', villageId));
       invalidateReferenceCache(sb, 'villages');
     },
 
     /** Re-points every farmer in a village to the village's new channel partner. */
-    async updateVillageFarmersChannelPartnerById(villageId: string, cpId: string | null): Promise<void> {
-      await unwrap(sb.from('farmers').update({ channel_partner_id: cpId }).eq('village_id', villageId));
+    async updateVillageFarmersChannelPartnerById(villageId: string, channelPartnerId: string | null): Promise<void> {
+      await unwrap(sb.from('farmers').update({ channel_partner_id: channelPartnerId }).eq('village_id', villageId));
     },
   };
 }

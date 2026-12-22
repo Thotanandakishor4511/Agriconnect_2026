@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from './database.types';
+import type { Database } from './DatabaseTypes';
 
 /** Typed Supabase client shared by every module repository. */
 export type AgriSupabaseClient = SupabaseClient<Database>;

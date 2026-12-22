@@ -1,6 +1,6 @@
 import type { AdminUserInput, Farmer, Profile } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { fetchProfiles, fetchVillages, invokeEdge, invalidateReferenceCache, maybe, unwrap } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { fetchProfiles, fetchVillages, invokeEdge, invalidateReferenceCache, maybe, unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for admin user management: profile/village/farmer reads, the

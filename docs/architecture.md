@@ -6,10 +6,10 @@ This project is a TypeScript monorepo. For a .NET team, read it like this:
 |---|---|
 | Presentation (Controllers / Views) | `apps/*` — Expo screens and Next.js pages |
 | Application services (use cases) | `packages/supabase/src/modules/<name>/*.service.ts` |
-| Service contracts (interfaces + DTOs) | `packages/supabase/src/modules/<name>/*.contract.ts`; composed into `AgriApi` in `supabase-api.ts` |
-| Repositories / DbContext | `packages/supabase/src/modules/<name>/*.repository.ts` + `supabase-client.ts` (also builds read models joining names/items for display) |
+| Service contracts (interfaces + DTOs) | `packages/supabase/src/modules/<name>/*.contract.ts`; composed into `AgriApi` in `SupabaseApi.ts` |
+| Repositories / DbContext | `packages/supabase/src/modules/<name>/*.repository.ts` + `SupabaseClient.ts` (also builds read models joining names/items for display) |
 | Domain / DTOs / validation | `packages/shared/src` |
-| DI container (`Program.cs`) | `packages/supabase/src/supabase-api.ts` (`createSupabaseApi`) |
+| DI container (`Program.cs`) | `packages/supabase/src/SupabaseApi.ts` (`createSupabaseApi`) |
 | Stored procedures + authorization | `supabase/migrations/*.sql` (RPC functions + RLS) |
 | Server Functions (Azure Functions) | `supabase/functions/*` (Edge Functions) |
 
@@ -20,7 +20,7 @@ Screen / Page
    -> module hook (React Query)             apps/admin/src/modules/orders/hooks/useAdminOrders.ts
       -> module service                     packages/supabase/src/modules/orders/orders.service.ts
          -> module repository               packages/supabase/src/modules/orders/orders.repository.ts
-            -> Supabase client / SQL RPC     packages/supabase/src/supabase-client.ts + supabase/migrations
+            -> Supabase client / SQL RPC     packages/supabase/src/SupabaseClient.ts + supabase/migrations
 ```
 
 Rules:
@@ -33,7 +33,7 @@ Rules:
 4. **One module = one folder** everywhere: same name (`orders`) in `packages/supabase`,
    `apps/admin/src/modules`, etc. Search the module name and you find every layer.
 5. **Each module owns its contract.** `<name>.contract.ts` sits next to the service
-   and repository; `packages/supabase/src/supabase-api.ts` composes those
+   and repository; `packages/supabase/src/SupabaseApi.ts` composes those
    contracts into `AgriApi` (the single surface apps import). There is no separate
    `api-contract.ts` file. Every module has only three files: contract, repository
    and service (no per-module `*.helpers.ts`).
@@ -71,7 +71,7 @@ Backend (`packages/supabase/src/modules/farmers/`):
 
 ```
 farmers.contract.ts    FarmerListParams, FarmersContract, FarmerCropsAdminContract
-farmers.repository.ts  farmers table, farmer_crops, villages, profiles, notifications + farmer-auth Edge Function
+farmers.repository.ts  farmers table, farmer_crops, villages, profiles, notifications + mobile-auth Edge Function
 farmers.service.ts     listFarmers / getFarmerById / getFarmerByProfileId / registerFarmerByStaff / updateFarmerActiveStatusById / updateFarmerDetailsById
 ```
 
@@ -183,7 +183,7 @@ hooks/useAdminCrops.ts                queries, mutations, cache refresh
    - `<module>.service.ts` — `create<Module>Service(sb, deps?)` implementing the contract
    - export the contract types and factory from `packages/supabase/src/modules/index.ts`
 2. Add the contract to `AgriApi` and register the factory in
-   `packages/supabase/src/supabase-api.ts` (the composition root), and remove the old
+   `packages/supabase/src/SupabaseApi.ts` (the composition root), and remove the old
    code from the previous location. When a service needs another module's data, inject
    that module's repository into the service from the composition root.
 3. In `apps/admin/src/modules/<module>/` create:
@@ -200,7 +200,7 @@ hooks/useAdminCrops.ts                queries, mutations, cache refresh
 | Who can see/update what | RLS policies in `supabase/migrations/*rls.sql` |
 | Labels, enums, discount constants, shared types, Zod validation | `packages/shared/src` |
 | Read models (joining names/items for display) | `<module>.repository.ts` (module repository methods) |
-| Shared query utilities (`unwrap`, `maybe`, `invokeEdge`, reference reads) | `supabase-helpers.ts` |
+| Shared query utilities (`unwrap`, `maybe`, `invokeEdge`, reference reads) | `SupabaseHelpers.ts` |
 | Screen state, filters, dialogs, toast messages | `apps/*/modules/<name>` |
 
 ## Current status
@@ -210,18 +210,16 @@ hooks/useAdminCrops.ts                queries, mutations, cache refresh
   `queries`, `consultations`, `notifications`, `dashboard`, `users`, `reports` under
   `packages/supabase/src/modules/`. Each folder has its own `*.contract.ts`,
   `*.repository.ts` and `*.service.ts`.
-- `packages/supabase/src/supabase-api.ts` is the only composition root and also defines the
-  `AgriApi` interface composed from the per-module contracts; `api-contract.ts` has been
-  removed. The old `supabase-api-core.ts`, `supabase-api-ops.ts`, `supabase-api-admin.ts`
-  and `supabase-api-reports.ts` files are also gone. `AgriApi`'s shape and all package exports are
+- `packages/supabase/src/SupabaseApi.ts` is the only composition root and also defines the
+  `AgriApi` interface composed from the per-module contracts; the old core/operations/admin/reports API files are gone. `AgriApi`'s shape and all package exports are
   preserved (module methods were renamed to explicit entity/parameter names across contracts,
   services, repositories and call sites).
-- `supabase-helpers.ts` now holds only shared query/RPC utilities and reference reads.
+- `SupabaseHelpers.ts` now holds only shared query/RPC utilities and reference reads.
   Per-module `*.helpers.ts` files were removed: display enrichment/read-model methods live
   in each module's repository, services contain business logic, and cross-module reads
   (dashboard, reports) receive other module repositories through dependency injection at
   the composition root.
-- `database.types.ts` stays a single shared schema file because Supabase needs one
+- `DatabaseTypes.ts` stays a single shared schema file because Supabase needs one
   `Database` type for `SupabaseClient<Database>`; it is not module logic.
 - **Admin web converted modules:** `orders`, `farmers`, `products`, `crops` (module folder +
   thin route).
@@ -232,7 +230,7 @@ hooks/useAdminCrops.ts                queries, mutations, cache refresh
 ## Performance & scalability
 
 - List contracts accept additive `limit` / `offset` params; repositories apply SQL `.range()` and pushed-down filters (orders date/status, farmers scope, attendance profile/date, commissions status/role/range, visits profile/village/date, inventory status via view) and services only paginate in memory when joined-field search or role filtering requires enrichment first.
-- `supabase-helpers.ts` caches profiles/villages per Supabase client for 5 seconds so parallel enrichment reads share one request; mutations invalidate the matching cache entry.
+- `SupabaseHelpers.ts` caches profiles/villages per Supabase client for 5 seconds so parallel enrichment reads share one request; mutations invalidate the matching cache entry.
 - Dashboard/reports read model views where output matches existing behaviour: `order_summary`, `inventory_status`, `visit_summary` (reports), plus `inventory_status` for admin dashboard stock alerts. Other aggregations stay in services because date-range or enrichment rules differ from the existing views.
 - Migration `20261221000000_perf_indexes_and_view.sql` adds targeted indexes for newest-first queries/consultations/schedules and village order rollups. RLS helper/policies were left unchanged pending query-plan measurement.
-- `pnpm test` runs Node's built-in test runner with type stripping (no extra test dependency); `pnpm db:types` generates the Supabase schema types to a separate ignored file so `database.types.ts` remains curated.
+- `pnpm test` runs Node's built-in test runner with type stripping (no extra test dependency); `pnpm db:types` generates the Supabase schema types to a separate ignored file so `DatabaseTypes.ts` remains curated.

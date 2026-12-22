@@ -65,11 +65,11 @@ export default function EditProfileScreen() {
     try {
       const api = getApi();
       if (fullName.trim() !== profile.full_name) {
-        await api.admin.updateUser(profile.id, { full_name: fullName.trim() });
+        await api.admin.updateUserProfileById(profile.id, { full_name: fullName.trim() });
         setProfile({ ...profile, full_name: fullName.trim() });
       }
       if (f) {
-        await api.farmers.update(f.id, { address: address.trim(), pincode, village_id: villageId });
+        await api.farmers.updateFarmerDetailsById(f.id, { address: address.trim(), pincode, village_id: villageId });
       }
       toast('Profile updated', 'success');
       router.back();
@@ -91,7 +91,7 @@ export default function EditProfileScreen() {
       <SectionTitle title="Personal details" icon="person-outline" />
       <Card>
         <TextField label="Full name" required icon="person-outline" value={fullName} onChangeText={setFullName} error={errors.full_name} />
-        <TextField label="Mobile number" value={profile.phone} editable={false} icon="call-outline" hint="Contact your channel partner to change your registered mobile number." />
+        <TextField label="Mobile number" value={profile.phone} editable={false} icon="call-outline" hint="Contact your Channel Partner to change your registered mobile number." />
       </Card>
 
       <SectionTitle title="Farm details" icon="home-outline" />
@@ -106,7 +106,7 @@ export default function EditProfileScreen() {
             setVillageId(v);
             const next = villages.data?.find((x) => x.id === v);
             if (next && next.channel_partner?.id !== prev?.channel_partner?.id) {
-              setBanner('Changing village also changes your mapped channel partner for new orders.');
+              setBanner('Changing village also changes your mapped Channel Partner for new orders.');
             }
           }}
           error={errors.village_id}

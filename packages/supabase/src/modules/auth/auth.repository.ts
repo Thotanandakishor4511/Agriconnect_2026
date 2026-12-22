@@ -1,10 +1,10 @@
 import type { PhoneLookup, Profile } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { invokeEdge, invalidateReferenceCache, maybe } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { invokeEdge, invalidateReferenceCache, maybe } from '../../SupabaseHelpers';
 
 /**
  * Data access for authentication: profiles, Supabase Auth session methods and
- * the `farmer-auth` Edge Function. Business rules and friendly error messages
+ * the `mobile-auth` Edge Function. Business rules and friendly error messages
  * stay in `auth.service.ts`.
  */
 export function createAuthRepository(sb: AgriSupabaseClient) {
@@ -45,24 +45,24 @@ export function createAuthRepository(sb: AgriSupabaseClient) {
       if (error) throw new Error(error.message);
     },
 
-    /** Resolves a phone number to an account via the `farmer-auth` Edge Function. */
-    async lookupFarmerProfileByPhoneViaEdge(phone: string): Promise<PhoneLookup> {
-      return invokeEdge<PhoneLookup>(sb, 'farmer-auth', { action: 'lookup', phone });
+    /** Resolves a phone number to a mobile account via the `mobile-auth` Edge Function. */
+    async lookupUserProfileByPhoneViaEdge(phone: string): Promise<PhoneLookup> {
+      return invokeEdge<PhoneLookup>(sb, 'mobile-auth', { action: 'lookupPhone', phone });
     },
 
-    /** Verifies a phone OTP via the `farmer-auth` Edge Function (may return a session). */
-    async verifyFarmerPhoneOtpViaEdge(phone: string, code: string) {
+    /** Verifies a phone OTP via the `mobile-auth` Edge Function (may return a session). */
+    async verifyPhoneOtpViaEdge(phone: string, code: string) {
       return invokeEdge<{
         profile: Profile | null;
         needsRegistration: boolean;
         session?: { access_token: string; refresh_token: string };
-      }>(sb, 'farmer-auth', { action: 'verify', phone, code });
+      }>(sb, 'mobile-auth', { action: 'verifyPhoneOtp', phone, code });
     },
 
-    /** Creates a farmer auth login + profile atomically via the `farmer-auth` Edge Function. */
-    async registerFarmerViaAuthEdge(payload: Record<string, unknown>): Promise<{ ok: boolean; profile_id: string }> {
-      const result = await invokeEdge<{ ok: boolean; profile_id: string }>(sb, 'farmer-auth', {
-        action: 'register',
+    /** Creates a mobile account login + profile atomically via the `mobile-auth` Edge Function. */
+    async registerMobileAccountViaEdge(payload: Record<string, unknown>): Promise<{ ok: boolean; profile_id: string }> {
+      const result = await invokeEdge<{ ok: boolean; profile_id: string }>(sb, 'mobile-auth', {
+        action: 'registerMobileAccount',
         ...payload,
       });
       invalidateReferenceCache(sb, 'profiles');

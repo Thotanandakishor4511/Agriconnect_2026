@@ -43,7 +43,7 @@ function FarmerQueriesScreen() {
 
   const createMutation = useApiMutation(
     (input: { farmerId: string; subject: string; description: string }) =>
-      getApi().queries.create({ ...input, profile }),
+      getApi().queries.createFarmerQuery({ ...input, profile }),
     {
       onSuccess: () => {
         toast('Question submitted. Your agronomist will respond soon.', 'success');

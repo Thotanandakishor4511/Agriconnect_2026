@@ -7,9 +7,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "dev:admin": "pnpm --filter @agriconnect/admin dev",
-    "dev:farmer": "pnpm --filter @agriconnect/farmer dev",
-    "dev:cp": "pnpm --filter @agriconnect/channel-partner dev",
-    "dev:agronomist": "pnpm --filter @agriconnect/agronomist dev",
+    "dev:mobile": "pnpm --filter @agriconnect/mobile dev",
     "build": "turbo run build",
     "build:admin": "pnpm --filter @agriconnect/admin build",
     "typecheck": "turbo run typecheck",

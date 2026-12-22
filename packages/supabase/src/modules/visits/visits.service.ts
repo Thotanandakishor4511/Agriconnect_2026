@@ -1,6 +1,6 @@
 import { rangeStart, toDateKey } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { hasValidLimit, paginateRows } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { hasValidLimit, paginateRows } from '../../SupabaseHelpers';
 import type { VisitCompleteInput, VisitReportParams, VisitScheduleParams, VisitsContract } from './visits.contract';
 import { createVisitsRepository } from './visits.repository';
 

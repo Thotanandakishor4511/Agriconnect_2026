@@ -12,8 +12,8 @@ import type {
   Profile,
   VisitSchedule,
 } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { fetchProfiles, fetchVillages, maybe, unwrap } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { fetchProfiles, fetchVillages, maybe, unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for the four role dashboards (farmer, channel partner,

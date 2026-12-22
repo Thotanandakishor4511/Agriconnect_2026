@@ -40,7 +40,7 @@ export default function ChannelPartnerOrdersScreen() {
   const [search, setSearch] = useState('');
   const debounced = useDebounced(search, 300);
 
-  const params = useMemo(() => ({ cpId: profile.id, statuses: TAB_STATUSES[tab], search: debounced }), [profile.id, tab, debounced]);
+  const params = useMemo(() => ({ channelPartnerId: profile.id, statuses: TAB_STATUSES[tab], search: debounced }), [profile.id, tab, debounced]);
   const orders = useOrders(params);
   const list = orders.data ?? [];
 

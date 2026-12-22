@@ -1,6 +1,6 @@
 import type { Attendance, AttendanceRow, Role } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { applyRange, fetchProfiles, indexById, maybe, unwrap } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { applyRange, fetchProfiles, indexById, maybe, unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for attendance: daily rows plus the check-in / check-out RPCs.

@@ -1,6 +1,6 @@
 import { toDateKey, type Attendance } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { hasValidLimit, paginateRows } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { hasValidLimit, paginateRows } from '../../SupabaseHelpers';
 import type { AttendanceCheckInInput, AttendanceContract, AttendanceListParams } from './attendance.contract';
 import { createAttendanceRepository } from './attendance.repository';
 

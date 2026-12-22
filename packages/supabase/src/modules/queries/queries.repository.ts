@@ -1,6 +1,6 @@
 import type { Farmer, FarmerQuery, QueryRow } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { applyRange, fetchProfiles, fetchVillages, indexById, maybe, unwrap } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { applyRange, fetchProfiles, fetchVillages, indexById, maybe, unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for farmer queries: query list, farmer lookup, creation, status

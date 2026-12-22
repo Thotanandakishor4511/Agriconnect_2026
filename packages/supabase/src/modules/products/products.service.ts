@@ -12,8 +12,8 @@ import {
   type VariantInput,
   type VariantWithStock,
 } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { indexById, lower } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { indexById, lower } from '../../SupabaseHelpers';
 import type { ProductsAdminContract, ProductsCatalogContract } from './products.contract';
 import {
   createProductsRepository,

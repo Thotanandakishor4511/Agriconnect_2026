@@ -154,7 +154,7 @@ export function SolutionDialog({
         </Field>
       </div>
       <p className="text-[11.5px] leading-relaxed text-ink-muted">
-        In the farmer app, this appears as a one-tap <span className="font-bold">Add to cart</span> under the problem,
+        In the AgriConnect mobile app, this appears as a one-tap <span className="font-bold">Add to cart</span> under the problem,
         using the product&apos;s default pack. Farmers can change the pack size in the cart.
       </p>
     </Dialog>

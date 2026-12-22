@@ -1,6 +1,6 @@
 import type { Profile, Village, VillageRow } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { indexById } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { indexById } from '../../SupabaseHelpers';
 import type { LocationsAdminContract, LocationsContract, VillageInput } from './locations.contract';
 import { createLocationsRepository, type VillageWriteRow } from './locations.repository';
 
@@ -75,13 +75,13 @@ export function createLocationsService(sb: AgriSupabaseClient): LocationsService
     },
 
     /** Assigns (or clears) a village's channel partner and re-maps its farmers to the same partner. */
-    async assignChannelPartnerToVillageById(villageId, cpId) {
-      if (cpId) {
-        const cp = await repo.findProfileById(cpId);
+    async assignChannelPartnerToVillageById(villageId, channelPartnerId) {
+      if (channelPartnerId) {
+        const cp = await repo.findProfileById(channelPartnerId);
         if (!cp || cp.role !== 'channel_partner') throw new Error('Selected channel partner is invalid');
       }
-      await repo.updateVillageChannelPartnerById(villageId, cpId);
-      await repo.updateVillageFarmersChannelPartnerById(villageId, cpId);
+      await repo.updateVillageChannelPartnerById(villageId, channelPartnerId);
+      await repo.updateVillageFarmersChannelPartnerById(villageId, channelPartnerId);
     },
   };
 

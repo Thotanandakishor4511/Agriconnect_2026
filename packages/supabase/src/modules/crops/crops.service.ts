@@ -6,8 +6,8 @@ import {
   type CropSolution,
   type CropStage,
 } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { indexById } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { indexById } from '../../SupabaseHelpers';
 import type {
   AdminCropInput,
   AdminProblemInput,

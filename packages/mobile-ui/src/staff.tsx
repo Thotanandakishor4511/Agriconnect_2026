@@ -416,7 +416,7 @@ export function StaffCheckoutScreen({ source }: { source: 'channel_partner' | 'a
     setBanner(null);
     setBusy(true);
     try {
-      const order = await getApi().orders.place({
+      const order = await getApi().orders.placeOrder({
         farmerId,
         source,
         placedByProfileId: profile.id,
@@ -500,7 +500,7 @@ function StaffOrderActions({ order, profile }: { order: OrderWithRelations; prof
 
   const mutation = useApiMutation(
     (vars: { status: OrderStatus; note?: string }) =>
-      getApi().orders.updateStatus({
+      getApi().orders.updateOrderStatusById({
         orderId: order.id,
         status: vars.status,
         note: vars.note,
@@ -631,7 +631,7 @@ export function StaffOrderScreen() {
   return (
     <Screen>
       <TopBar title={o.order_no} subtitle={formatDateTime(o.created_at)} profileId={profile.id} onBack={() => router.back()} showCart={false} />
-      {placed ? <Banner tone="success" title="Order placed" message="Stock is reserved and the order has been sent to the channel partner for review." /> : null}
+      {placed ? <Banner tone="success" title="Order placed" message="Stock is reserved and the order has been sent to the Channel Partner for review." /> : null}
 
       <Card style={{ marginTop: spacing.md }}>
         <View style={styles.rowBetween}>
@@ -843,7 +843,7 @@ export function StaffVisitsScreen({ allowGenerate = false, showBack = true }: { 
   const visitsEnabled = !isChannelPartner || (!villages.isLoading && cpVillageIds.length > 0);
   const schedules = useVisitSchedules({ ...scheduleScope, limit: 120 }, visitsEnabled);
   const reports = useVisitReports({ ...reportScope, limit: 50 }, visitsEnabled);
-  const generate = useApiMutation(() => getApi().visits.generateTimetable(profile.id, 14), {
+  const generate = useApiMutation(() => getApi().visits.generateVisitTimetableByAgronomistId(profile.id, 14), {
     onSuccess: (count) => toast(count > 0 ? `${count} new village visits scheduled (1 village per day)` : 'Timetable is already up to date', 'success'),
   });
 
@@ -948,7 +948,7 @@ export function StaffVisitCompleteScreen() {
   const [busy, setBusy] = useState(false);
 
   const complete = useApiMutation(
-    (report: VisitReportValues) => getApi().visits.complete({ scheduleId: id, profile, report }),
+    (report: VisitReportValues) => getApi().visits.completeVisitWithReport({ scheduleId: id, profile, report }),
     {
       onSuccess: () => {
         toast('Visit completed. Report submitted.', 'success');
@@ -966,7 +966,7 @@ export function StaffVisitCompleteScreen() {
       setUploading(true);
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [4, 3], quality: 0.6 });
       if (result.canceled || !result.assets?.[0]?.uri) return;
-      const url = await getApi().storage.upload('visit-photos', result.assets[0].uri, profile.id);
+      const url = await getApi().storage.uploadFileToStorage('visit-photos', result.assets[0].uri, profile.id);
       setPhotos((prev) => [...prev, url]);
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not attach photo', 'error');
@@ -1096,10 +1096,10 @@ export function StaffQueriesScreen({ canResolve = true, showBack = true }: { can
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const startMutation = useApiMutation((queryId: string) => getApi().queries.start(queryId, profile), {
+  const startMutation = useApiMutation((queryId: string) => getApi().queries.markQueryInProgressById(queryId, profile), {
     onSuccess: () => toast('Query marked as in progress. The farmer has been notified.', 'success'),
   });
-  const resolveMutation = useApiMutation((vars: { queryId: string; note: string }) => getApi().queries.resolve(vars.queryId, vars.note, profile), {
+  const resolveMutation = useApiMutation((vars: { queryId: string; note: string }) => getApi().queries.resolveQueryById(vars.queryId, vars.note, profile), {
     onSuccess: () => {
       toast('Query resolved. The farmer has been notified.', 'success');
       setSelectedId(null);
@@ -1197,7 +1197,7 @@ export function StaffConsultationsScreen({ canManage = false }: { canManage?: bo
 
   const update = useApiMutation(
     (vars: { id: string; status: ConsultationRow['status'] }) =>
-      getApi().consultations.update(
+      getApi().consultations.updateConsultationById(
         vars.id,
         { status: vars.status, ...(canManage ? { assignedAgronomistId: profile.id } : {}) },
         profile,
@@ -1264,7 +1264,7 @@ export function StaffNotificationsScreen() {
   useEffect(() => {
     if (notifications.isSuccess && unread > 0) {
       const t = setTimeout(() => {
-        void getApi().notifications.markRead(profile.id).catch(() => undefined);
+        void getApi().notifications.markNotificationsReadByProfileId(profile.id).catch(() => undefined);
       }, 1200);
       return () => clearTimeout(t);
     }

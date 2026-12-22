@@ -10,7 +10,7 @@ import type {
 /** Filters accepted when listing orders. */
 export interface OrderListParams {
   farmerId?: string;
-  cpId?: string;
+  channelPartnerId?: string;
   agronomistId?: string;
   placedByProfileId?: string;
   villageIds?: string[];

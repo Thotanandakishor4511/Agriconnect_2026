@@ -1,6 +1,6 @@
 import type { FarmerDetail, FarmerListItem, RegisterFarmerInput } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { lower, paginateRows } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { lower, paginateRows } from '../../SupabaseHelpers';
 import type { OrdersService } from '../orders/orders.service';
 import type { FarmerListParams, FarmersContract } from './farmers.contract';
 import { createFarmersRepository } from './farmers.repository';
@@ -18,14 +18,14 @@ export function createFarmersService(sb: AgriSupabaseClient, orders: OrdersServi
   const repo = createFarmersRepository(sb);
 
   /**
-   * Lists farmers, already enriched with profile, village, CP, agronomist, spend and crops.
-   * Used by admin (includeInactive: true), CP app (cpId), agronomist app (agronomistId), and search.
+   * Lists farmers, already enriched with profile, village, Channel Partner, agronomist, spend and crops.
+   * Used by admin (includeInactive: true), Channel Partner app (channelPartnerId), agronomist app (agronomistId), and search.
    */
   async function listFarmers(params: FarmerListParams = {}): Promise<FarmerListItem[]> {
     const search = lower(params.search).trim();
     const agroVillageIds = params.agronomistId ? await repo.listVillageIdsByAgronomistId(params.agronomistId) : undefined;
     const rawFarmers = await repo.listFarmerRows({
-      cpId: params.cpId,
+      channelPartnerId: params.channelPartnerId,
       villageIds: params.villageIds,
       agronomistVillageIds: agroVillageIds,
       includeInactive: params.includeInactive,
@@ -45,7 +45,7 @@ export function createFarmersService(sb: AgriSupabaseClient, orders: OrdersServi
   }
 
   /**
-   * Returns one farmer's full detail: profile, village, CP/agronomist, spend,
+   * Returns one farmer's full detail: profile, village, Channel Partner/agronomist, spend,
    * crops grown and the 10 most recent orders. Returns null when not found.
    * Used by the admin farmer page and staff farmer detail screens.
    */
@@ -96,7 +96,7 @@ export function createFarmersService(sb: AgriSupabaseClient, orders: OrdersServi
 
   /**
    * Activates or deactivates a farmer. Updates both the farmer row and the login
-   * profile, then sends an in-app notification. Used by admin/CP/agronomist actions.
+   * profile, then sends an in-app notification. Used by admin/Channel Partner/agronomist actions.
    */
   async function updateFarmerActiveStatusById(farmerId: string, isActive: boolean): Promise<void> {
     const profileId = await repo.findProfileIdByFarmerId(farmerId);
@@ -114,7 +114,7 @@ export function createFarmersService(sb: AgriSupabaseClient, orders: OrdersServi
 
   /**
    * Updates a farmer's address / pincode. If the village changes, the channel
-   * partner is automatically re-mapped from the new village's assigned CP.
+   * partner is automatically re-mapped from the new village's assigned Channel Partner.
    */
   async function updateFarmerDetailsById(
     farmerId: string,

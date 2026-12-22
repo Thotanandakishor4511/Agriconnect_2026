@@ -58,7 +58,7 @@ export default function OrdersScreen() {
       ) : orders.isError ? (
         <ErrorState message={orders.error?.message} onRetry={() => void orders.refetch()} />
       ) : list.length === 0 ? (
-        <EmptyState icon="receipt-outline" title={search ? 'No matching orders' : 'No orders in this view'} message="Orders placed by farmers, channel partners or you in your assigned villages will appear here." />
+        <EmptyState icon="receipt-outline" title={search ? 'No matching orders' : 'No orders in this view'} message="Orders placed by farmers, Channel Partners or you in your assigned villages will appear here." />
       ) : (
         <>
           <Text style={[typography.small, { marginBottom: spacing.sm }]}>{list.length} order{list.length === 1 ? '' : 's'}</Text>

@@ -1,5 +1,5 @@
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { hasValidLimit, lower, paginateRows } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { hasValidLimit, lower, paginateRows } from '../../SupabaseHelpers';
 import type { QueriesContract, QueryListParams } from './queries.contract';
 import { createQueriesRepository } from './queries.repository';
 

@@ -12,15 +12,15 @@ import {
   type Role,
   type Season,
 } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { fetchProfiles, fetchVillages, indexById, invokeEdge, invalidateReferenceCache, maybe, unwrap } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { fetchProfiles, fetchVillages, indexById, invokeEdge, invalidateReferenceCache, maybe, unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for farmers.
  *
  * Only this file reads/writes the `farmers` table and its related tables
  * (`farmer_crops`, `villages`, `profiles`, `notifications`, `agronomist_villages`),
- * and it calls the `farmer-auth` Edge Function to create a farmer login.
+ * and it calls the `mobile-auth` Edge Function to create a farmer login.
  * Business decisions (filters, permissions, messages) stay in `farmers.service.ts`.
  */
 export function createFarmersRepository(sb: AgriSupabaseClient) {
@@ -31,13 +31,13 @@ export function createFarmersRepository(sb: AgriSupabaseClient) {
      * still happen in the service after enrichment.
      */
     async listFarmerRows(params: {
-      cpId?: string;
+      channelPartnerId?: string;
       villageIds?: string[];
       agronomistVillageIds?: string[];
       includeInactive?: boolean;
     } = {}): Promise<Farmer[]> {
       let q = sb.from('farmers').select('*');
-      if (params.cpId) q = q.eq('channel_partner_id', params.cpId);
+      if (params.channelPartnerId) q = q.eq('channel_partner_id', params.channelPartnerId);
       let villageIds: string[] | undefined = params.villageIds;
       if (params.agronomistVillageIds) {
         villageIds = villageIds
@@ -84,12 +84,12 @@ export function createFarmersRepository(sb: AgriSupabaseClient) {
 
     /**
      * Registers a farmer and creates their Supabase Auth login through the
-     * `farmer-auth` Edge Function (action `staff_register`).
+     * `mobile-auth` Edge Function (action `registerFarmerByStaff`).
      * Returns the new farmer id and profile id.
      */
     async registerFarmerByStaffViaEdge(input: RegisterFarmerInput): Promise<{ profile_id: string; farmer_id: string }> {
-      const result = await invokeEdge<{ profile_id: string; farmer_id: string }>(sb, 'farmer-auth', {
-        action: 'staff_register',
+      const result = await invokeEdge<{ profile_id: string; farmer_id: string }>(sb, 'mobile-auth', {
+        action: 'registerFarmerByStaff',
         full_name: input.full_name.trim(),
         phone: normalizePhone(input.phone),
         email: input.email?.trim() || null,
@@ -187,7 +187,7 @@ export function createFarmersRepository(sb: AgriSupabaseClient) {
     },
 
     /**
-     * Attaches profile, village, CP/agronomist, lifetime spend and
+     * Attaches profile, village, Channel Partner/agronomist, lifetime spend and
      * current-season crops to raw farmer rows for display.
      */
     async enrichFarmerRows(farmers: Farmer[]): Promise<FarmerListItem[]> {
@@ -216,7 +216,7 @@ export function createFarmersRepository(sb: AgriSupabaseClient) {
       return farmers.map((farmer) => {
         const profile = profileMap.get(farmer.profile_id) as Profile;
         const village = villageMap.get(farmer.village_id) ?? null;
-        const cpId = village?.assigned_channel_partner_id ?? farmer.channel_partner_id;
+        const channelPartnerId = village?.assigned_channel_partner_id ?? farmer.channel_partner_id;
         const agroId = agroLinks.find((av) => av.village_id === farmer.village_id)?.agronomist_id ?? null;
         const own = orders.filter(
           (o) => o.farmer_id === farmer.id && o.status !== 'cancelled' && o.status !== 'rejected',
@@ -240,7 +240,7 @@ export function createFarmersRepository(sb: AgriSupabaseClient) {
             created_at: farmer.created_at,
           },
           village,
-          channel_partner: cpId ? profileMap.get(cpId) ?? null : null,
+          channel_partner: channelPartnerId ? profileMap.get(channelPartnerId) ?? null : null,
           agronomist: agroId ? profileMap.get(agroId) ?? null : null,
           total_orders: own.length,
           total_spent: round2(

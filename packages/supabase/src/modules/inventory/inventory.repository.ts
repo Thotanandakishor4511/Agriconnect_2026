@@ -4,8 +4,8 @@ import {
   type StockLedgerRow,
   type StockStatus,
 } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { applyRange, fetchProfiles, hasValidLimit, indexById, maybe, unwrap } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { applyRange, fetchProfiles, hasValidLimit, indexById, maybe, unwrap } from '../../SupabaseHelpers';
 
 /** Ledger entry types that a manual stock adjustment can write. */
 export type StockAdjustType = 'received' | 'damaged' | 'adjustment';

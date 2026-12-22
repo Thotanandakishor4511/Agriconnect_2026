@@ -1,5 +1,5 @@
 import type { Profile, Village } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from './supabase-client';
+import type { AgriSupabaseClient } from './SupabaseClient';
 
 type Result<T> = { data: T | null; error: { message: string } | null };
 

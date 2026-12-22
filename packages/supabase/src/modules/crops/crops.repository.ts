@@ -1,6 +1,6 @@
 import type { Crop, CropProblem, CropSolution, CropStage, Inventory, Product, ProductVariant } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { unwrap } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { unwrap } from '../../SupabaseHelpers';
 
 /** Columns written when a crop is created or updated. */
 export type CropWriteRow = Pick<Crop, 'name' | 'image_url'>;

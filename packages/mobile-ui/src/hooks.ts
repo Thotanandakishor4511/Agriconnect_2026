@@ -37,8 +37,8 @@ function useAuthedQuery<T>(key: QueryKey, fn: () => Promise<T>, options?: Omit<U
 export const useFarmerDashboard = (profileId: string | undefined) =>
   useAuthedQuery(['farmer-dashboard', profileId], () => getApi().dashboard.getFarmerDashboardByProfileId(profileId as string), { enabled: !!profileId });
 
-export const useCpDashboard = (profileId: string | undefined) =>
-  useAuthedQuery(['cp-dashboard', profileId], () => getApi().dashboard.getChannelPartnerDashboardByProfileId(profileId as string), { enabled: !!profileId });
+export const useChannelPartnerDashboard = (profileId: string | undefined) =>
+  useAuthedQuery(['channel-partner-dashboard', profileId], () => getApi().dashboard.getChannelPartnerDashboardByProfileId(profileId as string), { enabled: !!profileId });
 
 export const useAgronomistDashboard = (profileId: string | undefined) =>
   useAuthedQuery(['agronomist-dashboard', profileId], () => getApi().dashboard.getAgronomistDashboardByProfileId(profileId as string), { enabled: !!profileId });

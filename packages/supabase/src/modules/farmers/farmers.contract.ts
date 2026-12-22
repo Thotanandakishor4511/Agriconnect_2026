@@ -2,7 +2,7 @@ import type { FarmerDetail, FarmerListItem, Profile, RegisterFarmerInput, Season
 
 /** Filters accepted when listing farmers. */
 export interface FarmerListParams {
-  cpId?: string;
+  channelPartnerId?: string;
   agronomistId?: string;
   villageIds?: string[];
   search?: string;

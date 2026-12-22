@@ -1,6 +1,6 @@
 import { rangeStart } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { hasValidLimit, lower, paginateRows } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { hasValidLimit, lower, paginateRows } from '../../SupabaseHelpers';
 import type { CommissionListParams, CommissionRuleInput, CommissionsContract } from './commissions.contract';
 import { createCommissionsRepository, type CommissionRuleWriteRow } from './commissions.repository';
 

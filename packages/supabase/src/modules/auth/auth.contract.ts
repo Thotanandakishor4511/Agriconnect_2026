@@ -1,4 +1,4 @@
-import type { PhoneLookup, Profile, RegisterFarmerInput } from '@agriconnect/shared';
+import type { PhoneLookup, Profile, RegisterMobileAccountInput } from '@agriconnect/shared';
 
 /** Auth methods exposed as `AgriApi['auth']`. */
 export interface AuthContract {
@@ -7,6 +7,6 @@ export interface AuthContract {
   signInWithEmailOrPhoneAndPassword(email: string, password: string): Promise<Profile>;
   lookupUserProfileByPhone(phone: string): Promise<PhoneLookup>;
   verifyPhoneOtpCode(phone: string, code: string): Promise<{ profile: Profile | null; needsRegistration: boolean }>;
-  registerFarmerAccount(input: RegisterFarmerInput): Promise<Profile>;
+  registerMobileAccount(input: RegisterMobileAccountInput): Promise<Profile>;
   signOutCurrentSession(): Promise<void>;
 }

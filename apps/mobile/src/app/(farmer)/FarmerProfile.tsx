@@ -83,7 +83,7 @@ export default function FarmerProfileScreen() {
         <SkeletonList count={1} height={120} />
       ) : !f ? (
         <Card tone="warning">
-          <Text style={typography.small}>Your farmer record is not linked yet. Contact your channel partner.</Text>
+          <Text style={typography.small}>Your farmer record is not linked yet. Contact your Channel Partner.</Text>
         </Card>
       ) : (
         <Card style={{ paddingVertical: 6 }}>

@@ -206,7 +206,7 @@ function FarmerProductDetailsScreen() {
       <View style={styles.codNote}>
         <Ionicons name="cash-outline" size={18} color={colors.primary} />
         <Text style={[typography.small, { flex: 1, color: colors.textSoft }]}>
-          Cash on Delivery only. Pay in cash when your channel partner delivers to your farm. Stock is reserved as soon as you place the order.
+          Cash on Delivery only. Pay in cash when your Channel Partner delivers to your farm. Stock is reserved as soon as you place the order.
         </Text>
       </View>
     </Screen>

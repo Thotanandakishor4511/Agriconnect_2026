@@ -49,7 +49,7 @@ export default function AgronomistDashboard() {
   const dashboard = useAgronomistDashboard(profile.id);
   const d = dashboard.data;
   const pendingOrders = useOrders({ agronomistId: profile.id, statuses: [...ACTIVE_ORDER_STATUSES] as OrderStatus[] });
-  const generate = useApiMutation(() => getApi().visits.generateTimetable(profile.id, 14), {
+  const generate = useApiMutation(() => getApi().visits.generateVisitTimetableByAgronomistId(profile.id, 14), {
     onSuccess: (count) => toast(count > 0 ? `${count} new visits scheduled — 1 village per day` : 'Your 14-day timetable is already up to date', 'success'),
   });
 
@@ -139,7 +139,7 @@ export default function AgronomistDashboard() {
           <SectionTitle title="Commission (this year)" icon="cash-outline" actionLabel="Details" onAction={() => router.push('/Commissions' as Href)} />
           <CommissionSummaryCard summary={d.commission} title="Commission earned" />
 
-          <SectionTitle title="My villages & channel partners" icon="business-outline" />
+          <SectionTitle title="My villages & Channel Partners" icon="business-outline" />
           <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
             {d.villages.length === 0 ? (
               <Text style={[typography.small, { paddingVertical: 12 }]}>No villages assigned yet. Contact the admin.</Text>
@@ -149,7 +149,7 @@ export default function AgronomistDashboard() {
                   key={v.id}
                   icon="location-outline"
                   title={v.name}
-                  subtitle={`${v.taluka}, ${v.district} · ${v.farmers} farmer${v.farmers === 1 ? '' : 's'}${v.channel_partner ? ` · Channel Partner: ${v.channel_partner.full_name}` : ' · no channel partner'}`}
+                  subtitle={`${v.taluka}, ${v.district} · ${v.farmers} farmer${v.farmers === 1 ? '' : 's'}${v.channel_partner ? ` · Channel Partner: ${v.channel_partner.full_name}` : ' · no Channel Partner'}`}
                   right={v.channel_partner ? (
                     <Pressable onPress={() => void Linking.openURL(`tel:+91${v.channel_partner?.phone}`)} style={styles.callBtn} accessibilityLabel={`Call ${v.channel_partner.full_name}`}>
                       <Ionicons name="call" size={15} color={colors.primary} />
@@ -163,12 +163,12 @@ export default function AgronomistDashboard() {
           </Card>
 
           <SectionTitle title="Channel partner summary" icon="people-outline" />
-          {d.cps.length === 0 ? (
+          {d.channel_partners.length === 0 ? (
             <Card tone="flat">
-              <Text style={typography.small}>No channel partners mapped to your villages yet.</Text>
+              <Text style={typography.small}>No Channel Partners mapped to your villages yet.</Text>
             </Card>
           ) : (
-            d.cps.map((cp) => (
+            d.channel_partners.map((cp) => (
               <Card key={cp.profile.id} style={{ marginBottom: spacing.md }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
                   <Avatar name={cp.profile.full_name} size={44} />

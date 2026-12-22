@@ -1,6 +1,6 @@
 import type { OrderWithRelations, PlaceOrderInput, Profile } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { hasValidLimit, lower, paginateRows } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { hasValidLimit, lower, paginateRows } from '../../SupabaseHelpers';
 import type { OrderListParams, OrdersContract } from './orders.contract';
 import { createOrdersRepository } from './orders.repository';
 
@@ -18,7 +18,7 @@ export function createOrdersService(sb: AgriSupabaseClient): OrdersService {
   /**
    * Lists orders filtered by the caller's params, with farmer/village names, items and
    * history attached. Search matches order number, farmer name/phone and village.
-   * Used by the admin orders table, CP/agronomist order lists and farmer "My orders".
+   * Used by the admin orders table, Channel Partner/agronomist order lists and farmer "My orders".
    */
   async function listOrders(params: OrderListParams = {}): Promise<OrderWithRelations[]> {
     const search = lower(params.search).trim();
@@ -51,7 +51,7 @@ export function createOrdersService(sb: AgriSupabaseClient): OrdersService {
     getOrderById,
 
     /**
-     * Places an order (farmer, CP or agronomist on behalf of a farmer) via `place_order` RPC
+     * Places an order (farmer, Channel Partner or agronomist on behalf of a farmer) via `place_order` RPC
      * and returns the newly created order with relations. Used by checkout screens.
      */
     async placeOrder(input: PlaceOrderInput) {
@@ -63,7 +63,7 @@ export function createOrdersService(sb: AgriSupabaseClient): OrdersService {
 
     /**
      * Moves an order to a new status via `update_order_status` RPC and returns the fresh order.
-     * Used by the admin order dialog and CP/agronomist order action screens.
+     * Used by the admin order dialog and Channel Partner/agronomist order action screens.
      */
     async updateOrderStatusById(input) {
       await repo.updateOrderStatusViaRpc(input);
@@ -74,8 +74,8 @@ export function createOrdersService(sb: AgriSupabaseClient): OrdersService {
 
     /**
      * Cancels an order after checking who is allowed to cancel it:
-     * farmer (own orders only), CP (own orders only), agronomist (villages they cover; admins pass).
-     * Used by farmer/CP/agronomist order screens.
+     * farmer (own orders only), Channel Partner (own orders only), agronomist (villages they cover; admins pass).
+     * Used by farmer/Channel Partner/agronomist order screens.
      */
     async cancelOrderById(orderId: string, reason: string, actor: Profile) {
       const order = await getOrderById(orderId);

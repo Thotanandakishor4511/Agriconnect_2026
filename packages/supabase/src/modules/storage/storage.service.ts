@@ -1,4 +1,4 @@
-import type { AgriSupabaseClient } from '../../supabase-client';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
 import type { StorageContract } from './storage.contract';
 import { createStorageRepository } from './storage.repository';
 

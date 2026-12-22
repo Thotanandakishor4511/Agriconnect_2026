@@ -8,15 +8,15 @@ import {
   toDateKey,
   type AdminDashboardData,
   type AgronomistDashboardData,
-  type CpDashboardData,
-  type CpFarmerInsight,
+  type ChannelPartnerDashboardData,
+  type ChannelPartnerFarmerInsight,
   type FarmerDashboardData,
   type MonthlyPoint,
   type Order,
   type Profile,
 } from '@agriconnect/shared';
-import type { AgriSupabaseClient } from '../../supabase-client';
-import { indexById, isSaleStatus } from '../../supabase-helpers';
+import type { AgriSupabaseClient } from '../../SupabaseClient';
+import { indexById, isSaleStatus } from '../../SupabaseHelpers';
 import type { CommissionsRepository } from '../commissions/commissions.repository';
 import type { ConsultationsRepository } from '../consultations/consultations.repository';
 import type { FarmersRepository } from '../farmers/farmers.repository';
@@ -117,7 +117,7 @@ export function createDashboardService(
   }
 
   /** Builds the channel partner dashboard with village, crop, idle-farmer and visit insights. */
-  async function getChannelPartnerDashboardByProfileId(profileId: string): Promise<CpDashboardData> {
+  async function getChannelPartnerDashboardByProfileId(profileId: string): Promise<ChannelPartnerDashboardData> {
     const [villages, rawFarmers, orders, profiles, crops, allFarmerCrops, commission, attendance, notifications] = await Promise.all([
       repo.listVillageRows(),
       repo.listFarmersByChannelPartnerId(profileId),
@@ -145,7 +145,7 @@ export function createDashboardService(
         ? new Date(season.year - 1, 10, 1)
         : new Date(season.year, seasonMonth, 1);
 
-    const idle: CpFarmerInsight[] = [];
+    const idle: ChannelPartnerFarmerInsight[] = [];
     for (const f of activeFarmers) {
       const own = orders.filter((o) => o.farmer_id === f.id && o.status !== 'cancelled' && o.status !== 'rejected');
       const inSeason = own.filter((o) => new Date(o.created_at) >= seasonStartDate);
@@ -213,7 +213,7 @@ export function createDashboardService(
     };
   }
 
-  /** Builds the agronomist dashboard with supervised villages, CPs, visits and queries. */
+  /** Builds the agronomist dashboard with supervised villages, Channel Partners, visits and queries. */
   async function getAgronomistDashboardByProfileId(profileId: string): Promise<AgronomistDashboardData> {
     const today = toDateKey();
     const [links, villages, profiles, farmers, orders, schedules, rawQueries, commission, attendance, notifications] = await Promise.all([
@@ -240,14 +240,14 @@ export function createDashboardService(
 
     const cpMap = new Map<string, { profile: Profile; villages: string[]; farmers: number; orders: number }>();
     for (const v of villageRows) {
-      const cpId = v.assigned_channel_partner_id;
-      const cpProfile = cpId ? profileMap.get(cpId) : undefined;
-      if (!cpId || !cpProfile) continue;
-      const entry = cpMap.get(cpId) ?? { profile: cpProfile, villages: [], farmers: 0, orders: 0 };
+      const channelPartnerId = v.assigned_channel_partner_id;
+      const cpProfile = channelPartnerId ? profileMap.get(channelPartnerId) : undefined;
+      if (!channelPartnerId || !cpProfile) continue;
+      const entry = cpMap.get(channelPartnerId) ?? { profile: cpProfile, villages: [], farmers: 0, orders: 0 };
       entry.villages.push(v.name);
       entry.farmers += v.farmers;
       entry.orders += orders.filter((o) => o.village_id === v.id).length;
-      cpMap.set(cpId, entry);
+      cpMap.set(channelPartnerId, entry);
     }
 
     const villageOrders = orders.filter((o) => (o.village_id ? villageIds.includes(o.village_id) : false));
@@ -257,7 +257,7 @@ export function createDashboardService(
 
     return {
       villages: villageRows,
-      cps: Array.from(cpMap.values()),
+      channel_partners: Array.from(cpMap.values()),
       total_farmers: farmers.filter((f) => villageIds.includes(f.village_id) && f.is_active).length,
       total_orders: villageOrders.length,
       orders_pending: villageOrders.filter((o) => isActiveOrder(o.status)).length,
@@ -355,7 +355,7 @@ export function createDashboardService(
         open_queries: pendingQueries.length,
         total_commission_paid: round2(ledger.filter((e) => e.status === 'received').reduce((s, e) => s + Number(e.amount), 0)),
         pending_commission: round2(ledger.filter((e) => e.status !== 'received').reduce((s, e) => s + Number(e.amount), 0)),
-        active_cps: profiles.filter((p) => p.role === 'channel_partner' && p.is_active).length,
+        active_channel_partners: profiles.filter((p) => p.role === 'channel_partner' && p.is_active).length,
         active_agronomists: profiles.filter((p) => p.role === 'agronomist' && p.is_active).length,
         villages_covered: villages.filter((v) => v.is_active).length,
       },
