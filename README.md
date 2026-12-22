@@ -37,7 +37,7 @@ agriconnect/
 │   ├── supabase/          Typed `AgriApi` contract + Supabase adapter
 │   └── mobile-ui/         Shared Expo UI kit, theme, stores, query hooks, role screens
 ├── supabase/
-│   ├── migrations/        10 migrations: schema, RPCs/triggers, RLS, views, storage, auth-function support, RPC lockdown, delivery-commission fix, performance indexes/view updates, role-assignment hardening
+│   ├── migrations/        one consolidated migration: tables/enums/indexes, RPCs/triggers, RLS, reporting views, performance indexes, storage
 │   └── functions/         Deno Edge Functions: mobile-auth (public mobile OTP/registration) and admin-users (admin-only provisioning)
 ├── .env.example           Env template
 ├── turbo.json
@@ -254,7 +254,7 @@ npx supabase db push --yes \
   --remote "postgresql://postgres.<project-ref>:<url-encoded-db-password>@aws-1-<region>.pooler.supabase.com:5432/postgres"
 ```
 
-All 10 migrations are in `supabase/migrations/` (`schema`, `functions`, `rls`, `views`, `storage`, `auth_functions_support`, `secure_register_farmer`, `fix_delivery_commission`, `perf_indexes_and_view`, `harden_profile_role_assignment`).
+The complete schema is in one consolidated migration, `supabase/migrations/20261223000000_consolidated_schema.sql` (tables/enums/indexes, functions/triggers, RLS, reporting views, performance indexes, storage). If the old incremental migrations were already applied to the remote project, reconcile its migration history first (`npx supabase migration repair --status reverted <old versions>`) before `db push`.
 
 ### 2. Deploy the Edge Functions
 
@@ -321,7 +321,7 @@ Env files are gitignored; only `.env.example` templates are committed. For hoste
 
 ### 6. Storage
 
-Migration `0005_storage.sql` creates three buckets with RLS policies:
+The storage section of the consolidated migration creates three buckets with RLS policies:
 
 | Bucket | Public | Limit | Used for |
 | --- | --- | --- | --- |
@@ -346,7 +346,7 @@ The full monorepo was exercised end-to-end against the hosted Supabase project o
 
 | # | Bug found | Fix |
 | --- | --- | --- |
-| 1 | **No commissions on delivery**: `update_order_status` ran `calculate_commission` before updating the order row, and `calculate_commission` only accepts orders already in `delivered` / `payment_pending` / `payment_confirmed`, so delivering an order deducted stock but created **zero** ledger entries. A follow-up `payment_pending → payment_confirmed` call could also deduct reserved stock a second time. | New migration `supabase/migrations/20261220000000_fix_delivery_commission.sql` replaces `update_order_status`: the status/payment row is persisted **before** stock deduction and commission calculation, and stock is only deducted once on the first finalisation transition. `calculate_commission` stays idempotent (unique order item + profile + role). Verified: a delivered ₹700 order created ₹35 Channel Partner + ₹35 Agronomist entries, a ₹1,350 order created ₹67.50 + ₹67.50, and `payment_pending → payment_confirmed` produced no duplicate ledger or stock movement. |
+| 1 | **No commissions on delivery**: `update_order_status` ran `calculate_commission` before updating the order row, and `calculate_commission` only accepts orders already in `delivered` / `payment_pending` / `payment_confirmed`, so delivering an order deducted stock but created **zero** ledger entries. A follow-up `payment_pending → payment_confirmed` call could also deduct reserved stock a second time. | The consolidated migration's `update_order_status` (folded in from the old delivery-commission fix) persists the status/payment row **before** stock deduction and commission calculation, and stock is only deducted once on the first finalisation transition. `calculate_commission` stays idempotent (unique order item + profile + role). Verified: a delivered ₹700 order created ₹35 Channel Partner + ₹35 Agronomist entries, a ₹1,350 order created ₹67.50 + ₹67.50, and `payment_pending → payment_confirmed` produced no duplicate ledger or stock movement. |
 | 2 | **Mobile root-stack crash on direct navigation**: screens outside the tab group (Queries, Consultations, Notifications, Cart, Checkout, EditProfile, Orders, etc.) threw `useProfile must be used inside RoleGate` because only tab layouts were wrapped in `RoleGate`. | The unified `apps/mobile/src/app/_layout.tsx` wraps every non-auth stack screen and role group in `RoleGate` with the allowed role list. Direct URLs and deep links now render for the signed-in role. |
 | 3 | **Channel Partner visits were wrong**: `/visits` showed an empty timetable (it filtered schedules by the Channel Partner's own profile id instead of their villages) while the Channel Partner dashboard offered a "Complete visit & add report" button for the agronomist's visit, which then failed with "This visit is not assigned to you". | `StaffVisitsScreen` now loads schedules and reports for the Channel Partner's mapped village IDs as a read-only list; the Channel Partner dashboard shows today's visits without a completion action; `/visit/[id]` shows a clear "Not available — visits are completed by the assigned agronomist" state for Channel Partners. Agronomists keep their full timetable, generation and report flows. |
 | 4 | **Admin Team & users**: duplicate React key `'none'` in the role/village selects and stale form state when re-opening the create-staff dialog. | Keys normalised to non-colliding values; create dialog state resets on open/close. |
@@ -398,16 +398,7 @@ The hosted project **`gjvesjpqkvffxsuqovkd`** is currently populated with a samp
 
 | File | Contents |
 | --- | --- |
-| `0001_schema.sql` | 29 tables: `profiles`, `villages`, `agronomist_villages`, `farmers`, `farmer_crops`, `categories`, `brands`, `products`, `product_variants`, `product_crops`, `product_pests`, `product_diseases`, `inventory`, `stock_ledger`, `orders`, `order_items`, `order_status_history`, `commission_rules`, `commission_ledger`, `attendance`, `visit_schedules`, `visit_reports`, `crops`, `crop_stages`, `crop_problems`, `crop_solutions`, `queries`, `consultations`, `notifications` — keys, constraints, indexes, check constraints |
-| `0002_functions.sql` | Helpers + RPCs: `place_order`, `update_order_status`, `mark_attendance_in`, `mark_attendance_out`, `resolve_query`, `calculate_commission`, `generate_visit_timetable`, `register_farmer`, `set_commission_status`, plus triggers (`handle_new_user`, `touch_updated_at`, `guard_profile_update`, `order_transition_allowed`, `notify`) |
-| `0003_rls.sql` | Row Level Security enabled on every table, 63 policies (verified on hosted DB) |
-| `0004_views.sql` | `farmer_summary`, `order_summary`, `sales_by_product`, `cp_performance`, `agronomist_performance`, `inventory_status`, `commission_summary`, `attendance_summary`, `visit_summary` |
-| `0005_storage.sql` | Storage buckets `avatars`, `product-images`, `visit-photos` and policies |
-| `auth_functions_support.sql` | `handle_new_user()` skips profile creation when Edge Functions pass `skip_profile: true`; direct sign-ups create the profile through the trigger |
-| `secure_register_farmer.sql` | Revokes direct `register_farmer` execute from `public`/`anon`/`authenticated`; only `service_role` (used by `mobile-auth`) can call it |
-| `20261220000000_fix_delivery_commission.sql` | Replaces `update_order_status` so the new order status is persisted **before** `calculate_commission` runs on delivery finalisation, and so `payment_pending → payment_confirmed` does not deduct stock twice |
-| `20261221000000_perf_indexes_and_view.sql` | Extends `inventory_status` with `inventory_id` and `image_url`, keeps `visit_summary` role/village enrichment semantics, and adds targeted indexes for newest-first queries, consultations, visit schedules and village order rollups |
-| `20261222000000_harden_profile_role_assignment.sql` | Direct Supabase Auth sign-ups always create a `farmer` profile (ignoring client-supplied role metadata); direct profile inserts are restricted to active branch admins |
+| `20261223000000_consolidated_schema.sql` | Complete baseline in one file: **1. Tables** — 29 tables (`profiles`, `villages`, `agronomist_villages`, `farmers`, `farmer_crops`, `categories`, `brands`, `products`, `product_variants`, `product_crops`, `product_pests`, `product_diseases`, `inventory`, `stock_ledger`, `orders`, `order_items`, `order_status_history`, `commission_rules`, `commission_ledger`, `attendance`, `visit_schedules`, `visit_reports`, `crops`, `crop_stages`, `crop_problems`, `crop_solutions`, `queries`, `consultations`, `notifications`) with enums, keys, constraints and indexes. **2. Functions/triggers** — helpers + `place_order`, `update_order_status` (delivery-commission fix included), `mark_attendance_in/out`, `resolve_query`, `calculate_commission`, `generate_visit_timetable`, `register_farmer` (service-role only), `set_commission_status`, `handle_new_user` (hardened: direct sign-ups always get the farmer role, ignoring client metadata; `skip_profile` support for Edge Functions). **3. RLS** — enabled on every table; direct profile inserts are admin-only. **4. Views** — the three queried by the app: `order_summary`, `inventory_status`, `visit_summary`. **5. Performance indexes.** **6. Storage** — `avatars`, `product-images`, `visit-photos` buckets and policies. |
 
 ---
 

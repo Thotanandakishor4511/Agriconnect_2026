@@ -63,27 +63,6 @@ type ViewDef<Row> = {
 
 /* ─────────────────────────── SQL view row shapes ─────────────────────────── */
 
-export interface FarmerSummaryView {
-  farmer_id: string;
-  farmer_name: string;
-  phone: string;
-  village_id: string;
-  village_name: string;
-  district: string;
-  channel_partner_id: string | null;
-  channel_partner_name: string | null;
-  agronomist_name: string | null;
-  address: string | null;
-  is_active: boolean;
-  total_orders: number;
-  delivered_orders: number;
-  cancelled_orders: number;
-  total_spent: number;
-  last_order_at: string | null;
-  orders_this_season: number;
-  registered_at: string;
-}
-
 export interface OrderSummaryView {
   order_id: string;
   order_no: string;
@@ -104,54 +83,6 @@ export interface OrderSummaryView {
   created_at: string;
 }
 
-export interface SalesByProductView {
-  product_id: string;
-  product_name: string;
-  category_name: string | null;
-  brand_name: string | null;
-  pack_size: string;
-  variant_id: string;
-  qty_sold: number;
-  gross_sales: number;
-  orders_count: number;
-}
-
-export interface CpPerformanceView {
-  profile_id: string;
-  full_name: string;
-  phone: string;
-  email: string | null;
-  is_active: boolean;
-  villages_assigned: number;
-  farmers_count: number;
-  farmers_active: number;
-  orders_count: number;
-  delivered_orders: number;
-  sales_value: number;
-  commission_earned: number;
-  commission_received: number;
-  commission_pending: number;
-}
-
-export interface AgronomistPerformanceView {
-  profile_id: string;
-  full_name: string;
-  phone: string;
-  is_active: boolean;
-  villages_assigned: number;
-  farmers_count: number;
-  orders_count: number;
-  delivered_orders: number;
-  sales_value: number;
-  visits_planned: number;
-  visits_completed: number;
-  reports_submitted: number;
-  farmers_contacted: number;
-  queries_resolved: number;
-  commission_earned: number;
-  commission_received: number;
-}
-
 export interface InventoryStatusView {
   variant_id: string;
   product_id: string;
@@ -168,28 +99,6 @@ export interface InventoryStatusView {
   is_active: boolean;
   inventory_id: string;
   image_url: string | null;
-}
-
-export interface CommissionSummaryView {
-  profile_id: string;
-  full_name: string;
-  role: 'channel_partner' | 'agronomist';
-  entries_count: number;
-  earned: number;
-  pending: number;
-  approved: number;
-  received: number;
-  balance: number;
-}
-
-export interface AttendanceSummaryView {
-  profile_id: string;
-  full_name: string;
-  role: string;
-  month: string;
-  days_present: number;
-  days_checked_out: number;
-  avg_hours: number | null;
 }
 
 export interface VisitSummaryView {
@@ -253,15 +162,8 @@ export interface Database {
       notifications: TableDef<AppNotification, 'profile_id' | 'title' | 'body'>;
     };
     Views: {
-      farmer_summary: ViewDef<FarmerSummaryView>;
       order_summary: ViewDef<OrderSummaryView>;
-      sales_by_product: ViewDef<SalesByProductView>;
-      cp_performance: ViewDef<CpPerformanceView>;
-      agronomist_performance: ViewDef<AgronomistPerformanceView>;
       inventory_status: ViewDef<InventoryStatusView>;
-
-      commission_summary: ViewDef<CommissionSummaryView>;
-      attendance_summary: ViewDef<AttendanceSummaryView>;
       visit_summary: ViewDef<VisitSummaryView>;
     };
     // SQL RPC functions called through sb.rpc(...)
