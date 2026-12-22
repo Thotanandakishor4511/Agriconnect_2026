@@ -28,7 +28,7 @@ export default function NotificationsScreen() {
     // Viewing the inbox marks unread notifications as read once loaded.
     if (notifications.isSuccess && unread > 0) {
       const t = setTimeout(() => {
-        void getApi().notifications.markRead(profile.id).catch(() => undefined);
+        void getApi().notifications.markNotificationsReadByProfileId(profile.id).catch(() => undefined);
       }, 1200);
       return () => clearTimeout(t);
     }

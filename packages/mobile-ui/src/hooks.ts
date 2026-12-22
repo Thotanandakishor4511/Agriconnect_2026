@@ -35,84 +35,84 @@ function useAuthedQuery<T>(key: QueryKey, fn: () => Promise<T>, options?: Omit<U
 /* ─────────────────────────── Read hooks ─────────────────────────── */
 
 export const useFarmerDashboard = (profileId: string | undefined) =>
-  useAuthedQuery(['farmer-dashboard', profileId], () => getApi().dashboard.farmer(profileId as string), { enabled: !!profileId });
+  useAuthedQuery(['farmer-dashboard', profileId], () => getApi().dashboard.getFarmerDashboardByProfileId(profileId as string), { enabled: !!profileId });
 
 export const useCpDashboard = (profileId: string | undefined) =>
-  useAuthedQuery(['cp-dashboard', profileId], () => getApi().dashboard.cp(profileId as string), { enabled: !!profileId });
+  useAuthedQuery(['cp-dashboard', profileId], () => getApi().dashboard.getChannelPartnerDashboardByProfileId(profileId as string), { enabled: !!profileId });
 
 export const useAgronomistDashboard = (profileId: string | undefined) =>
-  useAuthedQuery(['agronomist-dashboard', profileId], () => getApi().dashboard.agronomist(profileId as string), { enabled: !!profileId });
+  useAuthedQuery(['agronomist-dashboard', profileId], () => getApi().dashboard.getAgronomistDashboardByProfileId(profileId as string), { enabled: !!profileId });
 
 export const useProducts = (filters: ProductFilters = {}, enabled = true) =>
-  useAuthedQuery(['products', filters], () => getApi().catalog.listProducts(filters), { enabled });
+  useAuthedQuery(['products', filters], () => getApi().catalog.listProductCatalog(filters), { enabled });
 
 export const useProduct = (id: string | undefined) =>
-  useAuthedQuery(['product', id], () => getApi().catalog.getProduct(id as string), { enabled: !!id });
+  useAuthedQuery(['product', id], () => getApi().catalog.getProductById(id as string), { enabled: !!id });
 
-export const useCategories = () => useAuthedQuery(['categories'], () => getApi().catalog.listCategories());
-export const useBrands = () => useAuthedQuery(['brands'], () => getApi().catalog.listBrands());
-export const useCrops = () => useAuthedQuery(['crops'], () => getApi().catalog.listCrops());
-export const useCropCalendars = () => useAuthedQuery(['crop-calendars'], () => getApi().catalog.getCropCalendars());
+export const useCategories = () => useAuthedQuery(['categories'], () => getApi().catalog.listProductCategories());
+export const useBrands = () => useAuthedQuery(['brands'], () => getApi().catalog.listProductBrands());
+export const useCrops = () => useAuthedQuery(['crops'], () => getApi().catalog.listCropCatalog());
+export const useCropCalendars = () => useAuthedQuery(['crop-calendars'], () => getApi().catalog.listCropCalendars());
 export const useVillages = () => useAuthedQuery(['villages'], () => getApi().locations.listVillages());
 
 export const useOrders = (params: OrderListParams = {}, enabled = true) =>
-  useAuthedQuery(['orders', params], () => getApi().orders.list(params), { enabled });
+  useAuthedQuery(['orders', params], () => getApi().orders.listOrders(params), { enabled });
 
 export const useOrder = (id: string | undefined) =>
-  useAuthedQuery(['order', id], () => getApi().orders.get(id as string), { enabled: !!id });
+  useAuthedQuery(['order', id], () => getApi().orders.getOrderById(id as string), { enabled: !!id });
 
 export const useFarmers = (params: FarmerListParams = {}, enabled = true) =>
-  useAuthedQuery(['farmers', params], () => getApi().farmers.list(params), { enabled });
+  useAuthedQuery(['farmers', params], () => getApi().farmers.listFarmers(params), { enabled });
 
 export const useFarmer = (farmerId: string | undefined) =>
-  useAuthedQuery<FarmerDetail | null>(['farmer', farmerId], () => getApi().farmers.getById(farmerId as string), { enabled: !!farmerId });
+  useAuthedQuery<FarmerDetail | null>(['farmer', farmerId], () => getApi().farmers.getFarmerById(farmerId as string), { enabled: !!farmerId });
 
 export const useFarmerByProfile = (profileId: string | undefined) =>
-  useAuthedQuery(['farmer-by-profile', profileId], () => getApi().farmers.getByProfile(profileId as string), { enabled: !!profileId });
+  useAuthedQuery(['farmer-by-profile', profileId], () => getApi().farmers.getFarmerByProfileId(profileId as string), { enabled: !!profileId });
 
 export const useNotifications = (profileId: string | undefined) =>
-  useAuthedQuery(['notifications', profileId], () => getApi().notifications.list(profileId as string), { enabled: !!profileId });
+  useAuthedQuery(['notifications', profileId], () => getApi().notifications.listNotificationsByProfileId(profileId as string), { enabled: !!profileId });
 
 export const useQueriesList = (profile: Profile | undefined, search?: string) =>
-  useAuthedQuery<QueryRow[]>(['queries', profile?.id, profile?.role, search ?? ''], () => getApi().queries.list({ profile: profile as Profile, search }), {
+  useAuthedQuery<QueryRow[]>(['queries', profile?.id, profile?.role, search ?? ''], () => getApi().queries.listFarmerQueries({ profile: profile as Profile, search }), {
     enabled: !!profile,
   });
 
 export const useConsultationsList = (profile: Profile | undefined) =>
-  useAuthedQuery(['consultations', profile?.id], () => getApi().consultations.list(profile as Profile), { enabled: !!profile });
+  useAuthedQuery(['consultations', profile?.id], () => getApi().consultations.listConsultationRequests(profile as Profile), { enabled: !!profile });
 
 export const useCommissionSummary = (profileId: string | undefined, range: ReportRange = 'yearly') =>
-  useAuthedQuery(['commission-summary', profileId, range], () => getApi().commissions.summaryForProfile(profileId as string, range), {
+  useAuthedQuery(['commission-summary', profileId, range], () => getApi().commissions.getCommissionSummaryByProfileId(profileId as string, range), {
     enabled: !!profileId,
   });
 
-export const useCommissionRules = () => useAuthedQuery(['commission-rules'], () => getApi().commissions.listRules());
+export const useCommissionRules = () => useAuthedQuery(['commission-rules'], () => getApi().commissions.listCommissionRules());
 
 export const useCommissionEntries = (params: CommissionListParams = {}, enabled = true) =>
-  useAuthedQuery(['commission-entries', params], () => getApi().commissions.listAll(params), { enabled });
+  useAuthedQuery(['commission-entries', params], () => getApi().commissions.listCommissionEntries(params), { enabled });
 
 export const useTodayAttendance = (profileId: string | undefined) =>
-  useAuthedQuery(['attendance-today', profileId], () => getApi().attendance.getToday(profileId as string), { enabled: !!profileId });
+  useAuthedQuery(['attendance-today', profileId], () => getApi().attendance.getTodayAttendanceByProfileId(profileId as string), { enabled: !!profileId });
 
 export const useAttendanceList = (params: AttendanceListParams = {}, enabled = true) =>
-  useAuthedQuery(['attendance', params], () => getApi().attendance.list(params), { enabled });
+  useAuthedQuery(['attendance', params], () => getApi().attendance.listAttendanceRecords(params), { enabled });
 
 export const useVisitSchedules = (params: VisitScheduleParams = {}, enabled = true) =>
-  useAuthedQuery(['visit-schedules', params], () => getApi().visits.listSchedules(params), { enabled });
+  useAuthedQuery(['visit-schedules', params], () => getApi().visits.listVisitSchedules(params), { enabled });
 
 export const useVisitReports = (params: VisitReportParams = {}, enabled = true) =>
-  useAuthedQuery(['visit-reports', params], () => getApi().visits.listReports(params), { enabled });
+  useAuthedQuery(['visit-reports', params], () => getApi().visits.listVisitReports(params), { enabled });
 
 export const useInventory = (params: { search?: string; stockStatus?: StockStatus } = {}, enabled = true) =>
-  useAuthedQuery(['inventory', params], () => getApi().inventory.list(params), { enabled });
+  useAuthedQuery(['inventory', params], () => getApi().inventory.listInventoryStock(params), { enabled });
 
 export const useStockLedger = (params: { variantId?: string; limit?: number } = {}, enabled = true) =>
-  useAuthedQuery(['stock-ledger', params], () => getApi().inventory.ledger(params), { enabled });
+  useAuthedQuery(['stock-ledger', params], () => getApi().inventory.listStockLedgerEntries(params), { enabled });
 
 export const useReport = (reportId: ReportId, range: ReportRange) =>
-  useAuthedQuery(['report', reportId, range], () => getApi().reports.get(reportId, range));
+  useAuthedQuery(['report', reportId, range], () => getApi().reports.getReportResultById(reportId, range));
 
-export const useUsers = (role?: Role) => useAuthedQuery(['users', role ?? 'all'], () => getApi().admin.listUsers(role));
+export const useUsers = (role?: Role) => useAuthedQuery(['users', role ?? 'all'], () => getApi().admin.listUserProfiles(role));
 
 /* ─────────────────────────── Mutations ─────────────────────────── */
 
@@ -137,7 +137,7 @@ export function useApiMutation<TVars, TData = void>(
 export function useMarkAllNotificationsRead(profileId: string | undefined) {
   const qc = useQueryClient();
   return useMutation<void, Error, void>({
-    mutationFn: () => getApi().notifications.markRead(profileId as string),
+    mutationFn: () => getApi().notifications.markNotificationsReadByProfileId(profileId as string),
     onSuccess: async () => {
       await qc.invalidateQueries();
     },
@@ -145,7 +145,7 @@ export function useMarkAllNotificationsRead(profileId: string | undefined) {
 }
 
 export function useSetCommissionStatus() {
-  return useApiMutation<{ entryId: string; status: CommissionStatus }>(({ entryId, status }) => getApi().commissions.setStatus(entryId, status));
+  return useApiMutation<{ entryId: string; status: CommissionStatus }>(({ entryId, status }) => getApi().commissions.updateCommissionEntryStatusById(entryId, status));
 }
 
 /* ─────────────────────────── Local helpers ─────────────────────────── */

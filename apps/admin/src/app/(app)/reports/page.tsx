@@ -51,7 +51,7 @@ export default function ReportsPage() {
 
   const report = useQuery({
     queryKey: ['reports', reportId, range],
-    queryFn: () => api.reports.get(reportId, range),
+    queryFn: () => api.reports.getReportResultById(reportId, range),
   });
 
   const meta = REPORTS.find((r) => r.id === reportId) ?? REPORTS[0];

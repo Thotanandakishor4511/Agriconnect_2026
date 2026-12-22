@@ -16,7 +16,7 @@ export default function VillagesPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const villages = useQuery({ queryKey: ['villages', 'admin'], queryFn: () => api.locations.listVillages() });
-  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUsers() });
+  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUserProfiles() });
   const cps = useMemo(() => (users.data ?? []).filter((u) => u.role === 'channel_partner'), [users.data]);
   const all = villages.data ?? [];
 
@@ -32,7 +32,7 @@ export default function VillagesPage() {
   const assignCp = async (v: VillageRow, cpId: string) => {
     setBusyId(v.id);
     try {
-      await api.admin.assignVillageCp(v.id, cpId || null);
+      await api.admin.assignChannelPartnerToVillageById(v.id, cpId || null);
       toast.success(cpId ? `${v.name} assigned to ${cps.find((c) => c.id === cpId)?.full_name ?? 'channel partner'}` : `${v.name} is now unassigned`);
       await refresh();
     } catch (e) {
@@ -45,7 +45,7 @@ export default function VillagesPage() {
   const toggleActive = async (v: VillageRow) => {
     setBusyId(v.id);
     try {
-      await api.admin.setVillageActive(v.id, !v.is_active);
+      await api.admin.updateVillageActiveStatusById(v.id, !v.is_active);
       toast.success(v.is_active ? `${v.name} deactivated` : `${v.name} activated`);
       await refresh();
     } catch (e) {
@@ -253,7 +253,7 @@ function VillageFormDialog({
     setBanner(null);
     setBusy(true);
     try {
-      const saved = await api.admin.saveVillage({ ...parsed.data, id: village?.id });
+      const saved = await api.admin.saveVillageRecord({ ...parsed.data, id: village?.id });
       toast.success(editing ? `${saved.name} updated` : `${saved.name} added`);
       onSaved();
     } catch (e) {

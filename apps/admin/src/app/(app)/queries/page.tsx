@@ -22,7 +22,7 @@ export default function QueriesPage() {
 
   const queries = useQuery({
     queryKey: ['queries', 'admin'],
-    queryFn: () => api.queries.list({ profile: profile! }),
+    queryFn: () => api.queries.listFarmerQueries({ profile: profile! }),
     enabled: !!profile,
   });
 
@@ -52,7 +52,7 @@ export default function QueriesPage() {
     if (!profile) return;
     setBusy('start');
     try {
-      await api.queries.start(q.id, profile);
+      await api.queries.markQueryInProgressById(q.id, profile);
       toast.success('Query marked in progress · farmer notified');
       await refresh();
     } catch (e) {
@@ -71,7 +71,7 @@ export default function QueriesPage() {
     setError(null);
     setBusy('resolve');
     try {
-      await api.queries.resolve(q.id, note.trim(), profile);
+      await api.queries.resolveQueryById(q.id, note.trim(), profile);
       toast.success('Query resolved · farmer notified');
       setNote('');
       await refresh();

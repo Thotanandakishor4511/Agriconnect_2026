@@ -17,7 +17,7 @@ export const useAuth = create<AuthState>((set) => ({
   ready: false,
   bootstrap: async () => {
     try {
-      const profile = await api.auth.getCurrentProfile();
+      const profile = await api.auth.getCurrentAuthenticatedProfile();
       set({ profile, ready: true });
     } catch {
       set({ profile: null, ready: true });
@@ -25,7 +25,7 @@ export const useAuth = create<AuthState>((set) => ({
   },
   setProfile: (profile) => set({ profile }),
   signOut: async () => {
-    await api.auth.signOut();
+    await api.auth.signOutCurrentSession();
     set({ profile: null });
   },
 }));

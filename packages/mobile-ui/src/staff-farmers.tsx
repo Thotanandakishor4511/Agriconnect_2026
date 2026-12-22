@@ -40,7 +40,7 @@ export function StaffFarmerDetailScreen() {
   const f = farmer.data;
   const active = !!f && f.is_active && f.profile.is_active;
 
-  const toggleActive = useApiMutation((next: boolean) => getApi().farmers.setActive(id, next), {
+  const toggleActive = useApiMutation((next: boolean) => getApi().farmers.updateFarmerActiveStatusById(id, next), {
     onSuccess: (_d, next) => toast(next ? 'Farmer account activated' : 'Farmer account deactivated', 'success'),
   });
 
@@ -214,7 +214,7 @@ export function StaffRegisterFarmerScreen() {
     setBanner(null);
     setBusy(true);
     try {
-      const detail = await getApi().farmers.register(
+      const detail = await getApi().farmers.registerFarmerByStaff(
         {
           full_name: parsed.data.full_name.trim(),
           phone: normalizePhone(parsed.data.phone),

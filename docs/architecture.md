@@ -5,9 +5,9 @@ This project is a TypeScript monorepo. For a .NET team, read it like this:
 | .NET concept | Where it lives here |
 |---|---|
 | Presentation (Controllers / Views) | `apps/*` — Expo screens and Next.js pages |
-| Application services (use cases) | `packages/supabase/src/features/<name>/*.service.ts` |
-| Service contracts (interfaces + DTOs) | `packages/supabase/src/features/<name>/*.contract.ts`; composed into `AgriApi` in `supabase-api.ts` |
-| Repositories / DbContext | `packages/supabase/src/features/<name>/*.repository.ts` + `supabase-client.ts` (also builds read models joining names/items for display) |
+| Application services (use cases) | `packages/supabase/src/modules/<name>/*.service.ts` |
+| Service contracts (interfaces + DTOs) | `packages/supabase/src/modules/<name>/*.contract.ts`; composed into `AgriApi` in `supabase-api.ts` |
+| Repositories / DbContext | `packages/supabase/src/modules/<name>/*.repository.ts` + `supabase-client.ts` (also builds read models joining names/items for display) |
 | Domain / DTOs / validation | `packages/shared/src` |
 | DI container (`Program.cs`) | `packages/supabase/src/supabase-api.ts` (`createSupabaseApi`) |
 | Stored procedures + authorization | `supabase/migrations/*.sql` (RPC functions + RLS) |
@@ -17,42 +17,42 @@ This project is a TypeScript monorepo. For a .NET team, read it like this:
 
 ```
 Screen / Page
-   -> feature hook (React Query)             apps/admin/src/features/orders/hooks/useAdminOrders.ts
-      -> feature service                     packages/supabase/src/features/orders/orders.service.ts
-         -> feature repository               packages/supabase/src/features/orders/orders.repository.ts
+   -> module hook (React Query)             apps/admin/src/modules/orders/hooks/useAdminOrders.ts
+      -> module service                     packages/supabase/src/modules/orders/orders.service.ts
+         -> module repository               packages/supabase/src/modules/orders/orders.repository.ts
             -> Supabase client / SQL RPC     packages/supabase/src/supabase-client.ts + supabase/migrations
 ```
 
 Rules:
 
 1. **UI never calls the database directly.** Pages/screens call hooks; hooks call services.
-2. **Services** contain validation/orchestration (e.g. `orders.cancel` checks who may cancel).
+2. **Services** contain validation/orchestration (e.g. `orders.cancelOrderById` checks who may cancel).
    Reads and writes to Postgres go through the **repository**.
 3. **SQL RPC functions** are the real business authority for writes (stock, commissions,
    status transitions) and **RLS policies** enforce who can read/write which row.
-4. **One feature = one folder** everywhere: same name (`orders`) in `packages/supabase`,
-   `apps/admin/src/features`, etc. Search the feature name and you find every layer.
-5. **Each feature owns its contract.** `<name>.contract.ts` sits next to the service
+4. **One module = one folder** everywhere: same name (`orders`) in `packages/supabase`,
+   `apps/admin/src/modules`, etc. Search the module name and you find every layer.
+5. **Each module owns its contract.** `<name>.contract.ts` sits next to the service
    and repository; `packages/supabase/src/supabase-api.ts` composes those
    contracts into `AgriApi` (the single surface apps import). There is no separate
-   `api-contract.ts` file. Every feature has only three files: contract, repository
-   and service (no per-feature `*.helpers.ts`).
+   `api-contract.ts` file. Every module has only three files: contract, repository
+   and service (no per-module `*.helpers.ts`).
 
 ## Converted samples
 
 ### 1. `orders`
 
-Backend (`packages/supabase/src/features/orders/`):
+Backend (`packages/supabase/src/modules/orders/`):
 
 ```
 orders.contract.ts     OrderListParams, UpdateOrderStatusInput, OrdersContract
 orders.repository.ts   SQL tables + RPC calls + order read-model enrichment
-orders.service.ts      list / get / place / updateStatus / cancel
+orders.service.ts      listOrders / getOrderById / placeOrder / updateOrderStatusById / cancelOrderById
 ```
 
-Factories are exported from the single barrel `packages/supabase/src/features/index.ts`.
+Factories are exported from the single barrel `packages/supabase/src/modules/index.ts`.
 
-Admin web (`apps/admin/src/features/orders/`):
+Admin web (`apps/admin/src/modules/orders/`):
 
 ```
 OrdersPage.tsx                   screen layout: header + filters + table + dialog
@@ -67,19 +67,19 @@ hooks/useAdminOrders.ts          useAdminOrders, useAdminOrder, useUpdateOrderSt
 
 ### 2. `farmers`
 
-Backend (`packages/supabase/src/features/farmers/`):
+Backend (`packages/supabase/src/modules/farmers/`):
 
 ```
 farmers.contract.ts    FarmerListParams, FarmersContract, FarmerCropsAdminContract
 farmers.repository.ts  farmers table, farmer_crops, villages, profiles, notifications + farmer-auth Edge Function
-farmers.service.ts     list / getById / getByProfile / register / setActive / update
+farmers.service.ts     listFarmers / getFarmerById / getFarmerByProfileId / registerFarmerByStaff / updateFarmerActiveStatusById / updateFarmerDetailsById
 ```
 
 `farmers.service.ts` receives the orders service (`createFarmersService(sb, orders)`) only so
-`getById` can attach `recent_orders`. `farmer-crops.service.ts` in the same folder owns the
-admin `addFarmerCrop` / `removeFarmerCrop` methods and shares `farmers.repository.ts`.
+`getFarmerById` can attach `recent_orders`. `farmer-crops.service.ts` in the same folder owns the
+admin `addCropToFarmerById` / `removeCropFromFarmerById` methods and shares `farmers.repository.ts`.
 
-Admin web (`apps/admin/src/features/farmers/`):
+Admin web (`apps/admin/src/modules/farmers/`):
 
 ```
 FarmersPage.tsx                      screen layout: header + stats + filters + table + dialogs
@@ -97,7 +97,7 @@ Routes stay tiny:
 
 ```tsx
 // apps/admin/src/app/(app)/farmers/page.tsx
-import { FarmersPage } from '@/features/farmers';
+import { FarmersPage } from '@/modules/farmers';
 
 export default function Page() {
   return <FarmersPage />;
@@ -108,22 +108,23 @@ The same thin-route shape is used by `app/(app)/orders/page.tsx`.
 
 ### 3. `products`
 
-Backend (`packages/supabase/src/features/products/`):
+Backend (`packages/supabase/src/modules/products/`):
 
 ```
 products.contract.ts    ProductsCatalogContract, ProductsAdminContract
 products.repository.ts  products, product_variants, product_crops/pests/diseases,
                         inventory, stock_ledger, categories, brands
-products.service.ts     listCategories / listBrands / listProducts / getProduct
-                        + saveCategory / saveBrand / deleteBrand / saveProduct /
-                          setProductActive / saveVariant / setVariantActive
+products.service.ts     listProductCategories / listProductBrands / listProductCatalog / getProductById
+                        + saveProductCategory / saveProductBrand / deleteProductBrandById /
+                          saveProductRecord / updateProductActiveStatusById / saveProductVariant /
+                          updateProductVariantActiveStatusById
 ```
 
 `createProductsService(sb)` returns `{ catalog, admin }`. The composition root merges the
 `catalog` part into the catalog API group and the `admin` part into the admin API group, so
 `AgriApi` itself stays unchanged and configured exactly the same way.
 
-Admin web (`apps/admin/src/features/products/`):
+Admin web (`apps/admin/src/modules/products/`):
 
 ```
 ProductsPage.tsx                      screen layout: header + stats + tabs + table + dialogs
@@ -140,23 +141,23 @@ hooks/useAdminProducts.ts             queries, mutations, cache invalidation
 
 ### 4. `crops`
 
-Backend (`packages/supabase/src/features/crops/`):
+Backend (`packages/supabase/src/modules/crops/`):
 
 ```
 crops.contract.ts       AdminCropInput / AdminStageInput / AdminProblemInput / AdminSolutionInput,
                         CropsCatalogContract, CropsAdminContract
 crops.repository.ts   crops, crop_stages, crop_problems, crop_solutions,
                       plus product/variant/inventory reads for calendar enrichment
-crops.service.ts      listCrops / getCropCalendars
-                      + saveCrop / saveCropStage / deleteCropStage /
-                        saveCropProblem / deleteCropProblem /
-                        saveCropSolution / deleteCropSolution
+crops.service.ts      listCropCatalog / listCropCalendars
+                      + saveCropRecord / saveCropStageRecord / deleteCropStageById /
+                        saveCropProblemRecord / deleteCropProblemById /
+                        saveCropSolutionRecord / deleteCropSolutionById
 ```
 
 `createCropsService(sb)` returns `{ catalog, admin }`. The composition root merges the
 `catalog` part into `catalog` and the `admin` part into `admin`.
 
-Admin web (`apps/admin/src/features/crops/`):
+Admin web (`apps/admin/src/modules/crops/`):
 
 ```
 CropsPage.tsx                         screen state: crop selection, dialogs, delete confirm
@@ -176,16 +177,16 @@ hooks/useAdminCrops.ts                queries, mutations, cache refresh
 
 ## Copying this pattern to another module
 
-1. In `packages/supabase/src/features/<module>/` create:
-   - `<module>.contract.ts` — interface for this feature's methods + its input types
+1. In `packages/supabase/src/modules/<module>/` create:
+   - `<module>.contract.ts` — interface for this module's methods + its input types
    - `<module>.repository.ts` — Supabase table/RPC code and display read models
    - `<module>.service.ts` — `create<Module>Service(sb, deps?)` implementing the contract
-   - export the contract types and factory from `packages/supabase/src/features/index.ts`
+   - export the contract types and factory from `packages/supabase/src/modules/index.ts`
 2. Add the contract to `AgriApi` and register the factory in
    `packages/supabase/src/supabase-api.ts` (the composition root), and remove the old
-   code from the previous location. When a service needs another feature's data, inject
-   that feature's repository into the service from the composition root.
-3. In `apps/admin/src/features/<module>/` create:
+   code from the previous location. When a service needs another module's data, inject
+   that module's repository into the service from the composition root.
+3. In `apps/admin/src/modules/<module>/` create:
    - `<Module>Page.tsx`
    - `components/` (one component per file, aim for <= 250 lines)
    - `hooks/` (React Query reads/mutations, cache invalidation, toasts)
@@ -198,29 +199,31 @@ hooks/useAdminCrops.ts                queries, mutations, cache refresh
 | Order status transitions, stock reservation, commission creation | SQL RPC in `supabase/migrations/*functions.sql` |
 | Who can see/update what | RLS policies in `supabase/migrations/*rls.sql` |
 | Labels, enums, discount constants, shared types, Zod validation | `packages/shared/src` |
-| Read models (joining names/items for display) | `<feature>.repository.ts` (feature repository methods) |
+| Read models (joining names/items for display) | `<module>.repository.ts` (module repository methods) |
 | Shared query utilities (`unwrap`, `maybe`, `invokeEdge`, reference reads) | `supabase-helpers.ts` |
-| Screen state, filters, dialogs, toast messages | `apps/*/features/<name>` |
+| Screen state, filters, dialogs, toast messages | `apps/*/modules/<name>` |
 
 ## Current status
 
-- **Backend is fully split into feature folders:** `auth`, `locations`, `storage`, `orders`,
+- **Backend is fully split into module folders:** `auth`, `locations`, `storage`, `orders`,
   `farmers`, `products`, `crops`, `inventory`, `commissions`, `attendance`, `visits`,
   `queries`, `consultations`, `notifications`, `dashboard`, `users`, `reports` under
-  `packages/supabase/src/features/`. Each folder has its own `*.contract.ts`,
+  `packages/supabase/src/modules/`. Each folder has its own `*.contract.ts`,
   `*.repository.ts` and `*.service.ts`.
 - `packages/supabase/src/supabase-api.ts` is the only composition root and also defines the
-  `AgriApi` interface composed from the per-feature contracts; `api-contract.ts` has been
+  `AgriApi` interface composed from the per-module contracts; `api-contract.ts` has been
   removed. The old `supabase-api-core.ts`, `supabase-api-ops.ts`, `supabase-api-admin.ts`
-  and `supabase-api-reports.ts` files are also gone. `AgriApi` and all package exports are unchanged.
+  and `supabase-api-reports.ts` files are also gone. `AgriApi`'s shape and all package exports are
+  preserved (module methods were renamed to explicit entity/parameter names across contracts,
+  services, repositories and call sites).
 - `supabase-helpers.ts` now holds only shared query/RPC utilities and reference reads.
-  Per-feature `*.helpers.ts` files were removed: display enrichment/read-model methods live
-  in each feature's repository, services contain business logic, and cross-feature reads
-  (dashboard, reports) receive other feature repositories through dependency injection at
+  Per-module `*.helpers.ts` files were removed: display enrichment/read-model methods live
+  in each module's repository, services contain business logic, and cross-module reads
+  (dashboard, reports) receive other module repositories through dependency injection at
   the composition root.
 - `database.types.ts` stays a single shared schema file because Supabase needs one
-  `Database` type for `SupabaseClient<Database>`; it is not feature logic.
-- **Admin web converted modules:** `orders`, `farmers`, `products`, `crops` (feature folder +
+  `Database` type for `SupabaseClient<Database>`; it is not module logic.
+- **Admin web converted modules:** `orders`, `farmers`, `products`, `crops` (module folder +
   thin route).
 - **Admin web screens still directly under `apps/admin/src/app/(app)/*/page.tsx`:**
   `attendance`, `commissions`, `consultations`, `dashboard`, `inventory`, `queries`, `reports`,

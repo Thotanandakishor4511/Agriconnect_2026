@@ -1,4 +1,4 @@
-import { OrdersPage } from '@/features/orders';
+import { OrdersPage } from '@/modules/orders';
 
 export default function Page() {
   return <OrdersPage />;

@@ -221,12 +221,12 @@ Sample records exist in the hosted Supabase project (see [Sample data on the hos
 ```
 packages/supabase/src/
 ├── index.ts               Package public API (what apps import from @agriconnect/supabase)
-├── supabase-api.ts        AgriApi interface + composition root wiring feature services
+├── supabase-api.ts        AgriApi interface + composition root wiring module services
 ├── supabase-client.ts     Env validation + typed lazy Supabase client
 ├── supabase-helpers.ts    Shared DB helpers (unwrap, maybe, edge invoke, reference reads)
 ├── database.types.ts      Single Supabase schema type (tables, views, RPCs, enums)
-└── features/
-    ├── index.ts           Barrel: contracts + service factories (+ repos injected across features)
+└── modules/
+    ├── index.ts           Barrel: contracts + service factories (+ repos injected across modules)
     └── <module>/          <module>.contract.ts + .repository.ts + .service.ts
 ```
 

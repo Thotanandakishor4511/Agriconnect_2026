@@ -65,11 +65,11 @@ export default function EditProfileScreen() {
     try {
       const api = getApi();
       if (fullName.trim() !== profile.full_name) {
-        await api.admin.updateUser(profile.id, { full_name: fullName.trim() });
+        await api.admin.updateUserProfileById(profile.id, { full_name: fullName.trim() });
         setProfile({ ...profile, full_name: fullName.trim() });
       }
       if (f) {
-        await api.farmers.update(f.id, { address: address.trim(), pincode, village_id: villageId });
+        await api.farmers.updateFarmerDetailsById(f.id, { address: address.trim(), pincode, village_id: villageId });
       }
       toast('Profile updated', 'success');
       router.back();

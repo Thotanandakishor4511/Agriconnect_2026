@@ -1,7 +1,7 @@
 /**
  * Database schema types for the AgriConnect Supabase project.
  *
- * This is shared infrastructure rather than feature logic: Supabase needs one
+ * This is shared infrastructure rather than module logic: Supabase needs one
  * `Database` schema type (`SupabaseClient<Database>`), so all tables/views/
  * functions stay in this single file. It mirrors `supabase/migrations/*` and
  * can be regenerated with:

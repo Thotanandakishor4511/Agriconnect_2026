@@ -23,8 +23,8 @@ export default function AttendancePage() {
   const [rangeTab, setRangeTab] = useState<RangeTab>('today');
   const [role, setRole] = useState<'all' | Role>('all');
 
-  const attendance = useQuery({ queryKey: ['attendance', 'admin'], queryFn: () => api.attendance.list({}) });
-  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUsers() });
+  const attendance = useQuery({ queryKey: ['attendance', 'admin'], queryFn: () => api.attendance.listAttendanceRecords({}) });
+  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUserProfiles() });
 
   const all = attendance.data ?? [];
   const today = toDateKey();

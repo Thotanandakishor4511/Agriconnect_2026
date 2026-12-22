@@ -20,7 +20,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   setProfile: (profile) => set({ profile }),
   bootstrap: async () => {
     try {
-      const profile = await getApi().auth.getCurrentProfile();
+      const profile = await getApi().auth.getCurrentAuthenticatedProfile();
       set({ profile, hydrated: true });
     } catch {
       set({ profile: null, hydrated: true });
@@ -28,7 +28,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
   signOut: async () => {
     try {
-      await getApi().auth.signOut();
+      await getApi().auth.signOutCurrentSession();
     } finally {
       set({ profile: null });
     }

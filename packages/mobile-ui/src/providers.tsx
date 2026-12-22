@@ -25,7 +25,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     const api = getApi();
     const boot = useAuthStore.getState().bootstrap;
     void boot();
-    const unsubscribe = api.auth.onAuthStateChange((profile) => {
+    const unsubscribe = api.auth.subscribeToAuthStateChange((profile) => {
       const current = useAuthStore.getState().profile;
       if (!profile) useCartStore.getState().clear();
       if (profile?.id !== current?.id || profile?.is_active !== current?.is_active) {

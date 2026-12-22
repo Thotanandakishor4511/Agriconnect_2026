@@ -70,7 +70,7 @@ const tooltipStyle = {
 } as const;
 
 export default function DashboardPage() {
-  const dashboard = useQuery({ queryKey: ['admin', 'dashboard'], queryFn: () => api.dashboard.admin() });
+  const dashboard = useQuery({ queryKey: ['admin', 'dashboard'], queryFn: () => api.dashboard.getAdminDashboard() });
 
   if (dashboard.isLoading) {
     return (

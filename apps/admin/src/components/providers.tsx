@@ -25,7 +25,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     void bootstrap();
     try {
-      return api.auth.onAuthStateChange((profile) => {
+      return api.auth.subscribeToAuthStateChange((profile) => {
         // Supabase emits for sign-in / sign-out and token events.
         if (profile) setProfile(profile);
       });

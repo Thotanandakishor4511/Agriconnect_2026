@@ -36,8 +36,8 @@ export default function InventoryPage() {
   const [status, setStatus] = useState<'all' | (typeof STOCK_STATUSES)[number]>('all');
   const [adjusting, setAdjusting] = useState<InventoryRow | null>(null);
 
-  const inventory = useQuery({ queryKey: ['inventory', 'admin'], queryFn: () => api.inventory.list({}) });
-  const ledger = useQuery({ queryKey: ['inventory', 'ledger'], queryFn: () => api.inventory.ledger({ limit: 200 }) });
+  const inventory = useQuery({ queryKey: ['inventory', 'admin'], queryFn: () => api.inventory.listInventoryStock({}) });
+  const ledger = useQuery({ queryKey: ['inventory', 'ledger'], queryFn: () => api.inventory.listStockLedgerEntries({ limit: 200 }) });
 
   const all = inventory.data ?? [];
   const filtered = useMemo(() => (status === 'all' ? all : all.filter((r) => r.stock_status === status)), [all, status]);
@@ -275,7 +275,7 @@ function StockAdjustDialog({ row, onClose, onSaved }: { row: InventoryRow | null
     setBanner(null);
     setBusy(true);
     try {
-      await api.inventory.adjust({ variantId: row.variant_id, type, qty: parsedQty, note: note.trim(), profileId: admin.id });
+      await api.inventory.adjustInventoryStock({ variantId: row.variant_id, type, qty: parsedQty, note: note.trim(), profileId: admin.id });
       toast.success(`Stock updated · ${row.product_name} (${row.pack_size}) now has ${preview} available`);
       onSaved();
     } catch (e) {

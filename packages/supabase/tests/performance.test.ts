@@ -12,9 +12,9 @@ import {
   invalidateReferenceCache,
   paginateRows,
 } from '../src/supabase-helpers.ts';
-import { createQueriesRepository } from '../src/features/queries/queries.repository.ts';
-import { createQueriesService } from '../src/features/queries/queries.service.ts';
-import { createReportsService } from '../src/features/reports/reports.service.ts';
+import { createQueriesRepository } from '../src/modules/queries/queries.repository.ts';
+import { createQueriesService } from '../src/modules/queries/queries.service.ts';
+import { createReportsService } from '../src/modules/reports/reports.service.ts';
 
 type Row = Record<string, unknown>;
 type TableData = Record<string, Row[]>;
@@ -166,11 +166,11 @@ test('queries repository pushes pagination to SQL only without a text search', a
   });
   const repo = createQueriesRepository(client);
 
-  const page = await repo.listRows({ limit: 2, offset: 1 });
+  const page = await repo.listQueryRows({ limit: 2, offset: 1 });
   assert.deepEqual(page.map((q) => q.id), ['q2', 'q3']);
   assert.deepEqual(calls[0].range, [1, 2]);
 
-  await repo.listRows({ search: 'alpha', limit: 2, offset: 1 });
+  await repo.listQueryRows({ search: 'alpha', limit: 2, offset: 1 });
   assert.equal(calls[1].range, undefined);
 });
 
@@ -195,14 +195,14 @@ test('queries service paginates both SQL-paginated and joined-search results', a
   const admin = { id: 'admin', role: 'admin' } as never;
   const service = createQueriesService(client);
 
-  const page = await service.list({ profile: admin, limit: 2, offset: 1 });
+  const page = await service.listFarmerQueries({ profile: admin, limit: 2, offset: 1 });
   assert.deepEqual(page.map((q) => q.id), ['q2', 'q3']);
   assert.equal(page[1].farmer_name, 'Asha');
 
-  const filtered = await service.list({ profile: admin, search: 'alpha', limit: 1, offset: 1 });
+  const filtered = await service.listFarmerQueries({ profile: admin, search: 'alpha', limit: 1, offset: 1 });
   assert.deepEqual(filtered.map((q) => q.id), ['q3']);
 
-  const offsetOnly = await service.list({ profile: admin, limit: -1, offset: 1 });
+  const offsetOnly = await service.listFarmerQueries({ profile: admin, limit: -1, offset: 1 });
   assert.deepEqual(offsetOnly.map((q) => q.id), ['q2', 'q3']);
 
   const lastSearchCall = calls.filter((c) => c.table === 'queries').at(-1);
@@ -250,11 +250,11 @@ test('reports service maps view-backed order, inventory and field activity rows'
     ],
   });
   const service = createReportsService(client, {
-    farmers: { enrichFarmers: async (rows: unknown[]) => rows } as never,
-    commissions: { buildEntries: async (rows: unknown[]) => rows } as never,
+    farmers: { enrichFarmerRows: async (rows: unknown[]) => rows } as never,
+    commissions: { enrichCommissionLedgerEntries: async (rows: unknown[]) => rows } as never,
   });
 
-  const orders = await service.get('orders', 'yearly');
+  const orders = await service.getReportResultById('orders', 'yearly');
   assert.deepEqual(orders.rows, [
     {
       order_no: 'ORD-1',
@@ -269,7 +269,7 @@ test('reports service maps view-backed order, inventory and field activity rows'
     },
   ]);
 
-  const inventory = await service.get('inventory', 'yearly');
+  const inventory = await service.getReportResultById('inventory', 'yearly');
   assert.deepEqual(inventory.rows, [
     {
       product: 'Urea',
@@ -284,7 +284,7 @@ test('reports service maps view-backed order, inventory and field activity rows'
     },
   ]);
 
-  const visits: ReportResult = await service.get('field_activity', 'yearly');
+  const visits: ReportResult = await service.getReportResultById('field_activity', 'yearly');
   assert.equal(visits.rows.length, 1);
   assert.equal(visits.rows[0].staff, 'Chitra');
   assert.equal(visits.rows[0].role, ROLE_LABELS.agronomist);

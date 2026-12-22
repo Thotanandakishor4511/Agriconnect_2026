@@ -69,7 +69,7 @@ export default function CheckoutScreen() {
     setBanner(null);
     setBusy(true);
     try {
-      const order = await getApi().orders.place({
+      const order = await getApi().orders.placeOrder({
         farmerId,
         source: 'farmer',
         placedByProfileId: profile.id,

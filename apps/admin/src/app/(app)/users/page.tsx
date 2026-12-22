@@ -29,7 +29,7 @@ export default function UsersPage() {
   const [villagesUser, setVillagesUser] = useState<UserRow | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
-  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUsers() });
+  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUserProfiles() });
   const villages = useQuery({ queryKey: ['villages', 'admin'], queryFn: () => api.locations.listVillages() });
 
   const all = users.data ?? [];
@@ -53,7 +53,7 @@ export default function UsersPage() {
   const toggleActive = async (u: UserRow) => {
     setTogglingId(u.id);
     try {
-      await api.admin.setUserActive(u.id, !u.is_active);
+      await api.admin.updateUserActiveStatusById(u.id, !u.is_active);
       toast.success(u.is_active ? `${u.full_name} deactivated` : `${u.full_name} reactivated`);
       await refresh();
     } catch (e) {
@@ -301,7 +301,7 @@ function UserFormDialog({
       setErrors({});
       setBusy(true);
       try {
-        await api.admin.updateUser(user.id, { full_name: fullName.trim(), email: email.trim() || undefined, phone: phone.trim() });
+        await api.admin.updateUserProfileById(user.id, { full_name: fullName.trim(), email: email.trim() || undefined, phone: phone.trim() });
         toast.success('User updated');
         onSaved();
       } catch (e) {
@@ -322,7 +322,7 @@ function UserFormDialog({
     setErrors({});
     setBusy(true);
     try {
-      const created = await api.admin.createUser({
+      const created = await api.admin.createStaffUser({
         full_name: parsed.data.full_name,
         email: parsed.data.email,
         phone: parsed.data.phone,
@@ -470,7 +470,7 @@ function AgronomistVillagesDialog({
     if (!user) return;
     setBusy(true);
     try {
-      await api.admin.setAgronomistVillages(user.id, selected);
+      await api.admin.assignVillagesToAgronomistById(user.id, selected);
       toast.success(`Villages updated for ${user.full_name}. Visit timetable regenerated.`);
       onSaved();
     } catch (e) {

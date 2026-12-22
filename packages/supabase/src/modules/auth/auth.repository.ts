@@ -1,0 +1,74 @@
+import type { PhoneLookup, Profile } from '@agriconnect/shared';
+import type { AgriSupabaseClient } from '../../supabase-client';
+import { invokeEdge, invalidateReferenceCache, maybe } from '../../supabase-helpers';
+
+/**
+ * Data access for authentication: profiles, Supabase Auth session methods and
+ * the `farmer-auth` Edge Function. Business rules and friendly error messages
+ * stay in `auth.service.ts`.
+ */
+export function createAuthRepository(sb: AgriSupabaseClient) {
+  return {
+    /** Loads one profile row by auth user id; returns null when missing. */
+    async findAuthProfileByUserId(userId: string): Promise<Profile | null> {
+      return maybe<Profile>(sb.from('profiles').select('*').eq('id', userId).maybeSingle());
+    },
+
+    /** Returns the auth user id of the current session, or null when signed out. */
+    async getAuthenticatedSessionUserId(): Promise<string | null> {
+      const { data } = await sb.auth.getSession();
+      return data.session?.user?.id ?? null;
+    },
+
+    /** Subscribes to Supabase auth changes and forwards the signed-in user id (or null). */
+    subscribeToSupabaseAuthChanges(cb: (userId: string | null) => void): () => void {
+      const { data } = sb.auth.onAuthStateChange((_event, session) => {
+        cb(session?.user?.id ?? null);
+      });
+      return () => data.subscription.unsubscribe();
+    },
+
+    /** Signs in with email + password; returns Supabase's error message or null on success. */
+    async signInWithSupabasePassword(email: string, password: string): Promise<string | null> {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      return error ? error.message : null;
+    },
+
+    /** Ends the current Supabase auth session. */
+    async signOutSupabaseSession(): Promise<void> {
+      await sb.auth.signOut();
+    },
+
+    /** Sets the auth session from an access/refresh token pair returned by the Edge Function. */
+    async setSupabaseAuthSession(session: { access_token: string; refresh_token: string }): Promise<void> {
+      const { error } = await sb.auth.setSession(session);
+      if (error) throw new Error(error.message);
+    },
+
+    /** Resolves a phone number to an account via the `farmer-auth` Edge Function. */
+    async lookupFarmerProfileByPhoneViaEdge(phone: string): Promise<PhoneLookup> {
+      return invokeEdge<PhoneLookup>(sb, 'farmer-auth', { action: 'lookup', phone });
+    },
+
+    /** Verifies a phone OTP via the `farmer-auth` Edge Function (may return a session). */
+    async verifyFarmerPhoneOtpViaEdge(phone: string, code: string) {
+      return invokeEdge<{
+        profile: Profile | null;
+        needsRegistration: boolean;
+        session?: { access_token: string; refresh_token: string };
+      }>(sb, 'farmer-auth', { action: 'verify', phone, code });
+    },
+
+    /** Creates a farmer auth login + profile atomically via the `farmer-auth` Edge Function. */
+    async registerFarmerViaAuthEdge(payload: Record<string, unknown>): Promise<{ ok: boolean; profile_id: string }> {
+      const result = await invokeEdge<{ ok: boolean; profile_id: string }>(sb, 'farmer-auth', {
+        action: 'register',
+        ...payload,
+      });
+      invalidateReferenceCache(sb, 'profiles');
+      return result;
+    },
+  };
+}
+
+export type AuthRepository = ReturnType<typeof createAuthRepository>;

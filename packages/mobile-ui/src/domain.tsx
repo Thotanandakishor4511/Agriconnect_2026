@@ -482,8 +482,8 @@ export function AttendancePanel({
 }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const checkIn = useApiMutation(() => getApi().attendance.checkIn({ profileId, note: 'Field duty check-in' }));
-  const checkOut = useApiMutation(() => getApi().attendance.checkOut(profileId));
+  const checkIn = useApiMutation(() => getApi().attendance.recordAttendanceCheckIn({ profileId, note: 'Field duty check-in' }));
+  const checkOut = useApiMutation(() => getApi().attendance.recordAttendanceCheckOutByProfileId(profileId));
   const checkedIn = !!attendance?.check_in_at;
   const checkedOut = !!attendance?.check_out_at;
   void onPickPhoto;

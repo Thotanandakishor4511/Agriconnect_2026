@@ -53,7 +53,7 @@ export default function ConsultationsScreen() {
 
   const createMutation = useApiMutation(
     (input: { farmerId: string; type: ConsultationType; preferredDate: string; notes: string }) =>
-      getApi().consultations.create({ ...input, profile }),
+      getApi().consultations.createConsultationRequest({ ...input, profile }),
     {
       onSuccess: () => {
         toast('Consultation requested. Your agronomist will confirm the slot.', 'success');

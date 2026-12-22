@@ -72,13 +72,13 @@ export default function LoginScreen() {
     setBanner(null);
     setBusy(true);
     try {
-      const result = await getApi().auth.verifyPhoneOtp(otpPhone, parsed.data.code);
+      const result = await getApi().auth.verifyPhoneOtpCode(otpPhone, parsed.data.code);
       if (result.needsRegistration || !result.profile) {
         router.push({ pathname: '/register', params: { phone: otpPhone } } as unknown as Href);
         return;
       }
       if (result.profile.role !== 'farmer') {
-        await getApi().auth.signOut();
+        await getApi().auth.signOutCurrentSession();
         setBanner(`This number belongs to a ${ROLE_LABELS[result.profile.role]}. Please use the ${ROLE_LABELS[result.profile.role]} app.`);
         return;
       }
@@ -116,9 +116,9 @@ export default function LoginScreen() {
     setBanner(null);
     setBusy(true);
     try {
-      const p = await getApi().auth.signInWithPassword(key, password);
+      const p = await getApi().auth.signInWithEmailOrPhoneAndPassword(key, password);
       if (p.role !== 'farmer') {
-        await getApi().auth.signOut();
+        await getApi().auth.signOutCurrentSession();
         setBanner(`This account is a ${ROLE_LABELS[p.role]}. Please use the ${ROLE_LABELS[p.role]} app.`);
         return;
       }

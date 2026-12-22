@@ -45,12 +45,12 @@ import {
   type StorageContract,
   type UsersAdminContract,
   type VisitsContract,
-} from './features';
+} from './modules';
 import { getSupabase } from './supabase-client';
 
 /**
- * The public API surface apps consume. Composed from the feature contracts in
- * `features/<module>/<module>.contract.ts`; implemented once over Supabase by
+ * The public API surface apps consume. Composed from the module contracts in
+ * `modules/<module>/<module>.contract.ts`; implemented once over Supabase by
  * `createSupabaseApi`.
  */
 export interface AgriApi {
@@ -95,7 +95,7 @@ export interface AgriApi {
 
 /**
  * Composition root (like .NET Program.cs / DI container).
- * Creates every feature service once and joins them into the AgriApi contract.
+ * Creates every module service once and joins them into the AgriApi contract.
  */
 export function createSupabaseApi(): AgriApi {
   const sb = getSupabase();
@@ -115,7 +115,7 @@ export function createSupabaseApi(): AgriApi {
   const notifications = createNotificationsService(sb);
   const farmerCrops = createFarmerCropsAdminService(sb);
 
-  // Repositories shared across feature boundaries (dependency injection).
+  // Repositories shared across module boundaries (dependency injection).
   const commissionsRepo = createCommissionsRepository(sb);
   const consultationsRepo = createConsultationsRepository(sb);
   const farmersRepo = createFarmersRepository(sb);

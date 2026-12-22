@@ -42,9 +42,9 @@ export default function LoginPage() {
     setErrors({});
     setBusy(true);
     try {
-      const p = await api.auth.signInWithPassword(parsed.data.email, parsed.data.password);
+      const p = await api.auth.signInWithEmailOrPhoneAndPassword(parsed.data.email, parsed.data.password);
       if (p.role !== 'admin') {
-        await api.auth.signOut();
+        await api.auth.signOutCurrentSession();
         setErrors({ form: `This account belongs to a ${ROLE_LABELS[p.role]}. Please use the ${ROLE_LABELS[p.role]} app.` });
         return;
       }

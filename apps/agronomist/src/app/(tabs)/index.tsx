@@ -49,7 +49,7 @@ export default function AgronomistDashboard() {
   const dashboard = useAgronomistDashboard(profile.id);
   const d = dashboard.data;
   const pendingOrders = useOrders({ agronomistId: profile.id, statuses: [...ACTIVE_ORDER_STATUSES] as OrderStatus[] });
-  const generate = useApiMutation(() => getApi().visits.generateTimetable(profile.id, 14), {
+  const generate = useApiMutation(() => getApi().visits.generateVisitTimetableByAgronomistId(profile.id, 14), {
     onSuccess: (count) => toast(count > 0 ? `${count} new visits scheduled — 1 village per day` : 'Your 14-day timetable is already up to date', 'success'),
   });
 

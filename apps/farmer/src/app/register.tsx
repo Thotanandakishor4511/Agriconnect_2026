@@ -84,7 +84,7 @@ export default function RegisterScreen() {
     setBanner(null);
     setBusy(true);
     try {
-      const profile = await getApi().auth.registerFarmer({
+      const profile = await getApi().auth.registerFarmerAccount({
         full_name: fullNameValue,
         phone: normalizePhone(phone),
         email: emailValue,

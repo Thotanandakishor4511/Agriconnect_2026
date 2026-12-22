@@ -42,7 +42,7 @@ export default function OrderDetailScreen() {
   const [cancelError, setCancelError] = useState<string | null>(null);
 
   const cancelMutation = useApiMutation(
-    (vars: { orderId: string; reason: string }) => getApi().orders.cancel(vars.orderId, vars.reason, profile),
+    (vars: { orderId: string; reason: string }) => getApi().orders.cancelOrderById(vars.orderId, vars.reason, profile),
     {
       onSuccess: () => {
         toast('Order cancelled. Reserved stock has been released.', 'success');
