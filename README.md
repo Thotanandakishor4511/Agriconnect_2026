@@ -37,7 +37,7 @@ agriconnect/
 │   ├── supabase/          Typed `AgriApi` contract + Supabase adapter
 │   └── mobile-ui/         Shared Expo UI kit, theme, stores, query hooks, role screens
 ├── supabase/
-│   ├── migrations/        9 migrations: schema, RPCs/triggers, RLS, views, storage, auth-function support, RPC lockdown, delivery-commission fix, performance indexes/view updates
+│   ├── migrations/        10 migrations: schema, RPCs/triggers, RLS, views, storage, auth-function support, RPC lockdown, delivery-commission fix, performance indexes/view updates, role-assignment hardening
 │   └── functions/         Deno Edge Functions: mobile-auth (public mobile OTP/registration) and admin-users (admin-only provisioning)
 ├── .env.example           Env template
 ├── turbo.json
@@ -254,7 +254,7 @@ npx supabase db push --yes \
   --remote "postgresql://postgres.<project-ref>:<url-encoded-db-password>@aws-1-<region>.pooler.supabase.com:5432/postgres"
 ```
 
-All 9 migrations are in `supabase/migrations/` (`schema`, `functions`, `rls`, `views`, `storage`, `auth_functions_support`, `secure_register_farmer`, `fix_delivery_commission`, `perf_indexes_and_view`).
+All 10 migrations are in `supabase/migrations/` (`schema`, `functions`, `rls`, `views`, `storage`, `auth_functions_support`, `secure_register_farmer`, `fix_delivery_commission`, `perf_indexes_and_view`, `harden_profile_role_assignment`).
 
 ### 2. Deploy the Edge Functions
 
@@ -316,6 +316,7 @@ Env files are gitignored; only `.env.example` templates are committed. For hoste
 - **Mobile self-registration**: the unified Register screen posts to `mobile-auth` `registerMobileAccount` with role, name, phone, email and password. Farmer registration also requires village/address/pincode and optionally crops; the function creates a confirmed Auth user, calls `register_farmer` with the service role, stores crops and signs the farmer in. Agronomist and Channel Partner registration creates an active basic profile and signs the user in; the branch admin assigns villages afterwards.
 - **Mobile OTP**: `mobile-auth` `verifyPhoneOtp` accepts the mock code **`123456`** for mobile roles, then mints a real Supabase session via `generateLink` + `verifyOtp`. No SMS is sent. Admin accounts are refused and unknown numbers continue to Register.
 - **Staff-assisted registration**: `mobile-auth` `registerFarmerByStaff` validates the caller's JWT, role and village scope (Channel Partner must own the village; agronomist must cover it), creates a synthetic login `<phone>@otp.agriconnect.demo` and the farmer/profile/crop rows. The farmer can then log in with mobile + OTP.
+- **Direct Supabase Auth sign-ups**: the `handle_new_user` trigger always creates a `farmer` profile and ignores `raw_user_meta_data.role`; privileged/staff roles are assigned only by the service-role Edge Functions. Authenticated clients cannot directly insert profile rows (`profiles_insert_admin` is admin-only).
 - **Email confirmation**: Edge Functions always create users pre-confirmed. Also consider turning off **Authentication → Providers → Email → Confirm email** in the Dashboard if accounts are ever created from the Dashboard, so no confirmation email is required.
 
 ### 6. Storage
@@ -402,10 +403,11 @@ The hosted project **`gjvesjpqkvffxsuqovkd`** is currently populated with a samp
 | `0003_rls.sql` | Row Level Security enabled on every table, 63 policies (verified on hosted DB) |
 | `0004_views.sql` | `farmer_summary`, `order_summary`, `sales_by_product`, `cp_performance`, `agronomist_performance`, `inventory_status`, `commission_summary`, `attendance_summary`, `visit_summary` |
 | `0005_storage.sql` | Storage buckets `avatars`, `product-images`, `visit-photos` and policies |
-| `auth_functions_support.sql` | `handle_new_user()` skips profile creation when Edge Functions pass `skip_profile: true`; Dashboard/direct sign-ups keep the original trigger behaviour |
+| `auth_functions_support.sql` | `handle_new_user()` skips profile creation when Edge Functions pass `skip_profile: true`; direct sign-ups create the profile through the trigger |
 | `secure_register_farmer.sql` | Revokes direct `register_farmer` execute from `public`/`anon`/`authenticated`; only `service_role` (used by `mobile-auth`) can call it |
 | `20261220000000_fix_delivery_commission.sql` | Replaces `update_order_status` so the new order status is persisted **before** `calculate_commission` runs on delivery finalisation, and so `payment_pending → payment_confirmed` does not deduct stock twice |
 | `20261221000000_perf_indexes_and_view.sql` | Extends `inventory_status` with `inventory_id` and `image_url`, keeps `visit_summary` role/village enrichment semantics, and adds targeted indexes for newest-first queries, consultations, visit schedules and village order rollups |
+| `20261222000000_harden_profile_role_assignment.sql` | Direct Supabase Auth sign-ups always create a `farmer` profile (ignoring client-supplied role metadata); direct profile inserts are restricted to active branch admins |
 
 ---
 

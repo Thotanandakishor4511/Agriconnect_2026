@@ -2,7 +2,7 @@
 -- Lock down direct registration RPC access
 -- ----------------------------------------------------------------------------
 -- Farmer self-registration and staff-assisted registration now go through the
--- `farmer-auth` Edge Function, which provisions the Supabase Auth login first
+-- `mobile-auth` Edge Function, which provisions the Supabase Auth login first
 -- and then calls `register_farmer` with the service role. Anonymous/authenticated
 -- clients no longer need direct execute access to the RPC.
 -- ============================================================================
