@@ -240,7 +240,7 @@ Deep green `#1B7F4B` primary, cream page background, white cards, subtle borders
 
 ## Running against a real Supabase project
 
-This workspace is already connected to the hosted project **`gjvesjpqkvffxsuqovkd`** (`https://gjvesjpqkvffxsuqovkd.supabase.co`), with all migrations applied. The auth Edge Function was renamed from `farmer-auth` to `mobile-auth` in this branch; deploy `mobile-auth` as shown below before using the new mobile auth actions against the hosted project. The steps below document how it is set up and how to reproduce it on another project.
+This workspace is connected to the hosted project **`gjvesjpqkvffxsuqovkd`** (`https://gjvesjpqkvffxsuqovkd.supabase.co`). The auth Edge Function was renamed from `farmer-auth` to `mobile-auth` in this branch, and the latest migrations (including `20261222000000_harden_profile_role_assignment.sql`) still need to be pushed to the hosted project; apply migrations and deploy `mobile-auth` as shown below before using the new mobile auth actions. The steps below document how it is set up and how to reproduce it on another project.
 
 A fresh Supabase project starts with an **empty business database** — only the bootstrapped admin exists until you create villages, catalog and staff from the admin console (or load a sample dataset, as done for the hosted project below).
 
