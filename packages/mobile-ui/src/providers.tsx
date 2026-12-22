@@ -2,9 +2,9 @@ import React, { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Redirect, type Href } from 'expo-router';
+import { Redirect, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { APP_NAME, ROLE_LABELS, type Role } from '@agriconnect/shared';
+import { APP_NAME, ROLE_LABELS, dashboardRouteForRole, type Role } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import { useAuthStore, useCartStore } from './store';
 import { Button, ToastHost } from './ui';
@@ -25,7 +25,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     const api = getApi();
     const boot = useAuthStore.getState().bootstrap;
     void boot();
-    const unsubscribe = api.auth.subscribeToAuthStateChange((profile) => {
+    const unsubscribe = api.auth.onAuthStateChange((profile) => {
       const current = useAuthStore.getState().profile;
       if (!profile) useCartStore.getState().clear();
       if (profile?.id !== current?.id || profile?.is_active !== current?.is_active) {
@@ -45,7 +45,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   );
 }
 
-function SplashLoading() {
+export function SplashLoading() {
   return (
     <View style={styles.splash}>
       <View style={styles.logo}>
@@ -58,36 +58,67 @@ function SplashLoading() {
 }
 
 /**
- * Guards a screen or tab group: waits for auth hydration, redirects to /login when
- * signed out, and shows a friendly role-mismatch card when the wrong role is signed in.
+ * Guards every signed-in screen: waits for auth hydration and redirects to the
+ * unified /Login screen when no active profile is signed in.
  */
-export function RoleGate({ role, children }: { role: Role; children: ReactNode }) {
+export function AuthGate({ children }: { children: ReactNode }) {
+  const profile = useAuthStore((s) => s.profile);
+  const hydrated = useAuthStore((s) => s.hydrated);
+
+  if (!hydrated) return <SplashLoading />;
+  if (!profile) return <Redirect href={'/Login' as Href} />;
+  return <>{children}</>;
+}
+
+/**
+ * Guards a screen or tab group for one or more roles. Signed-out users are sent
+ * to /Login; signed-in users on the wrong dashboard get a card that links to
+ * their own role dashboard instead of a dead end.
+ */
+export function RoleGate({ role, children }: { role: Role | Role[]; children: ReactNode }) {
+  const router = useRouter();
   const profile = useAuthStore((s) => s.profile);
   const hydrated = useAuthStore((s) => s.hydrated);
   const [signingOut, setSigningOut] = useState(false);
 
   if (!hydrated) return <SplashLoading />;
-  if (!profile) return <Redirect href={'/login' as Href} />;
-  if (profile.role !== role) {
+  if (!profile) return <Redirect href={'/Login' as Href} />;
+
+  const allowedRoles = Array.isArray(role) ? role : [role];
+  if (!allowedRoles.includes(profile.role)) {
+    const expected = allowedRoles.map((r) => ROLE_LABELS[r]).join(' or ');
+    const dashboardRoute = dashboardRouteForRole(profile.role);
+    const isAdmin = profile.role === 'admin';
     return (
       <View style={styles.splash}>
-        <View style={[styles.logo, { backgroundColor: colors.warning }]}>
-          <Ionicons name="lock-closed" size={30} color={colors.white} />
+        <View style={[styles.logo, { backgroundColor: isAdmin ? colors.warning : colors.info }]}>
+          <Ionicons name={isAdmin ? 'desktop-outline' : 'lock-closed'} size={30} color={colors.white} />
         </View>
-        <Text style={styles.brand}>Wrong app for this account</Text>
+        <Text style={styles.brand}>{isAdmin ? 'Admin account' : 'Use your role dashboard'}</Text>
         <Text style={styles.mismatch}>
-          You are signed in as {profile.full_name} ({ROLE_LABELS[profile.role]}). This app is for {ROLE_LABELS[role]}s only. Sign out and use the {ROLE_LABELS[role]} app.
+          {isAdmin
+            ? `You are signed in as ${profile.full_name} (Branch Admin). Branch Admin accounts use the AgriConnect Admin web portal, not the mobile app.`
+            : `You are signed in as ${profile.full_name} (${ROLE_LABELS[profile.role]}). This screen is for ${expected}. Open your ${ROLE_LABELS[profile.role]} dashboard instead, or sign out to switch accounts.`}
         </Text>
+        {dashboardRoute ? (
+          <Button
+            title={`Open ${ROLE_LABELS[profile.role]} dashboard`}
+            icon="grid-outline"
+            onPress={() => router.replace(dashboardRoute as Href)}
+            style={{ marginTop: 18, alignSelf: 'stretch', maxWidth: 320 }}
+          />
+        ) : null}
         <Button
           title="Sign out"
           icon="log-out-outline"
+          variant="secondary"
           loading={signingOut}
           onPress={async () => {
             setSigningOut(true);
             await useAuthStore.getState().signOut();
             setSigningOut(false);
           }}
-          style={{ marginTop: 18, alignSelf: 'center', minWidth: 180 }}
+          style={{ marginTop: 10, alignSelf: 'stretch', maxWidth: 320 }}
         />
       </View>
     );
@@ -95,21 +126,31 @@ export function RoleGate({ role, children }: { role: Role; children: ReactNode }
   return <>{children}</>;
 }
 
-/** Use inside a screen when a profile is guaranteed by RoleGate. */
+/** Use inside a screen when a profile is guaranteed by AuthGate/RoleGate. */
 export function useProfile(): NonNullable<ReturnType<typeof useAuthStore.getState>['profile']> {
   const profile = useAuthStore((s) => s.profile);
-  if (!profile) throw new Error('useProfile must be used inside RoleGate');
+  if (!profile) throw new Error('useProfile must be used inside AuthGate/RoleGate');
   return profile;
 }
 
-/** Locks a tab to a particular role. */
-export function RoleTabs({ role, children }: { role: Role; children: ReactNode }) {
-  return <RoleGate role={role}>{children}</RoleGate>;
-}
-
 const styles = StyleSheet.create({
-  splash: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: spacing.xxl },
-  logo: { width: 72, height: 72, borderRadius: radius.xl, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  splash: {
+    flex: 1,
+    backgroundColor: colors.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xxl,
+    paddingVertical: spacing.xxl,
+  },
+  logo: {
+    width: 72,
+    height: 72,
+    borderRadius: radius.xl,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
   brand: { ...typography.h2, textAlign: 'center' },
   mismatch: { ...typography.body, color: colors.muted, textAlign: 'center', marginTop: 10, lineHeight: 20 },
 });

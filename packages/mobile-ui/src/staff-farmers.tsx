@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { formatCurrency, formatDate, normalizePhone, registrationSchema } from '@agriconnect/shared';
+import { formatCurrency, formatDate, marketRouteForRole, normalizePhone, registrationSchema } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import { useApiMutation, useFarmer, useOrders, useRefresh, useVillages, useCrops } from './hooks';
 import { useCartStore } from './store';
@@ -30,17 +30,18 @@ import { TopBar } from './nav';
 import { OrderCard, OrderStatusBadge, PaymentBadge } from './domain';
 
 export function StaffFarmerDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id?: string }>();
+  const id = typeof params.id === 'string' ? params.id : '';
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
   const { refreshing, onRefresh } = useRefresh();
-  const farmer = useFarmer(id);
-  const orders = useOrders({ farmerId: id });
+  const farmer = useFarmer(id || undefined);
+  const orders = useOrders({ farmerId: id }, !!id);
   const f = farmer.data;
   const active = !!f && f.is_active && f.profile.is_active;
 
-  const toggleActive = useApiMutation((next: boolean) => getApi().farmers.updateFarmerActiveStatusById(id, next), {
+  const toggleActive = useApiMutation((next: boolean) => getApi().farmers.setActive(id, next), {
     onSuccess: (_d, next) => toast(next ? 'Farmer account activated' : 'Farmer account deactivated', 'success'),
   });
 
@@ -73,7 +74,7 @@ export function StaffFarmerDetailScreen() {
       deliveryAddress: f.address ?? '',
       villageId: f.village_id,
     });
-    router.push('/market' as Href);
+    router.push(marketRouteForRole(profile.role) as Href);
   };
 
   return (
@@ -156,7 +157,7 @@ export function StaffFarmerDetailScreen() {
       ) : (orders.data ?? []).length === 0 ? (
         <EmptyState icon="receipt-outline" title="No orders yet" message="Place the first order for this farmer from the marketplace." compact />
       ) : (
-        (orders.data ?? []).map((o) => <OrderCard key={o.id} order={o} onPress={() => router.push(`/order/${o.id}` as Href)} />)
+        (orders.data ?? []).map((o) => <OrderCard key={o.id} order={o} onPress={() => router.push(`/OrderDetails?id=${o.id}` as Href)} />)
       )}
     </Screen>
   );
@@ -195,9 +196,17 @@ export function StaffRegisterFarmerScreen() {
     () =>
       (villages.data ?? [])
         .filter((v) => v.is_active)
-        .map((v) => ({ label: v.name, value: v.id, hint: `${v.taluka}, ${v.district}${v.channel_partner ? ` · CP: ${v.channel_partner.full_name}` : ' · no CP assigned'}` })),
-    [villages.data],
+        .filter((v) =>
+          profile.role === 'channel_partner'
+            ? v.assigned_channel_partner_id === profile.id
+            : profile.role === 'agronomist'
+              ? v.agronomists.some((a) => a.id === profile.id)
+              : true,
+        )
+        .map((v) => ({ label: v.name, value: v.id, hint: `${v.taluka}, ${v.district}${v.channel_partner ? ` · Channel Partner: ${v.channel_partner.full_name}` : ' · no channel partner assigned'}` })),
+    [villages.data, profile.id, profile.role],
   );
+  const noVillagesAssigned = !villages.isLoading && profile.role !== 'admin' && villageOptions.length === 0;
 
   const toggleCrop = (id: string) => setCropIds((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
 
@@ -214,7 +223,7 @@ export function StaffRegisterFarmerScreen() {
     setBanner(null);
     setBusy(true);
     try {
-      const detail = await getApi().farmers.registerFarmerByStaff(
+      const detail = await getApi().farmers.register(
         {
           full_name: parsed.data.full_name.trim(),
           phone: normalizePhone(parsed.data.phone),
@@ -227,7 +236,7 @@ export function StaffRegisterFarmerScreen() {
         profile,
       );
       toast(`${detail.profile.full_name} registered. Channel partner & agronomist mapped from village.`, 'success');
-      router.replace(`/farmer/${detail.id}` as Href);
+      router.replace(`/FarmerDetails?id=${detail.id}` as Href);
     } catch (e) {
       setBanner(e instanceof Error ? e.message : 'Could not register the farmer');
     } finally {
@@ -239,6 +248,13 @@ export function StaffRegisterFarmerScreen() {
     <Screen>
       <TopBar title="Register farmer" subtitle="Mapping is automatic from the selected village" profileId={profile.id} onBack={() => router.back()} showCart={false} />
       {banner ? <Banner tone="danger" title="Registration failed" message={banner} /> : null}
+      {noVillagesAssigned ? (
+        <Banner
+          tone="warning"
+          title="No villages assigned yet"
+          message="Your account is active. The branch admin will assign villages to you shortly, after which you can register farmers in your villages."
+        />
+      ) : null}
       <Card>
         <TextField label="Full name" required icon="person-outline" value={fullName} onChangeText={setFullName} placeholder="e.g. Shankar Pawar" autoCapitalize="words" error={errors.full_name} />
         <TextField label="Mobile number" required icon="call-outline" value={phone} onChangeText={(t) => setPhone(t.replace(/[^0-9]/g, '').slice(0, 10))} keyboardType="number-pad" maxLength={10} placeholder="10-digit mobile number" error={errors.phone} hint="The farmer can later log in with this number + OTP 123456." />
@@ -269,7 +285,7 @@ export function StaffRegisterFarmerScreen() {
         ))}
       </View>
 
-      <Button title="Register farmer" icon="person-add-outline" onPress={() => void submit()} loading={busy} style={{ marginTop: spacing.lg }} />
+      <Button title="Register farmer" icon="person-add-outline" onPress={() => void submit()} loading={busy} disabled={noVillagesAssigned} style={{ marginTop: spacing.lg }} />
     </Screen>
   );
 }

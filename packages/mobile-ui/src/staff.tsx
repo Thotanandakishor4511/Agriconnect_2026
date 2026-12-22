@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
-  KeyboardAvoidingView,
   Linking,
   Platform,
   Pressable,
@@ -11,7 +10,6 @@ import {
   View,
 } from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import {
@@ -25,8 +23,8 @@ import {
   REPORT_RANGES,
   REPORT_RANGE_LABELS,
   ROLE_LABELS,
-  TAGLINE,
-  APP_NAME,
+  farmersRouteForRole,
+  marketRouteForRole,
   computeOrderTotals,
   currentSeasonLabel,
   formatCurrency,
@@ -40,7 +38,6 @@ import {
   type OrderWithRelations,
   type Profile,
   type ReportRange,
-  type Role,
   type VisitReportValues,
 } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
@@ -66,7 +63,7 @@ import {
 } from './hooks';
 import { useAuthStore, useCartStore } from './store';
 import { useProfile } from './providers';
-import { colors, radius, shadow, spacing, typography } from './theme';
+import { colors, radius, spacing, typography } from './theme';
 import {
   Avatar,
   Badge,
@@ -93,7 +90,6 @@ import {
   TextArea,
   TextField,
   useToast,
-  type IconName,
 } from './ui';
 import { TopBar } from './nav';
 import {
@@ -112,131 +108,21 @@ import {
 } from './domain';
 import { NotificationItem } from './domain';
 
-/* ─────────────────────────── Staff login ─────────────────────────── */
-
-export function StaffLoginScreen({
-  role,
-  heroTitle,
-  heroSubtitle,
-  highlights,
-}: {
-  role: Extract<Role, 'channel_partner' | 'agronomist'>;
-  heroTitle: string;
-  heroSubtitle: string;
-  highlights: { icon: IconName; label: string }[];
-}) {
-  const router = useRouter();
-  const toast = useToast();
-  const hydrated = useAuthStore((s) => s.hydrated);
-  const profile = useAuthStore((s) => s.profile);
-  const setProfile = useAuthStore((s) => s.setProfile);
-  const [identifier, setIdentifier] = useState('');
-  const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState(false);
-  const [banner, setBanner] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (hydrated && profile?.role === role) router.replace('/(tabs)' as Href);
-  }, [hydrated, profile, role, router]);
-
-  const signIn = async () => {
-    const key = identifier.trim();
-    if (!key) {
-      setErrors({ identifier: 'Enter your email or mobile number' });
-      return;
-    }
-    if (password.length < 6) {
-      setErrors({ password: 'Password must be at least 6 characters' });
-      return;
-    }
-    setErrors({});
-    setBanner(null);
-    setBusy(true);
-    try {
-      const p = await getApi().auth.signInWithEmailOrPhoneAndPassword(key, password);
-      if (p.role !== role) {
-        await getApi().auth.signOutCurrentSession();
-        setBanner(`This account belongs to a ${ROLE_LABELS[p.role]}. Please use the ${ROLE_LABELS[p.role]} app.`);
-        return;
-      }
-      setProfile(p);
-      toast(`Welcome back, ${p.full_name.split(' ')[0]}!`, 'success');
-      router.replace('/(tabs)' as Href);
-    } catch (e) {
-      setErrors({ password: e instanceof Error ? e.message : 'Sign in failed' });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <View style={styles.loginRoot}>
-      <LinearGradient colors={[colors.primaryDeep, colors.primary, '#2E9A62']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.loginHero}>
-        <View style={styles.brandRow}>
-          <View style={styles.loginLogo}>
-            <Ionicons name={role === 'agronomist' ? 'medkit' : 'people'} size={24} color={colors.primary} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.loginBrand}>{APP_NAME}</Text>
-            <Text style={styles.loginTag}>{ROLE_LABELS[role]} workspace · {TAGLINE}</Text>
-          </View>
-        </View>
-        <Text style={styles.loginHeroTitle}>{heroTitle}</Text>
-        <Text style={styles.loginHeroSub}>{heroSubtitle}</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-          {highlights.map((h) => (
-            <View key={h.label} style={styles.highlight}>
-              <Ionicons name={h.icon} size={13} color={colors.white} />
-              <Text style={{ color: colors.white, fontSize: 12, fontWeight: '600' }}>{h.label}</Text>
-            </View>
-          ))}
-        </View>
-      </LinearGradient>
-
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.loginBody} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <View style={styles.loginCard}>
-            <Text style={typography.h2}>{ROLE_LABELS[role]} sign in</Text>
-            <Text style={[typography.small, { marginTop: 3, marginBottom: 14 }]}>
-              Use the work email or mobile number and password created for you by the branch admin.
-            </Text>
-            {banner ? (
-              <View style={styles.loginBanner}>
-                <Ionicons name="information-circle" size={17} color={colors.info} />
-                <Text style={{ flex: 1, fontSize: 12.5, color: colors.info, lineHeight: 17 }}>{banner}</Text>
-              </View>
-            ) : null}
-            <TextField label="Email or mobile number" required icon="person-outline" value={identifier} onChangeText={setIdentifier} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" error={errors.identifier} placeholder="name@example.com" />
-            <TextField label="Password" required icon="lock-closed-outline" value={password} onChangeText={setPassword} secureTextEntry placeholder="Your password" error={errors.password} />
-            <Button title="Sign in" icon="log-in-outline" onPress={() => void signIn()} loading={busy} />
-
-            <Text style={[typography.small, { marginTop: 12 }]}>
-              No account yet? Ask your branch admin to add you from the Admin Console → Team &amp; users.
-            </Text>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </View>
-  );
-}
-
 /* ─────────────────────────── Marketplace (staff) ─────────────────────────── */
 
-function CartContextGate({ profileId }: { profileId: string }) {
+function CartContextGate() {
   const router = useRouter();
-  const farmerName = useCartStore((s) => s.farmerName);
+  const profile = useProfile();
   return (
     <Screen>
-      <TopBar title="Place order for farmer" subtitle="Select the farmer first, then add products" profileId={profileId} onBack={() => router.back()} />
+      <TopBar title="Place order for farmer" subtitle="Select the farmer first, then add products" profileId={profile.id} onBack={() => router.back()} />
       <EmptyState
         icon="person-add-outline"
         title="No farmer selected"
         message="Orders placed by staff must be linked to a farmer from your villages. Go to Farmers, open a farmer and tap “New order”."
         actionLabel="Choose a farmer"
-        onAction={() => router.replace('/(tabs)/farmers' as Href)}
+        onAction={() => router.replace(farmersRouteForRole(profile.role) as Href)}
       />
-      {farmerName ? null : null}
     </Screen>
   );
 }
@@ -256,7 +142,7 @@ export function StaffMarketScreen() {
   const farmerName = useCartStore((s) => s.farmerName);
   const count = products.data?.length ?? 0;
 
-  if (!farmerId) return <CartContextGate profileId={profile.id} />;
+  if (!farmerId) return <CartContextGate />;
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
@@ -285,7 +171,7 @@ export function StaffMarketScreen() {
             <ProductCard
               key={p.id}
               product={p}
-              onPress={() => router.push(`/product/${p.id}` as Href)}
+              onPress={() => router.push(`/ProductDetails?id=${p.id}` as Href)}
               onAdd={() => {
                 const variant = [...p.variants].filter((v) => v.in_stock).sort((a, b) => a.price - b.price)[0];
                 if (!variant) {
@@ -312,11 +198,12 @@ export function StaffMarketScreen() {
 }
 
 export function StaffProductScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id?: string }>();
+  const id = typeof params.id === 'string' ? params.id : '';
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
-  const product = useProduct(id);
+  const product = useProduct(id || undefined);
   const p = product.data;
   const [variantId, setVariantId] = useState('');
   const [qty, setQty] = useState(1);
@@ -353,7 +240,7 @@ export function StaffProductScreen() {
     if (!selected || !inStock) return;
     if (!farmerId) {
       toast('Select a farmer before adding products', 'error');
-      router.replace('/(tabs)/farmers' as Href);
+      router.replace(farmersRouteForRole(profile.role) as Href);
       return;
     }
     useCartStore.getState().addItem({
@@ -375,7 +262,7 @@ export function StaffProductScreen() {
         <BottomBar>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Button title={farmerId ? 'Add to cart' : 'Choose farmer first'} icon="cart-outline" variant="secondary" onPress={add} disabled={!inStock} style={{ flex: 1 }} />
-            <Button title="Add & view cart" icon="flash-outline" onPress={() => { add(); if (farmerId) router.push('/cart' as Href); }} disabled={!inStock || !farmerId} style={{ flex: 1 }} />
+            <Button title="Add & view cart" icon="flash-outline" onPress={() => { add(); if (farmerId) router.push('/Cart' as Href); }} disabled={!inStock || !farmerId} style={{ flex: 1 }} />
           </View>
         </BottomBar>
       }
@@ -444,13 +331,13 @@ export function StaffCartScreen() {
   const farmerName = useCartStore((s) => s.farmerName);
   const farmerId = useCartStore((s) => s.farmerId);
 
-  if (!farmerId) return <CartContextGate profileId={profile.id} />;
+  if (!farmerId) return <CartContextGate />;
 
   if (items.length === 0) {
     return (
       <Screen>
         <TopBar title="Order cart" subtitle={`For ${farmerName ?? 'farmer'}`} onBack={() => router.back()} profileId={profile.id} />
-        <EmptyState icon="cart-outline" title="Cart is empty" message={`Add products for ${farmerName ?? 'this farmer'} from the marketplace.`} actionLabel="Browse marketplace" onAction={() => router.replace('/market' as Href)} />
+        <EmptyState icon="cart-outline" title="Cart is empty" message={`Add products for ${farmerName ?? 'this farmer'} from the marketplace.`} actionLabel="Browse marketplace" onAction={() => router.replace(marketRouteForRole(profile.role) as Href)} />
       </Screen>
     );
   }
@@ -460,7 +347,7 @@ export function StaffCartScreen() {
     <Screen
       footer={
         <BottomBar>
-          <Button title={`Proceed to checkout · ${formatCurrency(totals.total)}`} icon="arrow-forward-circle-outline" onPress={() => router.push('/checkout' as Href)} />
+          <Button title={`Proceed to checkout · ${formatCurrency(totals.total)}`} icon="arrow-forward-circle-outline" onPress={() => router.push('/Checkout' as Href)} />
         </BottomBar>
       }
     >
@@ -514,7 +401,7 @@ export function StaffCheckoutScreen({ source }: { source: 'channel_partner' | 'a
 
   useEffect(() => setAddress(savedAddress), [savedAddress]);
 
-  if (!farmerId) return <CartContextGate profileId={profile.id} />;
+  if (!farmerId) return <CartContextGate />;
 
   const place = async () => {
     if (items.length === 0) {
@@ -529,7 +416,7 @@ export function StaffCheckoutScreen({ source }: { source: 'channel_partner' | 'a
     setBanner(null);
     setBusy(true);
     try {
-      const order = await getApi().orders.placeOrder({
+      const order = await getApi().orders.place({
         farmerId,
         source,
         placedByProfileId: profile.id,
@@ -541,7 +428,7 @@ export function StaffCheckoutScreen({ source }: { source: 'channel_partner' | 'a
       useCartStore.getState().clear();
       useCartStore.setState({ farmerId: null, farmerName: null, deliveryAddress: '', villageId: null });
       toast(`Order ${order.order_no} placed for ${farmerName ?? 'farmer'}`, 'success');
-      router.replace(`/order/${order.id}?placed=1` as Href);
+      router.replace(`/OrderDetails?id=${order.id}&placed=1` as Href);
     } catch (e) {
       setBanner(e instanceof Error ? e.message : 'Could not place the order');
     } finally {
@@ -613,7 +500,7 @@ function StaffOrderActions({ order, profile }: { order: OrderWithRelations; prof
 
   const mutation = useApiMutation(
     (vars: { status: OrderStatus; note?: string }) =>
-      getApi().orders.updateOrderStatusById({
+      getApi().orders.updateStatus({
         orderId: order.id,
         status: vars.status,
         note: vars.note,
@@ -715,10 +602,12 @@ function StaffOrderActions({ order, profile }: { order: OrderWithRelations; prof
 }
 
 export function StaffOrderScreen() {
-  const { id, placed } = useLocalSearchParams<{ id: string; placed?: string }>();
+  const params = useLocalSearchParams<{ id?: string; placed?: string }>();
+  const id = typeof params.id === 'string' ? params.id : '';
+  const placed = typeof params.placed === 'string' ? params.placed : undefined;
   const router = useRouter();
   const profile = useProfile();
-  const order = useOrder(id);
+  const order = useOrder(id || undefined);
   const o = order.data;
   const isStaff = profile.role !== 'farmer';
 
@@ -923,7 +812,7 @@ export function StaffAttendanceScreen() {
 
 /* ─────────────────────────── Visits ─────────────────────────── */
 
-export function StaffVisitsScreen({ allowGenerate = false }: { allowGenerate?: boolean }) {
+export function StaffVisitsScreen({ allowGenerate = false, showBack = true }: { allowGenerate?: boolean; showBack?: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -933,19 +822,28 @@ export function StaffVisitsScreen({ allowGenerate = false }: { allowGenerate?: b
   // get a read-only view of the visits planned across their assigned villages.
   const isChannelPartner = profile.role === 'channel_partner';
   const villages = useVillages();
-  const cpVillageIds = useMemo(
-    () => (villages.data ?? []).filter((v) => v.assigned_channel_partner_id === profile.id).map((v) => v.id),
-    [villages.data, profile.id],
-  );
+  const assignedVillages = useMemo(() => {
+    const rows = villages.data ?? [];
+    if (profile.role === 'channel_partner') {
+      return rows.filter((v) => v.assigned_channel_partner_id === profile.id);
+    }
+    if (profile.role === 'agronomist') {
+      return rows.filter((v) => v.agronomists.some((a) => a.id === profile.id));
+    }
+    return rows;
+  }, [villages.data, profile.id, profile.role]);
+  const cpVillageIds = assignedVillages.map((v) => v.id);
+  const noVillagesAssigned = !villages.isLoading && assignedVillages.length === 0;
   const scheduleScope = isChannelPartner
     ? { villageIds: cpVillageIds }
     : { profileId: profile.id, role: profile.role };
   const reportScope = isChannelPartner
     ? { villageIds: cpVillageIds }
     : { profileId: profile.id, role: profile.role };
-  const schedules = useVisitSchedules({ ...scheduleScope, limit: 120 }, !isChannelPartner || !villages.isLoading);
-  const reports = useVisitReports({ ...reportScope, limit: 50 }, !isChannelPartner || !villages.isLoading);
-  const generate = useApiMutation(() => getApi().visits.generateVisitTimetableByAgronomistId(profile.id, 14), {
+  const visitsEnabled = !isChannelPartner || (!villages.isLoading && cpVillageIds.length > 0);
+  const schedules = useVisitSchedules({ ...scheduleScope, limit: 120 }, visitsEnabled);
+  const reports = useVisitReports({ ...reportScope, limit: 50 }, visitsEnabled);
+  const generate = useApiMutation(() => getApi().visits.generateTimetable(profile.id, 14), {
     onSuccess: (count) => toast(count > 0 ? `${count} new village visits scheduled (1 village per day)` : 'Timetable is already up to date', 'success'),
   });
 
@@ -957,7 +855,7 @@ export function StaffVisitsScreen({ allowGenerate = false }: { allowGenerate?: b
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <TopBar title="Village visits" subtitle="1 village per day timetable & field reports" profileId={profile.id} onBack={() => router.back()} showCart={false} />
+      <TopBar title="Village visits" subtitle="1 village per day timetable & field reports" profileId={profile.id} onBack={showBack ? () => router.back() : undefined} showCart={false} />
       <SegmentedTabs
         value={tab}
         onChange={setTab}
@@ -980,9 +878,15 @@ export function StaffVisitsScreen({ allowGenerate = false }: { allowGenerate?: b
             <ErrorState message={schedules.error?.message} onRetry={() => void schedules.refetch()} />
           ) : upcomingShown.length === 0 ? (
             <EmptyState
-              icon="navigate-outline"
-              title={tab === 'upcoming' ? 'No upcoming visits' : 'No visits completed yet'}
-              message={tab === 'upcoming' ? 'Visits are scheduled one village per day across your assigned villages.' : 'Complete a planned visit and submit a report to see it here.'}
+              icon={noVillagesAssigned ? 'location-outline' : 'navigate-outline'}
+              title={noVillagesAssigned ? 'No villages assigned yet' : tab === 'upcoming' ? 'No upcoming visits' : 'No visits completed yet'}
+              message={
+                noVillagesAssigned
+                  ? 'Your account is active. The branch admin will assign villages to you shortly; your visit timetable will appear here once assigned.'
+                  : tab === 'upcoming'
+                    ? 'Visits are scheduled one village per day across your assigned villages.'
+                    : 'Complete a planned visit and submit a report to see it here.'
+              }
             />
           ) : (
             upcomingShown.map((s) => {
@@ -997,13 +901,19 @@ export function StaffVisitsScreen({ allowGenerate = false }: { allowGenerate?: b
                   ) : null}
                   <ScheduleCard
                     schedule={s}
-                    onComplete={!isChannelPartner && s.status !== 'completed' ? () => router.push(`/visit/${s.id}` as Href) : undefined}
+                    onComplete={!isChannelPartner && s.status !== 'completed' ? () => router.push(`/VisitDetails?id=${s.id}` as Href) : undefined}
                   />
                 </View>
               );
             })
           )}
         </>
+      ) : noVillagesAssigned ? (
+        <EmptyState
+          icon="location-outline"
+          title="No villages assigned yet"
+          message="Your account is active. The branch admin will assign villages to you shortly; visit reports will appear here once assigned."
+        />
       ) : reports.isLoading ? (
         <SkeletonList count={3} height={150} />
       ) : reports.isError ? (
@@ -1018,7 +928,8 @@ export function StaffVisitsScreen({ allowGenerate = false }: { allowGenerate?: b
 }
 
 export function StaffVisitCompleteScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id?: string }>();
+  const id = typeof params.id === 'string' ? params.id : '';
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -1037,7 +948,7 @@ export function StaffVisitCompleteScreen() {
   const [busy, setBusy] = useState(false);
 
   const complete = useApiMutation(
-    (report: VisitReportValues) => getApi().visits.completeVisitWithReport({ scheduleId: id, profile, report }),
+    (report: VisitReportValues) => getApi().visits.complete({ scheduleId: id, profile, report }),
     {
       onSuccess: () => {
         toast('Visit completed. Report submitted.', 'success');
@@ -1055,7 +966,7 @@ export function StaffVisitCompleteScreen() {
       setUploading(true);
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [4, 3], quality: 0.6 });
       if (result.canceled || !result.assets?.[0]?.uri) return;
-      const url = await getApi().storage.uploadFileToStorage('visit-photos', result.assets[0].uri, profile.id);
+      const url = await getApi().storage.upload('visit-photos', result.assets[0].uri, profile.id);
       setPhotos((prev) => [...prev, url]);
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not attach photo', 'error');
@@ -1174,7 +1085,7 @@ export function StaffVisitCompleteScreen() {
 
 /* ─────────────────────────── Queries inbox (staff) ─────────────────────────── */
 
-export function StaffQueriesScreen({ canResolve = true }: { canResolve?: boolean }) {
+export function StaffQueriesScreen({ canResolve = true, showBack = true }: { canResolve?: boolean; showBack?: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -1185,10 +1096,10 @@ export function StaffQueriesScreen({ canResolve = true }: { canResolve?: boolean
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const startMutation = useApiMutation((queryId: string) => getApi().queries.markQueryInProgressById(queryId, profile), {
+  const startMutation = useApiMutation((queryId: string) => getApi().queries.start(queryId, profile), {
     onSuccess: () => toast('Query marked as in progress. The farmer has been notified.', 'success'),
   });
-  const resolveMutation = useApiMutation((vars: { queryId: string; note: string }) => getApi().queries.resolveQueryById(vars.queryId, vars.note, profile), {
+  const resolveMutation = useApiMutation((vars: { queryId: string; note: string }) => getApi().queries.resolve(vars.queryId, vars.note, profile), {
     onSuccess: () => {
       toast('Query resolved. The farmer has been notified.', 'success');
       setSelectedId(null);
@@ -1221,7 +1132,7 @@ export function StaffQueriesScreen({ canResolve = true }: { canResolve?: boolean
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <TopBar title="Farmer queries" subtitle="Questions from farmers in your villages" profileId={profile.id} onBack={() => router.back()} showCart={false} />
+      <TopBar title="Farmer queries" subtitle="Questions from farmers in your villages" profileId={profile.id} onBack={showBack ? () => router.back() : undefined} showCart={false} />
       <SegmentedTabs
         value={tab}
         onChange={(t) => { setTab(t); setSelectedId(null); }}
@@ -1286,7 +1197,7 @@ export function StaffConsultationsScreen({ canManage = false }: { canManage?: bo
 
   const update = useApiMutation(
     (vars: { id: string; status: ConsultationRow['status'] }) =>
-      getApi().consultations.updateConsultationById(
+      getApi().consultations.update(
         vars.id,
         { status: vars.status, ...(canManage ? { assignedAgronomistId: profile.id } : {}) },
         profile,
@@ -1353,7 +1264,7 @@ export function StaffNotificationsScreen() {
   useEffect(() => {
     if (notifications.isSuccess && unread > 0) {
       const t = setTimeout(() => {
-        void getApi().notifications.markNotificationsReadByProfileId(profile.id).catch(() => undefined);
+        void getApi().notifications.markRead(profile.id).catch(() => undefined);
       }, 1200);
       return () => clearTimeout(t);
     }
@@ -1385,7 +1296,7 @@ export function StaffProfileScreen({ children }: { children?: React.ReactNode })
   const doSignOut = async () => {
     await signOut();
     toast('Signed out', 'info');
-    router.replace('/login' as Href);
+    router.replace('/Login' as Href);
   };
 
   const confirm = () => {
@@ -1401,7 +1312,7 @@ export function StaffProfileScreen({ children }: { children?: React.ReactNode })
 
   return (
     <Screen>
-      <TopBar title="Profile" subtitle={ROLE_LABELS[profile.role]} profileId={profile.id} showCart={false} />
+      <TopBar title="Profile" subtitle={ROLE_LABELS[profile.role]} profileId={profile.id} onBack={() => router.back()} showCart={false} />
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
           <Avatar name={profile.full_name} uri={profile.avatar_url} size={62} />
@@ -1439,18 +1350,6 @@ const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  loginRoot: { flex: 1, backgroundColor: colors.bg },
-  loginHero: { paddingHorizontal: spacing.xl, paddingTop: 58, paddingBottom: 38, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  loginLogo: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
-  loginBrand: { color: colors.white, fontSize: 20, fontWeight: '800', letterSpacing: -0.2 },
-  loginTag: { color: 'rgba(255,255,255,0.82)', fontSize: 12, marginTop: 1 },
-  loginHeroTitle: { color: colors.white, fontSize: 26, fontWeight: '800', marginTop: 20, lineHeight: 32, letterSpacing: -0.4 },
-  loginHeroSub: { color: 'rgba(255,255,255,0.86)', fontSize: 13.5, lineHeight: 20, marginTop: 7 },
-  highlight: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.16)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
-  loginBody: { padding: spacing.lg, paddingBottom: 40 },
-  loginCard: { backgroundColor: colors.card, borderRadius: radius.xl, padding: spacing.xl, marginTop: -26, borderWidth: 1, borderColor: colors.border, ...shadow },
-  loginBanner: { flexDirection: 'row', gap: 8, backgroundColor: colors.infoLight, borderRadius: radius.md, padding: 10, marginBottom: 14 },
   variantRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, padding: 12 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },

@@ -19,7 +19,7 @@ import {
   todayISO,
   bearerToken,
   userClient,
-} from '../_shared/http.ts';
+} from '../_shared/Http.ts';
 
 type Row = Record<string, unknown>;
 
