@@ -118,6 +118,17 @@ pnpm typecheck            # typechecks all workspace packages and apps
 pnpm build:admin          # production build of the admin console
 ```
 
+### 6. Build a release APK
+
+See **[`docs/how-to-release-apk.md`](./docs/how-to-release-apk.md)** for the full step-by-step
+VS Code guide (checks, `./gradlew assembleRelease`, signing verification, `adb install -r`, and
+troubleshooting). Short version:
+
+```powershell
+cd apps\mobile\android
+./gradlew assembleRelease
+```
+
 ---
 
 ## Environment & authentication

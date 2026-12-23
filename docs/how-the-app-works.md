@@ -34,4 +34,5 @@ If you need to change a color, change **only** `packages/shared/src/brand.json` 
 update together.
 
 More details for developers: `docs/architecture.md`, `docs/brand-guide.md`,
-`docs/ui-and-keyboard-rules.md`, `docs/brd-open-decisions.md`.
+`docs/ui-and-keyboard-rules.md`, `docs/brd-open-decisions.md`, and
+**[`docs/how-to-release-apk.md`](./how-to-release-apk.md)** (step-by-step release APK guide).
