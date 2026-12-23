@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
 
         const { error: noteError } = await admin.from('notifications').insert({
           profile_id: userId,
-          title: 'Welcome to AgriConnect',
+          title: 'Welcome to Agri Connect',
           body: 'Your staff account has been created. You can now log in with your email and password.',
           type: 'registration',
         });

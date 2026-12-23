@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "AgriConnect",
+    "name": "Agri Connect",
     "slug": "agriconnect",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -40,7 +40,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "AgriConnect uses your photos to attach field visit pictures and profile images."
+          "photosPermission": "Agri Connect uses your photos to attach field visit pictures and profile images."
         }
       ]
     ],

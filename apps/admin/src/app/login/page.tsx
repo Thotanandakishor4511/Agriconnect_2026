@@ -82,7 +82,7 @@ export default function LoginPage() {
             Run your agri-input network from one calm dashboard.
           </h1>
           <p className="mt-4 text-[15px] leading-relaxed" style={{ color: brand.colors.muted }}>
-            Farmers order through the AgriConnect app with COD, Channel Partners deliver, agronomists advise — and the admin console keeps stock, commissions, visits and queries in sync.
+            Farmers order through the Agri Connect app with COD, Channel Partners deliver, agronomists advise — and the admin console keeps stock, commissions, visits and queries in sync.
           </p>
           <div className="mt-8 grid grid-cols-2 gap-3">
             {[

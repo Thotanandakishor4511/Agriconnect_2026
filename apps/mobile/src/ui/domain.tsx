@@ -94,7 +94,7 @@ export function ProductCard({ product, onPress, onAdd }: { product: ProductListI
       <View style={{ paddingTop: 9, flex: 1, justifyContent: 'space-between' }}>
         <View>
           <Text style={styles.productBrand} numberOfLines={1}>
-            {product.brand?.name ?? product.category?.name ?? 'AgriConnect'}
+            {product.brand?.name ?? product.category?.name ?? 'Agri Connect'}
           </Text>
           <Text style={styles.productName} numberOfLines={2}>
             {product.name}

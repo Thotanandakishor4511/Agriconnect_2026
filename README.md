@@ -1,4 +1,4 @@
-# 🌱 AgriConnect
+# 🌱 Agri Connect
 
 **Farmers Digital Marketplace & Agriculture Management Platform** — a production monorepo that connects farmers, Channel Partners, agronomists and administrators across the full crop-input lifecycle: ordering, COD delivery, stock reservation, commissions, field visits, crop calendars and advisory support.
 
@@ -30,7 +30,7 @@ Built with **Expo SDK 58 (React Native + Expo Router)**, **Next.js 16**, **Supab
 ```
 agriconnect/
 ├── apps/
-│   ├── mobile/            Expo app — one role-based AgriConnect app for farmers, agronomists and Channel Partners
+│   ├── mobile/            Expo app — one role-based Agri Connect app for farmers, agronomists and Channel Partners
 │   └── admin/             Next.js web console — 14 operational pages, charts, tables, CSV exports
 ├── packages/
 │   ├── shared/            Domain types, constants, Zod v4 schemas, role routes, brand.json (single color source)
@@ -45,7 +45,7 @@ agriconnect/
 
 ### Mobile app (Expo + Expo Router)
 
-One Expo app (`apps/mobile`, display name **AgriConnect**) serves all three field roles. Login and registration are shared; registration includes a role dropdown (Farmer, Agronomist, Channel Partner) and sign-in opens the matching role dashboard. Routes are grouped by role and guarded with `RoleGate`.
+One Expo app (`apps/mobile`, display name **Agri Connect**) serves all three field roles. Login and registration are shared; registration includes a role dropdown (Farmer, Agronomist, Channel Partner) and sign-in opens the matching role dashboard. Routes are grouped by role and guarded with `RoleGate`.
 
 | Role | Highlights |
 | --- | --- |
@@ -96,7 +96,7 @@ Turbo starts the Next.js admin console and the Expo mobile dev server in paralle
 | App | URL | Also |
 | --- | --- | --- |
 | Admin console | http://localhost:3000 | redirects to `/login` |
-| AgriConnect mobile app | http://localhost:8081 | QR code for Expo Go · press `w` for web, `i` for iOS, `a` for Android |
+| Agri Connect mobile app | http://localhost:8081 | QR code for Expo Go · press `w` for web, `i` for iOS, `a` for Android |
 
 The Expo port serves the **web build of the mobile app** as well as the native bundle, so you can open the URL directly in a browser or scan the QR code with **Expo Go**. Stop everything with `Ctrl+C`.
 
@@ -104,7 +104,7 @@ The Expo port serves the **web build of the mobile app** as well as the native b
 
 ```bash
 pnpm dev:admin            # admin only → http://localhost:3000
-pnpm dev:mobile           # AgriConnect mobile app only → http://localhost:8081
+pnpm dev:mobile           # Agri Connect mobile app only → http://localhost:8081
 ```
 
 Expo prints a QR code for **Expo Go** on a physical device and keyboard shortcuts for simulators — press `w` for browser, `i` for iOS Simulator, `a` for Android Emulator. All three mobile roles share port 8081.
@@ -127,7 +127,7 @@ Every app talks directly to Supabase; there is no local mock backend or offline 
 | App | Env file | Variables |
 | --- | --- | --- |
 | Admin console | `apps/admin/.env.local` | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` |
-| AgriConnect mobile app | `apps/mobile/.env` | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` |
+| Agri Connect mobile app | `apps/mobile/.env` | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` |
 
 If credentials are missing or still placeholders from `.env.example`, `getSupabase()` throws a clear configuration error. Restart Next.js and Metro (`npx expo start --port 8081 -c`) after changing env values.
 
@@ -410,7 +410,7 @@ Run from the repository root (prefix `PATH` if pnpm is not on PATH):
 | Command | Description |
 | --- | --- |
 | `pnpm install` | Install all workspace dependencies |
-| `pnpm dev` (or `npm run dev`) | Start **all** apps in parallel: admin on :3000 and the AgriConnect mobile app on :8081 |
+| `pnpm dev` (or `npm run dev`) | Start **all** apps in parallel: admin on :3000 and the Agri Connect mobile app on :8081 |
 | `pnpm dev:admin` | Next.js admin dev server on :3000 |
 | `pnpm dev:mobile` | Start the Expo mobile dev server on :8081 |
 | `pnpm typecheck` | Typecheck all packages and apps (strict) |

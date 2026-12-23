@@ -128,8 +128,8 @@ export default function RegisterScreen() {
       setProfile(profile);
       toast(
         profile.role === 'farmer'
-          ? 'Welcome to AgriConnect! Your farmer profile is ready.'
-          : `Welcome to AgriConnect! Your ${ROLE_LABELS[profile.role].toLowerCase()} account is active — the branch admin will assign your villages shortly.`,
+          ? 'Welcome to Agri Connect! Your farmer profile is ready.'
+          : `Welcome to Agri Connect! Your ${ROLE_LABELS[profile.role].toLowerCase()} account is active — the branch admin will assign your villages shortly.`,
         'success',
       );
       const route = dashboardRouteForRole(profile.role);

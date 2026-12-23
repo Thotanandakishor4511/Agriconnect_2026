@@ -1,5 +1,5 @@
 /**
- * Database schema types for the AgriConnect Supabase project.
+ * Database schema types for the Agri Connect Supabase project.
  *
  * This is shared infrastructure rather than module logic: Supabase needs one
  * `Database` schema type (`SupabaseClient<Database>`), so all tables/views/

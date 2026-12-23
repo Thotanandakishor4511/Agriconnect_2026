@@ -19,7 +19,7 @@ export default function Home() {
     <div className="flex min-h-screen items-center justify-center bg-cream">
       <div className="flex flex-col items-center gap-3 text-ink-muted">
         <Loader2 className="size-6 animate-spin text-agri-600" />
-        <span className="text-sm font-semibold">Opening AgriConnect Admin…</span>
+        <span className="text-sm font-semibold">Opening Agri Connect Admin…</span>
       </div>
     </div>
   );

@@ -100,7 +100,7 @@ export function RoleGate({ role, children }: { role: Role | Role[]; children: Re
         <Text style={styles.brand}>{isAdmin ? 'Admin account' : 'Use your role dashboard'}</Text>
         <Text style={styles.mismatch}>
           {isAdmin
-            ? `You are signed in as ${profile.full_name} (Branch Admin). Branch Admin accounts use the AgriConnect Admin web portal, not the mobile app.`
+            ? `You are signed in as ${profile.full_name} (Branch Admin). Branch Admin accounts use the Agri Connect Admin web portal, not the mobile app.`
             : `You are signed in as ${profile.full_name} (${ROLE_LABELS[profile.role]}). This screen is for ${expected}. Open your ${ROLE_LABELS[profile.role]} dashboard instead, or sign out to switch accounts.`}
         </Text>
         {dashboardRoute ? (

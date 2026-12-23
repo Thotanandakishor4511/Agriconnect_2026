@@ -1,4 +1,4 @@
-# AgriConnect Brand Guide (single source of truth)
+# Agri Connect Brand Guide (single source of truth)
 
 ## Change colors in ONE place
 
@@ -40,7 +40,7 @@ How the UI reads the same file:
 | `treeLight` | `#87A447` | Front foliage highlights |
 | `treeStroke` | `#A6BB67` | Small leaf stroke |
 | `fieldLine` / `fieldLineSoft` | `#A8B77B` / `#C2CBA3` | Farmland curves |
-| `deepGreen` | `#3F4A22` | "AgriConnect", "Welcome back." |
+| `deepGreen` | `#3F4A22` | "Agri Connect", "Welcome back." |
 | `muted` | `#939A78` | "Farm smarter, together.", subtitles |
 | `olive` | `#5A6E25` | Primary buttons ("Send OTP"), links |
 

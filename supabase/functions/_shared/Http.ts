@@ -1,4 +1,4 @@
-// Shared helpers for AgriConnect Edge Functions (Deno runtime).
+// Shared helpers for Agri Connect Edge Functions (Deno runtime).
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 export const MOCK_OTP = '123456';

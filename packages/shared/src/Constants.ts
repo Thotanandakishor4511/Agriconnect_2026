@@ -1,5 +1,7 @@
-export const APP_NAME = 'AgriConnect';
-export const TAGLINE = 'Empowering Farmers, Digitizing Agriculture.';
+import { brand } from './theme';
+
+export const APP_NAME = brand.name;
+export const TAGLINE = brand.tagline;
 
 /** Fixed verification code used by the mobile OTP login and farmer registration flow. */
 export const MOCK_OTP = '123456';

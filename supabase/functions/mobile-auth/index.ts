@@ -198,7 +198,7 @@ Deno.serve(async (req) => {
         }
         const { error: noteError } = await admin.from('notifications').insert({
           profile_id: userId,
-          title: 'Welcome to AgriConnect',
+          title: 'Welcome to Agri Connect',
           body: 'Your account is active. The branch admin will assign your villages shortly.',
           type: 'registration',
         });

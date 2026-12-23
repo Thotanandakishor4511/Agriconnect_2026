@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Regenerates ALL AgriConnect brand assets from ONE source:
+  Regenerates ALL Agri Connect brand assets from ONE source:
     packages/shared/src/brand.json (colors) + assets/brand/tree-sun-mark.template.svg (geometry)
   Usage: pnpm brand:generate
   Changes to colors or the template automatically update app UI, logos, app icon,
@@ -199,10 +199,17 @@ $o.Graphics.Dispose()
 Save-Scaled $o.Image 1024 1024 (Join-Path $imgDir 'android-icon-monochrome.png')
 $o.Image.Dispose()
 
+# Splash mark: 60% of canvas with generous transparent padding so Android's
+# splash icon container displays it at a natural, non-zoomed size.
+$o = New-Bmp 2048 2048 $true
+Draw-Mark $o.Graphics 410 410 1228 $true $false
+$o.Graphics.Dispose()
+Save-Scaled $o.Image 512 512 (Join-Path $imgDir 'splash-icon.png')
+$o.Image.Dispose()
+
 $o = New-Bmp 2048 2048 $true
 Draw-Mark $o.Graphics 100 100 1848 $true $false
 $o.Graphics.Dispose()
-Save-Scaled $o.Image 512 512 (Join-Path $imgDir 'splash-icon.png')
 Save-Scaled $o.Image 512 512 (Join-Path $brandDir 'tree-sun-mark.png')
 $o.Image.Dispose()
 
@@ -258,5 +265,13 @@ $colorsXml = @"
 </resources>
 "@
 Set-Content (Join-Path $res 'values\colors.xml') $colorsXml -NoNewline
+
+# Legacy splash background drawable: solid cream only (no oversized centered bitmap).
+$bgDrawable = @"
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:drawable="@color/splashscreen_background"/>
+</layer-list>
+"@
+Set-Content (Join-Path $res 'drawable\ic_launcher_background.xml') $bgDrawable -NoNewline
 
 Write-Host "Brand assets regenerated from $brandPath + $templatePath"

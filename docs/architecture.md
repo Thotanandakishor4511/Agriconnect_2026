@@ -1,4 +1,4 @@
-# AgriConnect Architecture (simple guide)
+# Agri Connect Architecture (simple guide)
 
 This project is a TypeScript monorepo with **2 apps + 2 packages** (plain-English version:
 [`docs/how-the-app-works.md`](./how-the-app-works.md)).

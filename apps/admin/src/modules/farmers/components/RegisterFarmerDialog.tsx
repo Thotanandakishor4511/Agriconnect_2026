@@ -118,7 +118,7 @@ export function RegisterFarmerDialog({
         <Field label="Full name" required error={errors.full_name}>
           <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Shankar Pawar" error={errors.full_name} autoFocus />
         </Field>
-        <Field label="Mobile number" required error={errors.phone} hint="Used for OTP 123456 login in the AgriConnect mobile app.">
+        <Field label="Mobile number" required error={errors.phone} hint="Used for OTP 123456 login in the Agri Connect mobile app.">
           <Input
             value={phone}
             onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}

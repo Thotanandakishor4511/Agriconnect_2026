@@ -1,5 +1,5 @@
 -- ============================================================================
--- AgriConnect · Consolidated schema (single baseline)
+-- Agri Connect · Consolidated schema (single baseline)
 -- ----------------------------------------------------------------------------
 -- This file is the complete, final public schema for the project:
 --   enums, tables, indexes, functions, triggers, RLS policies, reporting
@@ -1183,7 +1183,7 @@ begin
   values (v_farmer_id, v_profile_id, v_village.id, v_cp, nullif(trim(p_address), ''), nullif(trim(p_pincode), ''), p_photo_url, true);
 
   v_agro := (select agronomist_id from public.agronomist_villages where village_id = v_village.id order by created_at limit 1);
-  perform public.notify(v_profile_id, 'Welcome to AgriConnect',
+  perform public.notify(v_profile_id, 'Welcome to Agri Connect',
     case when v_cp is not null then 'Your farmer profile is active. Your assigned Channel Partner will contact you shortly.' else 'Your farmer profile is active. Browse the marketplace to place your first order.' end,
     'registration');
   if v_is_staff then

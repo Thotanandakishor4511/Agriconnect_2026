@@ -111,7 +111,7 @@ export function CropsPage() {
     <div>
       <PageHeader
         title="Crop calendar"
-        description="Crop → stage → problem → solution → product. This content powers the AgriConnect mobile app's crop calendar and one-tap add-to-cart recommendations."
+        description="Crop → stage → problem → solution → product. This content powers the Agri Connect mobile app's crop calendar and one-tap add-to-cart recommendations."
         actions={
           <Button onClick={() => setCropDialog({ open: true })}>
             <Plus className="size-4" /> Add crop

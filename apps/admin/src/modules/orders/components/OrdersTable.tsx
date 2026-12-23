@@ -128,7 +128,7 @@ export function OrdersTable({
       getRowId={(o) => o.id}
       initialPageSize={10}
       emptyTitle={hasFilters ? 'No orders match these filters' : 'No orders yet'}
-      emptyMessage={hasFilters ? 'Try clearing some filters.' : 'Orders placed from the AgriConnect mobile app will appear here.'}
+      emptyMessage={hasFilters ? 'Try clearing some filters.' : 'Orders placed from the Agri Connect mobile app will appear here.'}
     />
   );
 }

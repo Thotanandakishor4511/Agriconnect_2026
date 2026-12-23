@@ -38,7 +38,7 @@ export function roleTabIcon(active: IconName, inactive: IconName) {
 
 /**
  * Screen header with notification bell + cart shortcut. Routes `/Notifications`
- * and `/Cart` are shared stack screens in the unified AgriConnect mobile app.
+ * and `/Cart` are shared stack screens in the unified Agri Connect mobile app.
  */
 export function TopBar({
   title,

@@ -133,7 +133,7 @@ export default function QueriesPage() {
 
   return (
     <div>
-      <PageHeader title="Farmer queries" description="Questions raised from the AgriConnect mobile app. Channel partners and agronomists covering the farmer's village can respond; admins can resolve any query." />
+      <PageHeader title="Farmer queries" description="Questions raised from the Agri Connect mobile app. Channel partners and agronomists covering the farmer's village can respond; admins can resolve any query." />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <StatCard label="Open" value={counts.open} hint="Waiting for a first response" icon={<HelpCircle className="size-4" />} tone="red" />

@@ -28,7 +28,7 @@ import {
 } from '@/ui';
 
 const ADMIN_PORTAL_MESSAGE =
-  'Branch Admin accounts use the AgriConnect Admin web portal, not the mobile app. Sign in with a Farmer, Agronomist or Channel Partner account.';
+  'Branch Admin accounts use the Agri Connect Admin web portal, not the mobile app. Sign in with a Farmer, Agronomist or Channel Partner account.';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -211,7 +211,7 @@ export default function LoginScreen() {
                   <View style={{ flex: 1 }}>
                     <Text style={styles.adminBannerTitle}>Admin account signed in</Text>
                     <Text style={styles.adminBannerText}>
-                      Branch Admin accounts use the AgriConnect Admin web portal. Sign out to use a mobile role account.
+                      Branch Admin accounts use the Agri Connect Admin web portal. Sign out to use a mobile role account.
                     </Text>
                     <Button
                       title="Sign out admin account"
@@ -311,7 +311,7 @@ export default function LoginScreen() {
               ) : null}
 
               <View style={styles.footerRow}>
-                <Text style={typography.small}>New to AgriConnect?</Text>
+                <Text style={typography.small}>New to Agri Connect?</Text>
                 <Pressable onPress={() => router.push('/Register' as Href)} hitSlop={8} accessibilityRole="button">
                   <Text style={styles.link}>Create an account</Text>
                 </Pressable>
