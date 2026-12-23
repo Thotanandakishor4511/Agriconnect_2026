@@ -17,7 +17,7 @@ import {
   useOrders,
   useProfile,
   useRefresh,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 type Tab = 'active' | 'delivered' | 'all';
 

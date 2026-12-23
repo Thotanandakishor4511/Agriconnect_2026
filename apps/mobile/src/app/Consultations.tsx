@@ -36,7 +36,7 @@ import {
   useProfile,
   useRefresh,
   useToast,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 function FarmerConsultationsScreen() {
   const router = useRouter();

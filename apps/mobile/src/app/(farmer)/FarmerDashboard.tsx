@@ -35,7 +35,7 @@ import {
   useFarmerDashboard,
   useProfile,
   useRefresh,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 export default function FarmerDashboard() {
   const router = useRouter();

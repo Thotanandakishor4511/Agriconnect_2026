@@ -1,5 +1,5 @@
 import React from 'react';
-import { StaffProfileScreen } from '@agriconnect/mobile-ui';
+import { StaffProfileScreen } from '@/ui';
 
 export default function ProfileScreen() {
   return <StaffProfileScreen />;

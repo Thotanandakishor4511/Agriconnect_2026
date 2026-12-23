@@ -18,7 +18,7 @@ import {
   useProfile,
   useToast,
   useVillages,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 export default function EditProfileScreen() {
   const router = useRouter();

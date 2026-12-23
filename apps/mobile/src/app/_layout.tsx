@@ -2,7 +2,7 @@ import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { MOBILE_ROLES, type Role } from '@agriconnect/shared';
-import { AppProviders, RoleGate, colors } from '@agriconnect/mobile-ui';
+import { AppProviders, RoleGate, colors } from '@/ui';
 
 const STAFF_ROLES: Role[] = ['agronomist', 'channel_partner'];
 const ALL_MOBILE_ROLES: Role[] = [...MOBILE_ROLES];

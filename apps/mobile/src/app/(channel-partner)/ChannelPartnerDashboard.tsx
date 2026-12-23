@@ -26,7 +26,7 @@ import {
   useChannelPartnerDashboard,
   useProfile,
   useRefresh,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 export default function ChannelPartnerDashboard() {
   const router = useRouter();

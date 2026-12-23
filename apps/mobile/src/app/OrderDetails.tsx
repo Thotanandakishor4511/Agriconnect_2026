@@ -29,7 +29,7 @@ import {
   StaffOrderScreen,
   useProfile,
   useToast,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 function FarmerOrderDetailsScreen() {
   const params = useLocalSearchParams<{ id?: string; placed?: string }>();

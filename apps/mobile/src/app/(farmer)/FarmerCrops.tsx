@@ -20,7 +20,7 @@ import {
   useFarmerByProfile,
   useProfile,
   useRefresh,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 export default function FarmerCropsScreen() {
   const router = useRouter();

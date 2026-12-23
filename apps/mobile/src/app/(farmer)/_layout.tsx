@@ -7,7 +7,7 @@ import {
   useCartStore,
   useFarmerByProfile,
   useProfile,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 /** Keeps the cart bound to the signed-in farmer (farmer, address & village auto-fill at checkout). */
 function FarmerCartSync() {

@@ -29,7 +29,7 @@ import {
   useCrops,
   useToast,
   useVillages,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 const ROLE_HINTS: Record<MobileRole, string> = {
   farmer: 'Buy inputs on COD, follow your crop calendar and ask experts for advice.',

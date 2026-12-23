@@ -23,7 +23,7 @@ import {
   useProfile,
   useToast,
   useVillages,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 import { CartTotalsCard } from './Cart';
 
 function FarmerCheckoutScreen() {

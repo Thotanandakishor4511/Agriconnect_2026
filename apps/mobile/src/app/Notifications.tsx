@@ -12,7 +12,7 @@ import {
   useNotifications,
   useProfile,
   useRefresh,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 export default function NotificationsScreen() {
   const router = useRouter();

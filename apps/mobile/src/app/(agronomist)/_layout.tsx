@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { RoleGate, roleTabBarOptions, roleTabIcon } from '@agriconnect/mobile-ui';
+import { RoleGate, roleTabBarOptions, roleTabIcon } from '@/ui';
 
 export const unstable_settings = { initialRouteName: 'AgronomistDashboard' };
 

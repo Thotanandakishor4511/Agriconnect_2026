@@ -17,7 +17,7 @@ import {
   useAuthStore,
   useProfile,
   useToast,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 export default function AgronomistMoreScreen() {
   const router = useRouter();

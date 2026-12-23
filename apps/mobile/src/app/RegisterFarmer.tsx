@@ -1,5 +1,5 @@
 import React from 'react';
-import { StaffRegisterFarmerScreen } from '@agriconnect/mobile-ui';
+import { StaffRegisterFarmerScreen } from '@/ui';
 
 export default function RegisterFarmerScreen() {
   return <StaffRegisterFarmerScreen />;

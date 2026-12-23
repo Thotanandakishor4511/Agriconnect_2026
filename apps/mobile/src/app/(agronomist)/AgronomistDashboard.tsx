@@ -31,7 +31,7 @@ import {
   useProfile,
   useRefresh,
   useToast,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 import { ACTIVE_ORDER_STATUSES, formatCurrency, formatDate, toDateKey, type OrderStatus } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 

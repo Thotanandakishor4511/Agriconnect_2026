@@ -26,7 +26,7 @@ import {
   StaffProductScreen,
   useProfile,
   useToast,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 function FarmerProductDetailsScreen() {
   const params = useLocalSearchParams<{ id?: string }>();

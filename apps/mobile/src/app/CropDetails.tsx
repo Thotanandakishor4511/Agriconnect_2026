@@ -20,7 +20,7 @@ import {
   useCropCalendars,
   useProfile,
   useToast,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 export default function CropDetailsScreen() {
   const params = useLocalSearchParams<{ id?: string }>();

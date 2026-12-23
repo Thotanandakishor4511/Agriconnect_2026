@@ -17,7 +17,7 @@ import {
   useAuthStore,
   useProfile,
   useToast,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 export default function ChannelPartnerMoreScreen() {
   const router = useRouter();

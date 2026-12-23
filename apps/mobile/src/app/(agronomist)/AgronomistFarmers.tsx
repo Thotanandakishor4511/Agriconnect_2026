@@ -17,7 +17,7 @@ import {
   useFarmers,
   useProfile,
   useRefresh,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 type Filter = 'all' | 'idle' | 'never' | 'active';
 

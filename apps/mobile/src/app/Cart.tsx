@@ -20,7 +20,7 @@ import {
   typography,
   useCartStore,
   useProfile,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 export function CartTotalsCard({ items }: { items: { price: number; qty: number }[] }) {
   const totals = computeOrderTotals(items);

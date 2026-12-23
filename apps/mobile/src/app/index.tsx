@@ -1,7 +1,7 @@
 import React from 'react';
 import { Redirect, type Href } from 'expo-router';
 import { MOBILE_ROLES, dashboardRouteForRole } from '@agriconnect/shared';
-import { RoleGate, SplashLoading, useAuthStore } from '@agriconnect/mobile-ui';
+import { RoleGate, SplashLoading, useAuthStore } from '@/ui';
 
 function DashboardRedirect() {
   const profile = useAuthStore((s) => s.profile);

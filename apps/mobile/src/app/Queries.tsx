@@ -26,7 +26,7 @@ import {
   useQueriesList,
   useRefresh,
   useToast,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 function FarmerQueriesScreen() {
   const router = useRouter();

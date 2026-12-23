@@ -1,5 +1,5 @@
 import React from 'react';
-import { StaffVisitsScreen } from '@agriconnect/mobile-ui';
+import { StaffVisitsScreen } from '@/ui';
 
 export default function AgronomistVisitsScreen() {
   return <StaffVisitsScreen allowGenerate showBack={false} />;

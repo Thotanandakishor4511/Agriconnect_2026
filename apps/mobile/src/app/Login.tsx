@@ -24,7 +24,7 @@ import {
   typography,
   useAuthStore,
   useToast,
-} from '@agriconnect/mobile-ui';
+} from '@/ui';
 
 const ADMIN_PORTAL_MESSAGE =
   'Branch Admin accounts use the AgriConnect Admin web portal, not the mobile app. Sign in with a Farmer, Agronomist or Channel Partner account.';
