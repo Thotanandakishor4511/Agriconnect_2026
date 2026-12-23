@@ -1,3 +1,4 @@
+export * from './theme';
 export * from './Constants';
 export * from './Types';
 export * from './Schemas';

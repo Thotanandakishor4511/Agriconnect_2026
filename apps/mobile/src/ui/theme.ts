@@ -1,39 +1,10 @@
 import type { TextStyle, ViewStyle } from 'react-native';
-import type { Tone } from '@agriconnect/shared';
+import { brand, type Tone } from '@agriconnect/shared';
 
-export const colors = {
-  primary: '#1B7F4B',
-  primaryDark: '#14603A',
-  primaryDeep: '#0E4429',
-  primaryLight: '#E8F5ED',
-  primaryMid: '#C9E6D4',
-  primaryBright: '#25A361',
-  accent: '#E9A23B',
-  accentLight: '#FDF3E1',
-  bg: '#FAF7F0',
-  bgAlt: '#F4F0E7',
-  card: '#FFFFFF',
-  cardTint: '#FCFBF8',
-  text: '#15271D',
-  textSoft: '#3E5147',
-  muted: '#73827A',
-  border: '#E7EAE4',
-  borderStrong: '#D2D8D1',
-  danger: '#C0392B',
-  dangerLight: '#FDECEA',
-  success: '#1B7F4B',
-  successLight: '#E8F5ED',
-  warning: '#B7791F',
-  warningLight: '#FEF3DF',
-  info: '#2B6CB0',
-  infoLight: '#E6F0FA',
-  purple: '#6B46C1',
-  purpleLight: '#EFE9FB',
-  neutral: '#5F6B64',
-  neutralLight: '#EEF0EE',
-  white: '#FFFFFF',
-  overlay: 'rgba(14, 38, 26, 0.5)',
-} as const;
+/** Shared brand tokens live in @agriconnect/shared; RN-specific styles live here. */
+export const colors = brand.colors;
+export const spacing = brand.spacing;
+export const radius = brand.radius;
 
 export const toneColors: Record<Tone, { bg: string; fg: string; border: string }> = {
   neutral: { bg: colors.neutralLight, fg: colors.neutral, border: '#DDE1DE' },
@@ -44,9 +15,6 @@ export const toneColors: Record<Tone, { bg: string; fg: string; border: string }
   purple: { bg: colors.purpleLight, fg: colors.purple, border: '#D5C8F2' },
   green: { bg: colors.primaryLight, fg: colors.primaryDark, border: colors.primaryMid },
 };
-
-export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
-export const radius = { sm: 10, md: 14, lg: 20, xl: 26, full: 999 } as const;
 
 export const shadow: ViewStyle = {
   shadowColor: '#0E261A',
@@ -73,7 +41,7 @@ export const shadowFloating: ViewStyle = {
 };
 
 export const typography = {
-  h1: { fontSize: 27, fontWeight: '800', color: colors.text, letterSpacing: -0.6 } as TextStyle,
+  h1: { fontSize: 27, fontWeight: '800', color: colors.deepGreen, letterSpacing: -0.6 } as TextStyle,
   h2: { fontSize: 21, fontWeight: '800', color: colors.text, letterSpacing: -0.35 } as TextStyle,
   h3: { fontSize: 16.5, fontWeight: '800', color: colors.text, letterSpacing: -0.15 } as TextStyle,
   body: { fontSize: 14, color: colors.text, lineHeight: 21 } as TextStyle,

@@ -4,7 +4,6 @@ import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  APP_NAME,
   MOCK_OTP,
   dashboardRouteForRole,
   emailLoginSchema,
@@ -15,9 +14,11 @@ import {
 } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import {
+  BrandRow,
   Button,
   SegmentedTabs,
   TextField,
+  brand,
   colors,
   errorMessage,
   radius,
@@ -28,18 +29,6 @@ import {
 
 const ADMIN_PORTAL_MESSAGE =
   'Branch Admin accounts use the AgriConnect Admin web portal, not the mobile app. Sign in with a Farmer, Agronomist or Channel Partner account.';
-
-/** Small tree + sun mark used in the brand tile (variant 1: no hero watermark). */
-function TreeSunMark() {
-  return (
-    <View style={styles.logo}>
-      <View style={styles.logoSun} />
-      <View style={styles.logoTrunk} />
-      <View style={styles.logoCanopy} />
-      <View style={styles.logoCanopyShade} />
-    </View>
-  );
-}
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -181,13 +170,7 @@ export default function LoginScreen() {
     <View style={styles.root}>
       <View style={styles.shell}>
         <SafeAreaView edges={['top']} style={styles.header}>
-          <View style={styles.brandRow}>
-            <TreeSunMark />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.brandTitle}>{APP_NAME}</Text>
-              <Text style={styles.brandTag} numberOfLines={1}>Farm smarter, together.</Text>
-            </View>
-          </View>
+          <BrandRow />
           <View style={styles.welcomeCopy}>
             <Text style={styles.welcomeTitle}>Welcome back.</Text>
             <Text style={styles.welcomeSub}>Sign in to continue to your dashboard.</Text>
@@ -200,11 +183,11 @@ export default function LoginScreen() {
               <View style={styles.card}>
                 <View style={styles.cardHead}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.cardTitle}>Sign in to AgriConnect</Text>
+                    <Text style={styles.cardTitle}>Sign in to {brand.name}</Text>
                     <Text style={[typography.small, { marginTop: 4 }]}>Use mobile OTP or email &amp; password.</Text>
                   </View>
                   <View style={styles.secureBadge}>
-                    <Ionicons name="shield-checkmark-outline" size={19} color={colors.danger} />
+                    <Ionicons name="shield-checkmark-outline" size={19} color={colors.shieldFg} />
                   </View>
                 </View>
               <SegmentedTabs
@@ -343,35 +326,21 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#E9ECE4', alignItems: 'center' },
-  shell: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: colors.bgAlt },
+  root: { flex: 1, backgroundColor: colors.canvas, alignItems: 'center' },
+  shell: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: colors.cream },
   header: { paddingHorizontal: 22, paddingTop: 8, paddingBottom: 22 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  logo: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
-    backgroundColor: '#E5F0DC',
-    overflow: 'hidden',
-  },
-  logoSun: { position: 'absolute', top: 7, right: 6, width: 11, height: 11, borderRadius: 6, backgroundColor: colors.accent },
-  logoTrunk: { position: 'absolute', bottom: 6, left: 18, width: 3, height: 10, borderRadius: 2, backgroundColor: '#8A6740' },
-  logoCanopy: { position: 'absolute', bottom: 12, left: 9, width: 21, height: 21, borderRadius: 11, backgroundColor: '#2E7D4F' },
-  logoCanopyShade: { position: 'absolute', bottom: 15, left: 9, width: 12, height: 12, borderRadius: 6, backgroundColor: '#58A46B' },
-  brandTitle: { color: '#1E3B29', fontSize: 19, fontWeight: '800', letterSpacing: -0.35 },
-  brandTag: { color: '#7A8780', fontSize: 11, marginTop: 1 },
   welcomeCopy: { marginTop: 30 },
-  welcomeTitle: { color: '#1E3B29', fontSize: 28, fontWeight: '800', letterSpacing: -0.7 },
-  welcomeSub: { color: '#6F7B73', fontSize: 13, lineHeight: 19, marginTop: 6 },
+  welcomeTitle: { color: colors.deepGreen, fontSize: 28, fontWeight: '800', letterSpacing: -0.7 },
+  welcomeSub: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 6 },
   surface: {
     flex: 1,
     backgroundColor: colors.card,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
     borderWidth: 1,
-    borderColor: '#EAECE5',
+    borderColor: colors.cardBorder,
     borderBottomWidth: 0,
-    shadowColor: '#0E261A',
+    shadowColor: colors.primaryDeep,
     shadowOpacity: 0.08,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: -4 },
@@ -382,12 +351,12 @@ const styles = StyleSheet.create({
   card: { flex: 1 },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 18 },
   cardTitle: { color: colors.text, fontSize: 17, fontWeight: '800', letterSpacing: -0.25 },
-  secureBadge: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.dangerLight, alignItems: 'center', justifyContent: 'center' },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: colors.infoLight, borderRadius: radius.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#C9DDF2' },
-  adminBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, backgroundColor: colors.infoLight, borderRadius: radius.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#C9DDF2' },
+  secureBadge: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.shieldBg, alignItems: 'center', justifyContent: 'center' },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: colors.infoLight, borderRadius: radius.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: colors.infoLight },
+  adminBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, backgroundColor: colors.infoLight, borderRadius: radius.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: colors.infoLight },
   adminBannerTitle: { fontSize: 13.5, fontWeight: '800', color: colors.info },
   adminBannerText: { fontSize: 12.5, color: colors.info, lineHeight: 17, marginTop: 2 },
   otpHead: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primaryLight, borderRadius: radius.md, padding: 13, marginBottom: 14, borderWidth: 1, borderColor: colors.primaryMid },
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 6, marginTop: 'auto', paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border },
-  link: { color: colors.primary, fontWeight: '800', fontSize: 13 },
+  link: { color: colors.olive, fontWeight: '800', fontSize: 13 },
 });

@@ -4,10 +4,11 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowRight, BarChart3, Boxes, Leaf, ShieldCheck, Sprout, Wallet, MapPin, CheckCircle2, AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
-import { APP_NAME, ROLE_LABELS, TAGLINE, emailLoginSchema } from '@agriconnect/shared';
+import { ArrowRight, BarChart3, Boxes, ShieldCheck, Sprout, Wallet, MapPin, CheckCircle2, AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { APP_NAME, ROLE_LABELS, TAGLINE, brand, emailLoginSchema } from '@agriconnect/shared';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { BrandMark } from '@/components/brand-mark';
 import { Button, Card, Field, Input } from '@/components/ui';
 
 export default function LoginPage() {
@@ -62,27 +63,25 @@ export default function LoginPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
-      <div className="relative hidden overflow-hidden bg-gradient-to-br from-agri-700 via-agri-600 to-[#2E9A62] p-10 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-white/10" />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-white/10" />
+      <div className="relative hidden overflow-hidden bg-cream p-10 text-ink lg:flex lg:flex-col lg:justify-between">
+        <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full opacity-60" style={{ backgroundColor: brand.colors.mintTile }} />
+        <div className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full opacity-50" style={{ backgroundColor: brand.colors.mintTile }} />
         <div className="relative flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-2xl bg-white text-agri-600 shadow-lg">
-            <Leaf className="size-6" />
-          </div>
+          <BrandMark size={48} />
           <div>
-            <div className="text-xl font-extrabold tracking-tight">{APP_NAME}</div>
-            <div className="text-xs text-white/80">{TAGLINE}</div>
+            <div className="text-xl font-extrabold tracking-tight" style={{ color: brand.colors.deepGreen }}>{APP_NAME}</div>
+            <div className="text-xs" style={{ color: brand.colors.muted }}>{TAGLINE}</div>
           </div>
         </div>
 
         <div className="relative max-w-lg">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
+          <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold" style={{ backgroundColor: brand.colors.mintTile, color: brand.colors.deepGreen }}>
             <ShieldCheck className="size-3.5" /> Branch Admin Console
           </div>
-          <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight">
+          <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight" style={{ color: brand.colors.deepGreen }}>
             Run your agri-input network from one calm dashboard.
           </h1>
-          <p className="mt-4 text-[15px] leading-relaxed text-white/85">
+          <p className="mt-4 text-[15px] leading-relaxed" style={{ color: brand.colors.muted }}>
             Farmers order through the AgriConnect app with COD, Channel Partners deliver, agronomists advise — and the admin console keeps stock, commissions, visits and queries in sync.
           </p>
           <div className="mt-8 grid grid-cols-2 gap-3">
@@ -94,15 +93,15 @@ export default function LoginPage() {
               { icon: BarChart3, label: 'Live KPIs & 8 reports' },
               { icon: CheckCircle2, label: 'COD & payment tracking' },
             ].map((f) => (
-              <div key={f.label} className="flex items-center gap-2.5 rounded-xl bg-white/10 px-3 py-2.5 text-[13px] font-semibold">
-                <f.icon className="size-4 shrink-0" />
+              <div key={f.label} className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-2.5 text-[13px] font-semibold" style={{ color: brand.colors.textSoft }}>
+                <f.icon className="size-4 shrink-0" style={{ color: brand.colors.olive }} />
                 {f.label}
               </div>
             ))}
           </div>
         </div>
 
-        <div className="relative text-xs text-white/70">
+        <div className="relative text-xs" style={{ color: brand.colors.muted }}>
           Connected to your Supabase project — every record you add here is stored in Postgres.
         </div>
       </div>
@@ -111,11 +110,9 @@ export default function LoginPage() {
       <div className="flex items-center justify-center bg-cream px-4 py-10 sm:px-8">
         <div className="w-full max-w-md">
           <div className="mb-6 flex items-center gap-3 lg:hidden">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-agri-600 text-white">
-              <Leaf className="size-5" />
-            </div>
+            <BrandMark size={40} />
             <div>
-              <div className="text-lg font-extrabold text-ink">{APP_NAME} Admin</div>
+              <div className="text-lg font-extrabold text-ink" style={{ color: brand.colors.deepGreen }}>{APP_NAME} Admin</div>
               <div className="text-xs text-ink-muted">{TAGLINE}</div>
             </div>
           </div>

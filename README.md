@@ -33,9 +33,8 @@ agriconnect/
 │   ├── mobile/            Expo app — one role-based AgriConnect app for farmers, agronomists and Channel Partners
 │   └── admin/             Next.js web console — 14 operational pages, charts, tables, CSV exports
 ├── packages/
-│   ├── shared/            Domain types, constants, Zod v4 schemas, role route helpers, utilities
-│   ├── supabase/          Typed `AgriApi` contract + Supabase adapter
-│   └── mobile-ui/         Shared Expo UI kit, theme, stores, query hooks, role screens
+│   ├── shared/            Domain types, constants, Zod v4 schemas, role routes, brand.json (single color source)
+│   └── supabase/          Typed `AgriApi` contract + Supabase adapter
 ├── supabase/
 │   ├── migrations/        one consolidated migration: tables/enums/indexes, RPCs/triggers, RLS, reporting views, performance indexes, storage
 │   └── functions/         Deno Edge Functions: mobile-auth (public mobile OTP/registration) and admin-users (admin-only provisioning)
@@ -231,12 +230,12 @@ packages/supabase/src/
 
 - Apps call `getApi()` and type-check against `AgriApi`, which is implemented once over Supabase.
 - `packages/shared` holds the shared types (`OrderStatus`, view models such as `AdminDashboard`, `ReportResult`, `CropCalendar*`), constants, Zod schemas and date/currency utilities — used identically on mobile and web.
-- `packages/mobile-ui` centralises theme tokens (deep green `#1B7F4B`, cream background, white cards), UI primitives, React Query hooks, Zustand stores (auth, cart, toast) and the shared role screens, so the single mobile app stays thin and visually consistent.
+- `apps/mobile/src/ui` holds the RN primitives, brand mark, providers, React Query hooks and Zustand stores (auth, cart, toast) for the single mobile app.
 - Admin uses Tailwind CSS v4, shadcn-style UI primitives, TanStack Table v8, Recharts, React Hook Form + Zod and Sonner toasts. All pages render client-side with loading skeletons, empty and error states.
 
 ### Theme
 
-Deep green `#1B7F4B` primary, cream page background, white cards, subtle borders, pill badges, tabular numerics in tables, branded agriculture iconography (Ionicons on mobile, Lucide on admin). Product and brand imagery uses remote Unsplash URLs.
+Change colors in ONE place: `packages/shared/src/brand.json`, then run `pnpm brand:generate` to regenerate every SVG/PNG logo, app icon and splash alongside the UI. Botanical tree + sun logo, olive `#5A6E25` primary buttons, cream `#F8F4EA` background, white cards, subtle borders. See `docs/brand-guide.md`.
 
 ---
 

@@ -16,7 +16,6 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { FALLBACK_PRODUCT_IMAGE, initials, type Tone } from '@agriconnect/shared';
@@ -223,7 +222,7 @@ export function Button({
 }) {
   const isDisabled = disabled || loading;
   const palette: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
-    primary: { bg: colors.primary, fg: colors.white, border: colors.primary },
+    primary: { bg: colors.olive, fg: colors.white, border: colors.olive },
     secondary: { bg: colors.primaryLight, fg: colors.primaryDark, border: colors.primaryMid },
     outline: { bg: colors.card, fg: colors.text, border: colors.borderStrong },
     ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
@@ -243,7 +242,7 @@ export function Button({
         styles.btn,
         {
           height,
-          backgroundColor: isDisabled ? (variant === 'primary' ? colors.primaryMid : colors.neutralLight) : p.bg,
+          backgroundColor: isDisabled ? (variant === 'primary' ? '#C7CEB5' : colors.neutralLight) : p.bg,
           borderColor: isDisabled ? 'transparent' : p.border,
           paddingHorizontal: size === 'sm' ? 14 : 20,
           opacity: pressed ? 0.9 : 1,
@@ -254,14 +253,6 @@ export function Button({
         style,
       ]}
     >
-      {isPrimary ? (
-        <LinearGradient
-          colors={[colors.primaryBright, colors.primary, colors.primaryDark]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: radius.md }]}
-        />
-      ) : null}
       {loading ? (
         <ActivityIndicator size="small" color={fg} style={{ marginRight: 8 }} />
       ) : icon ? (
@@ -993,7 +984,7 @@ export const styles = StyleSheet.create({
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   backBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', ...shadowSoft },
   backBtnGreen: { backgroundColor: 'rgba(255,255,255,0.16)', borderColor: 'transparent' },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, ...shadow },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.cardBorder, ...shadowSoft },
   cardPadded: { padding: 18 },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.xl, marginBottom: 10 },
   sectionTitle: { ...typography.h3, letterSpacing: -0.2 },
@@ -1007,12 +998,11 @@ export const styles = StyleSheet.create({
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: 1 },
   iconBtn: { alignItems: 'center', justifyContent: 'center' },
   iconBtnLight: { borderWidth: 1, borderColor: colors.border, ...shadowSoft },
-  btnPrimaryShadow: { shadowColor: colors.primaryDeep, shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
+  btnPrimaryShadow: { shadowColor: '#3B4A18', shadowOpacity: 0.16, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
   iconBadge: { position: 'absolute', top: -3, right: -3, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: colors.bg },
   iconBadgeText: { color: colors.white, fontSize: 9.5, fontWeight: '800' },
   fieldLabel: { fontSize: 12.5, fontWeight: '800', color: colors.textSoft, marginBottom: 7, letterSpacing: 0.1 },
-  inputWrap: { flexDirection: 'row', alignItems: 'center', minHeight: 50, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.cardTint, paddingHorizontal: 14 },
-  inputWrapFocused: { borderColor: colors.primary, backgroundColor: colors.white, ...shadowSoft },
+  inputWrap: { flexDirection: 'row', alignItems: 'center', minHeight: 50, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: radius.md, backgroundColor: colors.card, paddingHorizontal: 14 },
   searchWrap: { borderRadius: radius.full, minHeight: 50, backgroundColor: colors.card, paddingHorizontal: 16, ...shadowSoft },
   input: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 0, minHeight: 46 },
   fieldError: { fontSize: 12, color: colors.danger, marginTop: 5, fontWeight: '600' },

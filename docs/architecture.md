@@ -1,14 +1,31 @@
 # AgriConnect Architecture (simple guide)
 
-This project is a TypeScript monorepo. For a .NET team, read it like this:
+This project is a TypeScript monorepo with **2 apps + 2 packages** (plain-English version:
+[`docs/how-the-app-works.md`](./how-the-app-works.md)).
+
+- `apps/mobile` — the **single** Expo app for Farmer, Channel Partner and Agronomist roles.
+  All React Native UI, providers, store and brand mark live in `apps/mobile/src/ui/`.
+- `apps/admin` — the Next.js Branch Admin console.
+- `packages/shared` — pure cross-app code: types, Zod schemas, constants, and the
+  **single source of truth for colors** (`brand.json` + `theme.ts`).
+- `packages/supabase` — the backend API layer (services + repositories).
+
+Why there is no `packages/mobile-ui`: it existed when there were three separate mobile
+apps. Now one mobile app consumes it, and the Next.js admin cannot use React Native
+components. Moving it into `apps/mobile/src/ui` keeps one straight path and no extra
+workspace hop. See [`docs/brand-guide.md`](./brand-guide.md) and
+[`docs/ui-and-keyboard-rules.md`](./ui-and-keyboard-rules.md).
+
+For a .NET team, read it like this:
 
 | .NET concept | Where it lives here |
 |---|---|
 | Presentation (Controllers / Views) | `apps/*` — Expo screens and Next.js pages |
+| Mobile UI kit & providers | `apps/mobile/src/ui` |
 | Application services (use cases) | `packages/supabase/src/modules/<name>/*.service.ts` |
 | Service contracts (interfaces + DTOs) | `packages/supabase/src/modules/<name>/*.contract.ts`; composed into `AgriApi` in `SupabaseApi.ts` |
 | Repositories / DbContext | `packages/supabase/src/modules/<name>/*.repository.ts` + `SupabaseClient.ts` (also builds read models joining names/items for display) |
-| Domain / DTOs / validation | `packages/shared/src` |
+| Domain / DTOs / validation / brand tokens | `packages/shared/src` |
 | DI container (`Program.cs`) | `packages/supabase/src/SupabaseApi.ts` (`createSupabaseApi`) |
 | Stored procedures + authorization | `supabase/migrations/*.sql` (RPC functions + RLS) |
 | Server Functions (Azure Functions) | `supabase/functions/*` (Edge Functions) |

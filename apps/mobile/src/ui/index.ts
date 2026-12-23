@@ -1,4 +1,6 @@
+export { brand } from '@agriconnect/shared';
 export * from './theme';
+export * from './brand';
 export * from './ui';
 export * from './domain';
 export * from './store';
