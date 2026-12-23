@@ -247,4 +247,16 @@ foreach ($d in $scales.Keys) {
 }
 $iconSrc.Dispose(); $fgSrc.Dispose(); $bgSrc.Dispose(); $monoSrc.Dispose(); $splashSrc.Dispose()
 
+# ── 5. Native Android splash/status colors (from brand.json) ────────────────
+# Theme.App.SplashScreen uses @color/splashscreen_background; without updating
+# this generated file the launch screen stays the old dark green.
+$colorsXml = @"
+<resources>
+  <color name="splashscreen_background">$($c.cream)</color>
+  <color name="iconBackground">$($c.cream)</color>
+  <color name="colorPrimary">$($c.olive)</color>
+</resources>
+"@
+Set-Content (Join-Path $res 'values\colors.xml') $colorsXml -NoNewline
+
 Write-Host "Brand assets regenerated from $brandPath + $templatePath"

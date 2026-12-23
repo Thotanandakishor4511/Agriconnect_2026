@@ -6,6 +6,7 @@ import { Redirect, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { APP_NAME, ROLE_LABELS, dashboardRouteForRole, type Role } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
+import { BrandMark } from './brand';
 import { useAuthStore, useCartStore } from './store';
 import { Button, ToastHost } from './ui';
 import { colors, radius, spacing, typography } from './theme';
@@ -52,11 +53,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
 export function SplashLoading() {
   return (
     <View style={styles.splash}>
-      <View style={styles.logo}>
-        <Ionicons name="leaf" size={34} color={colors.white} />
-      </View>
-      <Text style={styles.brand}>{APP_NAME}</Text>
-      <ActivityIndicator color={colors.primary} style={{ marginTop: 18 }} />
+      <BrandMark size={72} />
+      <Text style={[styles.brand, { color: colors.deepGreen }]}>{APP_NAME}</Text>
+      <ActivityIndicator color={colors.olive} style={{ marginTop: 18 }} />
     </View>
   );
 }

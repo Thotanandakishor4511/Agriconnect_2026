@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { BrandMark } from '@/components/brand-mark';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -101,9 +102,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-2.5 px-5 py-5">
-        <div className="flex size-10 items-center justify-center rounded-xl bg-agri-600 text-white shadow-sm">
-          <Leaf className="size-5" />
-        </div>
+        <BrandMark size={40} />
         <div className="min-w-0">
           <div className="truncate text-base font-extrabold tracking-tight text-ink">{APP_NAME}</div>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-agri-700">
