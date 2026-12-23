@@ -246,7 +246,7 @@ packages/supabase/src/
 
 ### Theme
 
-Change colors in ONE place: `packages/shared/src/brand.json`, then run `pnpm brand:generate` to regenerate every SVG/PNG logo, app icon and splash alongside the UI. Botanical tree + sun logo, olive `#5A6E25` primary buttons, cream `#F8F4EA` background, white cards, subtle borders. See `docs/brand-guide.md`.
+Change colors in ONE place: `packages/shared/src/brand.json`, then run `pnpm brand:generate` to regenerate every SVG/PNG logo, app icon and splash alongside the UI. Botanical tree + sun logo, olive `#5A6E25` primary buttons, cream `#F8F4EA` background, white cards, subtle borders. See `docs/brand-guide.md`. For AI agents, use the verified **[`docs/MASTER_AGENT_PROMPT.md`](./docs/MASTER_AGENT_PROMPT.md)**.
 
 ---
 
