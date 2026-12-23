@@ -32,7 +32,7 @@ export default function FarmerProfileScreen() {
 
   const confirmSignOut = async () => {
     const doSignOut = async () => {
-      await signOut();
+      await signOut().catch(() => undefined);
       toast('Signed out', 'info');
       router.replace('/Login' as Href);
     };

@@ -27,7 +27,7 @@ export default function AgronomistMoreScreen() {
 
   const confirmSignOut = () => {
     const doSignOut = async () => {
-      await signOut();
+      await signOut().catch(() => undefined);
       toast('Signed out', 'info');
       router.replace('/Login' as Href);
     };

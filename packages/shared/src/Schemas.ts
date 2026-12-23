@@ -27,7 +27,7 @@ const optionalEmailField = z
 
 export const emailLoginSchema = z.object({
   email: z.string().trim().min(1, 'Email is required').refine(isValidEmail, 'Enter a valid email address'),
-  password: requiredString('Password', 6, 72),
+  password: z.string().min(6, 'Password must be at least 6 characters').max(72, 'Password must be at most 72 characters'),
 });
 export type EmailLoginValues = z.infer<typeof emailLoginSchema>;
 
@@ -248,7 +248,3 @@ export const consultationUpdateSchema = z.object({
   assigned_agronomist_id: z.string().optional().nullable(),
   preferred_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
-
-export function normalizePhoneValue(phone: string): string {
-  return normalizePhone(phone);
-}

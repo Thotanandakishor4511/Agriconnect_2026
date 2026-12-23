@@ -48,8 +48,6 @@ import {
   useCommissionSummary,
   useConsultationsList,
   useDebounced,
-  useMarkAllNotificationsRead,
-  useNotifications,
   useOrder,
   useProduct,
   useProducts,
@@ -106,7 +104,6 @@ import {
   SourceBadge,
   VisitReportCard,
 } from './domain';
-import { NotificationItem } from './domain';
 
 /* ─────────────────────────── Marketplace (staff) ─────────────────────────── */
 
@@ -1252,41 +1249,6 @@ export function StaffConsultationsScreen({ canManage = false }: { canManage?: bo
 
 /* ─────────────────────────── Notifications & profile ─────────────────────────── */
 
-export function StaffNotificationsScreen() {
-  const router = useRouter();
-  const profile = useProfile();
-  const { refreshing, onRefresh } = useRefresh();
-  const notifications = useNotifications(profile.id);
-  const markAll = useMarkAllNotificationsRead(profile.id);
-  const list = notifications.data ?? [];
-  const unread = list.filter((n) => !n.is_read).length;
-
-  useEffect(() => {
-    if (notifications.isSuccess && unread > 0) {
-      const t = setTimeout(() => {
-        void getApi().notifications.markNotificationsReadByProfileId(profile.id).catch(() => undefined);
-      }, 1200);
-      return () => clearTimeout(t);
-    }
-  }, [notifications.isSuccess, unread, profile.id]);
-
-  return (
-    <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <TopBar title="Notifications" subtitle={unread > 0 ? `${unread} unread update${unread === 1 ? '' : 's'}` : 'You are all caught up'} profileId={profile.id} onBack={() => router.back()} showCart={false} showBell={false} />
-      {unread > 0 ? <Button title="Mark all as read" variant="secondary" size="sm" icon="checkmark-done-outline" loading={markAll.isPending} onPress={() => markAll.mutate()} style={{ marginBottom: 12 }} /> : null}
-      {notifications.isLoading ? (
-        <SkeletonList count={5} height={84} />
-      ) : notifications.isError ? (
-        <ErrorState message={notifications.error?.message} onRetry={() => void notifications.refetch()} />
-      ) : list.length === 0 ? (
-        <EmptyState icon="notifications-off-outline" title="No notifications yet" message="Order, delivery, commission and query updates will appear here." />
-      ) : (
-        list.map((n) => <NotificationItem key={n.id} notification={n} />)
-      )}
-    </Screen>
-  );
-}
-
 export function StaffProfileScreen({ children }: { children?: React.ReactNode }) {
   const router = useRouter();
   const toast = useToast();
@@ -1294,7 +1256,7 @@ export function StaffProfileScreen({ children }: { children?: React.ReactNode })
   const signOut = useAuthStore((s) => s.signOut);
 
   const doSignOut = async () => {
-    await signOut();
+    await signOut().catch(() => undefined);
     toast('Signed out', 'info');
     router.replace('/Login' as Href);
   };

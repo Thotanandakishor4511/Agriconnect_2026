@@ -201,12 +201,6 @@ export const NOTIFICATION_TYPES = [
   'stock',
 ] as const;
 
-export const STORAGE_BUCKETS = {
-  productImages: 'product-images',
-  avatars: 'avatars',
-  visitPhotos: 'visit-photos',
-} as const;
-
 export const REPORT_RANGES = ['weekly', 'monthly', 'quarterly', 'yearly'] as const;
 export const REPORT_RANGE_LABELS: Record<(typeof REPORT_RANGES)[number], string> = {
   weekly: 'This Week',

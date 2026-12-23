@@ -2,12 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import {
   APP_NAME,
   MOCK_OTP,
-  TAGLINE,
   dashboardRouteForRole,
   emailLoginSchema,
   isMobileRole,
@@ -30,6 +28,18 @@ import {
 
 const ADMIN_PORTAL_MESSAGE =
   'Branch Admin accounts use the AgriConnect Admin web portal, not the mobile app. Sign in with a Farmer, Agronomist or Channel Partner account.';
+
+/** Small tree + sun mark used in the brand tile (variant 1: no hero watermark). */
+function TreeSunMark() {
+  return (
+    <View style={styles.logo}>
+      <View style={styles.logoSun} />
+      <View style={styles.logoTrunk} />
+      <View style={styles.logoCanopy} />
+      <View style={styles.logoCanopyShade} />
+    </View>
+  );
+}
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -170,59 +180,33 @@ export default function LoginScreen() {
   return (
     <View style={styles.root}>
       <View style={styles.shell}>
-        <LinearGradient colors={['#0B3F27', '#126A3F', '#1C9455']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-          <View pointerEvents="none" style={styles.heroOrbOne} />
-          <View pointerEvents="none" style={styles.heroOrbTwo} />
-          <Ionicons name="leaf" size={190} color="rgba(255,255,255,0.055)" style={styles.heroWatermark} />
-          <SafeAreaView edges={['top']}>
-            <View style={styles.brandRow}>
-              <View style={styles.logo}>
-                <Ionicons name="leaf" size={25} color={colors.primary} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.brandTitle}>{APP_NAME}</Text>
-                <Text style={styles.brandTag} numberOfLines={1}>{TAGLINE}</Text>
-              </View>
+        <SafeAreaView edges={['top']} style={styles.header}>
+          <View style={styles.brandRow}>
+            <TreeSunMark />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.brandTitle}>{APP_NAME}</Text>
+              <Text style={styles.brandTag} numberOfLines={1}>Farm smarter, together.</Text>
             </View>
-            <View style={styles.heroCopy}>
-              <Text style={styles.heroTitle}>One app for every{'\n'}<Text style={styles.heroAccent}>field role.</Text></Text>
-              <Text style={styles.heroSub}>Order genuine inputs, follow your crop calendar, plan visits and manage deliveries. Sign in and we will open the right dashboard for your role.</Text>
-              <View style={styles.heroPills}>
-                <View style={styles.heroPill}>
-                  <View style={styles.heroPillIcon}>
-                    <Ionicons name="storefront-outline" size={13} color={colors.white} />
-                  </View>
-                  <Text style={styles.heroPillText}>Marketplace</Text>
-                </View>
-                <View style={styles.heroPill}>
-                  <View style={styles.heroPillIcon}>
-                    <Ionicons name="medkit-outline" size={13} color={colors.white} />
-                  </View>
-                  <Text style={styles.heroPillText}>Expert advisory</Text>
-                </View>
-                <View style={styles.heroPill}>
-                  <View style={styles.heroPillIcon}>
-                    <Ionicons name="cash-outline" size={13} color={colors.white} />
-                  </View>
-                  <Text style={styles.heroPillText}>COD & commissions</Text>
-                </View>
-              </View>
-            </View>
-          </SafeAreaView>
-        </LinearGradient>
+          </View>
+          <View style={styles.welcomeCopy}>
+            <Text style={styles.welcomeTitle}>Welcome back.</Text>
+            <Text style={styles.welcomeSub}>Sign in to continue to your dashboard.</Text>
+          </View>
+        </SafeAreaView>
 
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            <View style={styles.card}>
-              <View style={styles.cardHead}>
-                <View style={{ flex: 1 }}>
-                  <Text style={typography.h2}>Sign in to AgriConnect</Text>
-                  <Text style={[typography.small, { marginTop: 4 }]}>Use mobile OTP or email & password. New here? Create your account in under a minute.</Text>
+        <View style={styles.surface}>
+          <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+            <ScrollView style={styles.scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <View style={styles.card}>
+                <View style={styles.cardHead}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.cardTitle}>Sign in to AgriConnect</Text>
+                    <Text style={[typography.small, { marginTop: 4 }]}>Use mobile OTP or email &amp; password.</Text>
+                  </View>
+                  <View style={styles.secureBadge}>
+                    <Ionicons name="shield-checkmark-outline" size={19} color={colors.danger} />
+                  </View>
                 </View>
-                <View style={styles.secureBadge}>
-                  <Ionicons name="shield-checkmark-outline" size={20} color={colors.primary} />
-                </View>
-              </View>
               <SegmentedTabs
                 value={mode}
                 fill
@@ -349,108 +333,61 @@ export default function LoginScreen() {
                   <Text style={styles.link}>Create an account</Text>
                 </Pressable>
               </View>
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
+              </View>
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#EBF0E8', alignItems: 'center' },
-  shell: {
-    flex: 1,
-    width: '100%',
-    maxWidth: 480,
-    backgroundColor: colors.bg,
-    shadowColor: '#0E261A',
-    shadowOpacity: 0.12,
-    shadowRadius: 32,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 8,
-  },
-  hero: {
-    paddingHorizontal: 22,
-    paddingBottom: 50,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
-    zIndex: 0,
-    shadowColor: colors.primaryDeep,
-    shadowOpacity: 0.22,
-    shadowRadius: 22,
-    shadowOffset: { width: 0, height: 9 },
-    elevation: 7,
-  },
-  heroOrbOne: { position: 'absolute', width: 240, height: 240, borderRadius: 120, backgroundColor: 'rgba(255,255,255,0.07)', top: -110, right: -76 },
-  heroOrbTwo: { position: 'absolute', width: 170, height: 170, borderRadius: 85, backgroundColor: 'rgba(255,255,255,0.045)', bottom: -90, left: -62 },
-  heroWatermark: { position: 'absolute', right: -34, bottom: -16, transform: [{ rotate: '-18deg' }] },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
+  root: { flex: 1, backgroundColor: '#E9ECE4', alignItems: 'center' },
+  shell: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: colors.bgAlt },
+  header: { paddingHorizontal: 22, paddingTop: 8, paddingBottom: 22 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   logo: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
-    backgroundColor: '#FDFCF8',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#071A10',
-    shadowOpacity: 0.22,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 5,
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    backgroundColor: '#E5F0DC',
+    overflow: 'hidden',
   },
-  brandTitle: { color: colors.white, fontSize: 20.5, fontWeight: '800', letterSpacing: -0.35 },
-  brandTag: { color: 'rgba(255,255,255,0.76)', fontSize: 11, marginTop: 2, letterSpacing: 0.05 },
-  heroCopy: { marginTop: 27, maxWidth: 360 },
-  heroTitle: { color: colors.white, fontSize: 30, fontWeight: '800', lineHeight: 36, letterSpacing: -0.85 },
-  heroAccent: { color: '#FFD58B' },
-  heroSub: { color: 'rgba(255,255,255,0.82)', fontSize: 13.5, lineHeight: 20.5, marginTop: 11 },
-  heroPills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 17 },
-  heroPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    paddingLeft: 7,
-    paddingRight: 12,
-    paddingVertical: 6,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
-  },
-  heroPillIcon: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroPillText: { color: colors.white, fontSize: 11.5, fontWeight: '700', letterSpacing: 0.05 },
-  scroll: { zIndex: 2 },
-  body: { paddingHorizontal: 18, paddingTop: 0, paddingBottom: 44 },
-  card: {
+  logoSun: { position: 'absolute', top: 7, right: 6, width: 11, height: 11, borderRadius: 6, backgroundColor: colors.accent },
+  logoTrunk: { position: 'absolute', bottom: 6, left: 18, width: 3, height: 10, borderRadius: 2, backgroundColor: '#8A6740' },
+  logoCanopy: { position: 'absolute', bottom: 12, left: 9, width: 21, height: 21, borderRadius: 11, backgroundColor: '#2E7D4F' },
+  logoCanopyShade: { position: 'absolute', bottom: 15, left: 9, width: 12, height: 12, borderRadius: 6, backgroundColor: '#58A46B' },
+  brandTitle: { color: '#1E3B29', fontSize: 19, fontWeight: '800', letterSpacing: -0.35 },
+  brandTag: { color: '#7A8780', fontSize: 11, marginTop: 1 },
+  welcomeCopy: { marginTop: 30 },
+  welcomeTitle: { color: '#1E3B29', fontSize: 28, fontWeight: '800', letterSpacing: -0.7 },
+  welcomeSub: { color: '#6F7B73', fontSize: 13, lineHeight: 19, marginTop: 6 },
+  surface: {
+    flex: 1,
     backgroundColor: colors.card,
-    borderRadius: 24,
-    padding: 20,
-    marginTop: -14,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
     borderWidth: 1,
-    borderColor: '#ECEEE7',
+    borderColor: '#EAECE5',
+    borderBottomWidth: 0,
     shadowColor: '#0E261A',
-    shadowOpacity: 0.13,
-    shadowRadius: 26,
-    shadowOffset: { width: 0, height: 11 },
-    elevation: 8,
-    zIndex: 2,
+    shadowOpacity: 0.08,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: -4 },
+    elevation: 4,
   },
+  scroll: { flex: 1 },
+  body: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 22, flexGrow: 1 },
+  card: { flex: 1 },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 18 },
-  secureBadge: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.primaryLight, borderWidth: 1, borderColor: colors.primaryMid, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { color: colors.text, fontSize: 17, fontWeight: '800', letterSpacing: -0.25 },
+  secureBadge: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.dangerLight, alignItems: 'center', justifyContent: 'center' },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: colors.infoLight, borderRadius: radius.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#C9DDF2' },
   adminBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, backgroundColor: colors.infoLight, borderRadius: radius.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#C9DDF2' },
   adminBannerTitle: { fontSize: 13.5, fontWeight: '800', color: colors.info },
   adminBannerText: { fontSize: 12.5, color: colors.info, lineHeight: 17, marginTop: 2 },
   otpHead: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primaryLight, borderRadius: radius.md, padding: 13, marginBottom: 14, borderWidth: 1, borderColor: colors.primaryMid },
-  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 6, marginTop: 18, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border },
+  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 6, marginTop: 'auto', paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border },
   link: { color: colors.primary, fontWeight: '800', fontSize: 13 },
 });

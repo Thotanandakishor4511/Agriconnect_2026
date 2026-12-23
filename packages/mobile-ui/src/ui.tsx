@@ -326,7 +326,9 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
 }
 
 export function TextField({ label, error, hint, required, icon, right, containerStyle, inputStyle, multiline, ...rest }: TextFieldProps) {
-  const [focused, setFocused] = useState(false);
+  // NOTE: Do not hold React state keyed to onFocus/onBlur here. On Android 13 (RN 0.88),
+  // committing a re-render during TextInput focus makes InputMethodManager call
+  // onFinishInputView() immediately after showing the keyboard.
   return (
     <View style={[{ marginBottom: spacing.md }, containerStyle]}>
       {label ? (
@@ -339,24 +341,17 @@ export function TextField({ label, error, hint, required, icon, right, container
         style={[
           styles.inputWrap,
           multiline && { minHeight: 104, alignItems: 'flex-start', paddingVertical: 11 },
-          focused && styles.inputWrapFocused,
           error ? { borderColor: colors.danger } : null,
           rest.editable === false && { backgroundColor: colors.neutralLight },
         ]}
       >
-        {icon ? <Ionicons name={icon} size={18} color={focused ? colors.primary : colors.muted} style={{ marginRight: 8, marginTop: multiline ? 2 : 0 }} /> : null}
+        {icon ? <Ionicons name={icon} size={18} color={colors.muted} style={{ marginRight: 8, marginTop: multiline ? 2 : 0 }} /> : null}
         <TextInput
           {...rest}
           multiline={multiline}
           placeholderTextColor="#9AA69F"
-          onFocus={(e) => {
-            setFocused(true);
-            rest.onFocus?.(e);
-          }}
-          onBlur={(e) => {
-            setFocused(false);
-            rest.onBlur?.(e);
-          }}
+          onFocus={rest.onFocus}
+          onBlur={rest.onBlur}
           style={[styles.input, multiline && { minHeight: 76, textAlignVertical: 'top', paddingTop: 0 }, inputStyle]}
         />
         {right}

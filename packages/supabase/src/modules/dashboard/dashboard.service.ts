@@ -5,6 +5,7 @@ import {
   getCurrentSeason,
   monthShort,
   round2,
+  seasonStart,
   toDateKey,
   type AdminDashboardData,
   type AgronomistDashboardData,
@@ -135,15 +136,10 @@ export function createDashboardService(
     const activeFarmers = farmers.filter((f) => f.is_active && f.profile.is_active);
     const profileMap = indexById(profiles);
     const cropMap = new Map(crops.map((c) => [c.id, c.name]));
-    const start = new Date();
-    start.setHours(0, 0, 0, 0);
-    // Season start mirrors shared seasonStart() — use the earliest current-season crop marker.
+    // Season start must match shared seasonStart(): getCurrentSeason() already
+    // rolls the Rabi year back for Jan-Mar, so no extra year shift is needed here.
     const season = currentSeasonInfo();
-    const seasonMonth = season.season === 'Kharif' ? 5 : season.season === 'Rabi' ? 10 : 3;
-    const seasonStartDate =
-      season.season === 'Rabi' && new Date().getMonth() + 1 <= 3
-        ? new Date(season.year - 1, 10, 1)
-        : new Date(season.year, seasonMonth, 1);
+    const seasonStartDate = seasonStart();
 
     const idle: ChannelPartnerFarmerInsight[] = [];
     for (const f of activeFarmers) {

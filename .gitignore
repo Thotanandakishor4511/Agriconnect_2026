@@ -23,7 +23,9 @@ next-env.d.ts
 .expo-shared
 web-build
 expo-env.d.ts
+apps/mobile/android
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key

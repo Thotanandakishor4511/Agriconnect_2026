@@ -134,6 +134,8 @@ If credentials are missing or still placeholders from `.env.example`, `getSupaba
 
 ### Login behaviour
 
+- The mobile login page scrolls as a whole when the keyboard opens and keeps inputs attached while scrolling. Android login fields hide the blinking caret so UIAutomator can wait for an idle screen; typing and selection remain available.
+
 - **Admin** signs in with email + password using a Supabase Auth admin account on the web console. Branch Admin accounts are rejected by the mobile app.
 - **Mobile roles (Farmer, Agronomist, Channel Partner)** use one shared login screen with **Mobile OTP** or **email/mobile + password** tabs. The role comes from the account profile and the app opens that role's dashboard.
 - **Self-registration** uses one screen with a role dropdown (**Farmer**, **Agronomist**, **Channel Partner**). The OTP flow calls `mobile-auth` (`lookupPhone` / `verifyPhoneOtp`); the code is the fixed **`123456`** — no SMS is sent. An unknown number goes to registration.

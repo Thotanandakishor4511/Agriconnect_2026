@@ -31,7 +31,7 @@ export default function AgronomistFarmersScreen() {
   const debounced = useDebounced(search, 300);
   const farmers = useFarmers({ agronomistId: profile.id, search: debounced });
   const dashboard = useAgronomistDashboard(profile.id);
-  const noVillages = !dashboard.isLoading && (dashboard.data?.villages.length ?? 0) === 0;
+  const noVillages = dashboard.isSuccess && (dashboard.data?.villages.length ?? 0) === 0;
 
   const all = farmers.data ?? [];
   const cps = useMemo(() => {
@@ -109,6 +109,8 @@ export default function AgronomistFarmersScreen() {
 
       {farmers.isLoading || dashboard.isLoading ? (
         <SkeletonList count={5} height={130} />
+      ) : dashboard.isError ? (
+        <ErrorState message={dashboard.error?.message} onRetry={() => void dashboard.refetch()} />
       ) : noVillages ? (
         <EmptyState
           icon="location-outline"

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useRouter, type Href } from 'expo-router';
+import { useRouter } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { profileBasicsSchema } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import {
@@ -22,6 +23,7 @@ import {
 export default function EditProfileScreen() {
   const router = useRouter();
   const toast = useToast();
+  const qc = useQueryClient();
   const profile = useProfile();
   const setProfile = useAuthStore((s) => s.setProfile);
   const farmer = useFarmerByProfile(profile.id);
@@ -52,9 +54,13 @@ export default function EditProfileScreen() {
     if (!parsed.success) {
       for (const issue of parsed.error.issues) map[String(issue.path[0])] = issue.message;
     }
-    if (address.trim().length < 5) map.address = 'Address must be at least 5 characters';
-    if (!/^\d{6}$/.test(pincode)) map.pincode = 'Enter a valid 6-digit pincode';
-    if (!villageId) map.village_id = 'Select your village';
+    // Farm fields only exist when the farmer record is loaded; validating them
+    // without it would block the save while the edits could never be persisted.
+    if (f) {
+      if (address.trim().length < 5) map.address = 'Address must be at least 5 characters';
+      if (!/^\d{6}$/.test(pincode)) map.pincode = 'Enter a valid 6-digit pincode';
+      if (!villageId) map.village_id = 'Select your village';
+    }
     if (Object.keys(map).length) {
       setErrors(map);
       return;
@@ -71,6 +77,8 @@ export default function EditProfileScreen() {
       if (f) {
         await api.farmers.updateFarmerDetailsById(f.id, { address: address.trim(), pincode, village_id: villageId });
       }
+      // Refresh derived data (e.g. the farmer-by-profile cart context) after saving.
+      await qc.invalidateQueries();
       toast('Profile updated', 'success');
       router.back();
     } catch (e) {
@@ -96,11 +104,19 @@ export default function EditProfileScreen() {
 
       <SectionTitle title="Farm details" icon="home-outline" />
       <Card>
+        {!f && !farmer.isLoading ? (
+          <Banner
+            tone="info"
+            title="Farm details unavailable"
+            message="Your farmer record could not be loaded, so only your name can be updated right now. Pull to refresh and try again."
+          />
+        ) : null}
         <SelectField
           label="Village"
           required
           value={villageId}
           options={villageOptions}
+          disabled={!f}
           onChange={(v) => {
             const prev = villages.data?.find((x) => x.id === villageId);
             setVillageId(v);
@@ -112,8 +128,8 @@ export default function EditProfileScreen() {
           error={errors.village_id}
           searchable
         />
-        <TextArea label="Address" required value={address} onChangeText={setAddress} error={errors.address} />
-        <TextField label="Pincode" required value={pincode} onChangeText={(t) => setPincode(t.replace(/[^0-9]/g, '').slice(0, 6))} keyboardType="number-pad" maxLength={6} error={errors.pincode} />
+        <TextArea label="Address" required value={address} onChangeText={setAddress} editable={!!f} error={errors.address} />
+        <TextField label="Pincode" required value={pincode} onChangeText={(t) => setPincode(t.replace(/[^0-9]/g, '').slice(0, 6))} editable={!!f} keyboardType="number-pad" maxLength={6} error={errors.pincode} />
       </Card>
       <Button title="Save changes" icon="checkmark-outline" onPress={save} loading={busy} style={{ marginTop: 16 }} />
       <Button title="Cancel" variant="ghost" onPress={() => router.back()} style={{ marginTop: 8 }} />

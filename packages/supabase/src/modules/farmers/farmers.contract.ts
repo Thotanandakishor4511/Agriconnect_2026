@@ -1,4 +1,4 @@
-import type { FarmerDetail, FarmerListItem, Profile, RegisterFarmerInput, Season } from '@agriconnect/shared';
+import type { FarmerDetail, FarmerListItem, RegisterFarmerInput, Season } from '@agriconnect/shared';
 
 /** Filters accepted when listing farmers. */
 export interface FarmerListParams {
@@ -18,7 +18,7 @@ export interface FarmersContract {
   getFarmerByProfileId(profileId: string): Promise<FarmerListItem | null>;
   getFarmerById(farmerId: string): Promise<FarmerDetail | null>;
   listFarmers(params?: FarmerListParams): Promise<FarmerListItem[]>;
-  registerFarmerByStaff(input: RegisterFarmerInput, registeredBy?: Profile): Promise<FarmerDetail>;
+  registerFarmerByStaff(input: RegisterFarmerInput): Promise<FarmerDetail>;
   updateFarmerActiveStatusById(farmerId: string, isActive: boolean): Promise<void>;
   updateFarmerDetailsById(farmerId: string, patch: { address?: string; pincode?: string; village_id?: string }): Promise<void>;
 }

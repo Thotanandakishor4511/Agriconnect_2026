@@ -29,7 +29,7 @@ export default function ChannelPartnerFarmersScreen() {
   const debounced = useDebounced(search, 300);
   const farmers = useFarmers({ channelPartnerId: profile.id, search: debounced });
   const villages = useVillages();
-  const noVillages = !villages.isLoading && !(villages.data ?? []).some((v) => v.assigned_channel_partner_id === profile.id);
+  const noVillages = villages.isSuccess && !(villages.data ?? []).some((v) => v.assigned_channel_partner_id === profile.id);
 
   const all = farmers.data ?? [];
   const list = useMemo(() => {
@@ -88,6 +88,8 @@ export default function ChannelPartnerFarmersScreen() {
 
       {farmers.isLoading || villages.isLoading ? (
         <SkeletonList count={5} height={130} />
+      ) : villages.isError ? (
+        <ErrorState message={villages.error?.message} onRetry={() => void villages.refetch()} />
       ) : noVillages ? (
         <EmptyState
           icon="location-outline"

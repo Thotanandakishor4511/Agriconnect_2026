@@ -27,7 +27,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
     void boot();
     const unsubscribe = api.auth.subscribeToAuthStateChange((profile) => {
       const current = useAuthStore.getState().profile;
-      if (!profile) useCartStore.getState().clear();
+      if (!profile) {
+        useCartStore.getState().clear();
+        // Drop the previous account's cached queries so the next sign-in cannot see them.
+        queryClient.clear();
+      }
       if (profile?.id !== current?.id || profile?.is_active !== current?.is_active) {
         useAuthStore.getState().setProfile(profile);
       }

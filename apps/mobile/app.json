@@ -13,6 +13,9 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.agriconnect.mobile",
+      "versionCode": 1,
+      "softwareKeyboardLayoutMode": "pan",
       "adaptiveIcon": {
         "backgroundColor": "#1B7F4B",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

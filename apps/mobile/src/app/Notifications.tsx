@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { useRouter } from 'expo-router';
-import { getApi } from '@agriconnect/supabase';
 import {
   Button,
   EmptyState,
@@ -28,7 +27,7 @@ export default function NotificationsScreen() {
     // Viewing the inbox marks unread notifications as read once loaded.
     if (notifications.isSuccess && unread > 0) {
       const t = setTimeout(() => {
-        void getApi().notifications.markNotificationsReadByProfileId(profile.id).catch(() => undefined);
+        markAll.mutate();
       }, 1200);
       return () => clearTimeout(t);
     }

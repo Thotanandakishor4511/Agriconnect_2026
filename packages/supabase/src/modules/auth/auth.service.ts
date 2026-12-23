@@ -1,4 +1,4 @@
-import { MOCK_OTP, normalizePhone, type PhoneLookup, type Profile, type RegisterMobileAccountInput } from '@agriconnect/shared';
+import { MOCK_OTP, normalizePhone, phoneToEmail, type PhoneLookup, type Profile, type RegisterMobileAccountInput } from '@agriconnect/shared';
 import type { AgriSupabaseClient } from '../../SupabaseClient';
 import type { AuthContract } from './auth.contract';
 import { createAuthRepository } from './auth.repository';
@@ -96,19 +96,20 @@ export function createAuthService(sb: AgriSupabaseClient): AuthService {
         throw new Error('Your account has been deactivated. Please contact the branch admin.');
       }
       const profileEmail = lookup.profile.email?.trim().toLowerCase();
-      const syntheticEmail = `${phone}@otp.agriconnect.demo`;
+      const syntheticEmail = phoneToEmail(phone);
       const candidates = Array.from(new Set([profileEmail, syntheticEmail].filter((v): v is string => !!v)));
       let lastError: unknown = null;
       for (const email of candidates) {
         try {
           await signInViaAuth(email, password);
-          return await fetchOwnProfileAfterSignIn();
         } catch (e) {
-          lastError = e;
-          // Only try the synthetic login email when the profile has another email
+          // Only try the next candidate email when the sign-in itself failed
           // (e.g. a staff-registered farmer whose optional email differs from auth).
-          if (candidates.length === 1) break;
+          lastError = e;
+          continue;
         }
+        // Signed in: surface profile problems (deactivated, missing) instead of retrying.
+        return await fetchOwnProfileAfterSignIn();
       }
       throw lastError instanceof Error ? lastError : new Error('Sign in failed');
     },

@@ -113,7 +113,7 @@ export const useCartStore = create<CartState>()(
           };
         }),
       setDelivery: (patch) => set((state) => ({ ...state, ...patch })),
-      clear: () => set({ items: [] }),
+      clear: () => set({ items: [], farmerId: null, farmerName: null, deliveryAddress: '', villageId: null }),
     }),
     {
       name: 'agriconnect.cart.v1',
