@@ -71,7 +71,7 @@ export default function AgronomistDashboard() {
               </Text>
             </Card>
           ) : null}
-          <LinearGradient colors={[colors.primary, colors.primaryDeep]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          <LinearGradient colors={[colors.heroStart, colors.heroMid, colors.heroEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
             <Text style={styles.heroLabel}>TODAY · {formatDate(toDateKey()).toUpperCase()}</Text>
             <Text style={styles.heroTitle}>
               {d.today_schedule ? `${d.today_schedule.village?.name} village visit` : 'No village visit planned today'}
@@ -206,7 +206,7 @@ export default function AgronomistDashboard() {
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: radius.xl, padding: spacing.xl, marginBottom: spacing.lg, shadowColor: '#0E261A', shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
+  hero: { borderRadius: radius.xl, padding: spacing.xl, marginBottom: spacing.lg, shadowColor: colors.shadow, shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   heroLabel: { color: 'rgba(255,255,255,0.78)', fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
   heroTitle: { color: colors.white, fontSize: 21, fontWeight: '800', marginTop: 6, letterSpacing: -0.3 },
   heroSub: { color: 'rgba(255,255,255,0.84)', fontSize: 13, lineHeight: 19, marginTop: 5 },

@@ -146,3 +146,4 @@ native library changes the native shell too, which is why Steps 2 and 3 exist.
 | `adb.exe: no devices/emulators found` | Replug USB, enable USB debugging, then `adb kill-server; adb start-server; adb devices -l`. |
 | Metro bundled stale code | Delete `apps\mobile\android\app\build\generated\assets\react\release\index.android.bundle` or run `cd apps\mobile; npx expo start -c`, then rebuild. |
 | `Task 'assembleyrelease' not found` | Correct spelling is `assembleRelease` (capital R, no "y"). |
+| `ninja: error: unknown target 'react_codegen_...'` after removing a native library | Stale CMake cache. Remove `apps\mobile\android\app\build\intermediates\cxx`, `apps\mobile\android\app\.cxx` and the matching `C:\cxx\<hash>` folder, then rebuild. |

@@ -11,6 +11,7 @@ import {
   SearchBar,
   SkeletonList,
   TopBar,
+  colors,
   useDebounced,
   useFarmers,
   useProfile,
@@ -115,5 +116,5 @@ export default function ChannelPartnerFarmersScreen() {
 
 const styles = StyleSheet.create({
   addRow: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 12 },
-  addBtn: { fontSize: 13.5, fontWeight: '800', color: '#1B7F4B' },
+  addBtn: { fontSize: 13.5, fontWeight: '800', color: colors.primary },
 });

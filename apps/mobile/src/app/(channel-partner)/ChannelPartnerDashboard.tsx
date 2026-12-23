@@ -52,7 +52,7 @@ export default function ChannelPartnerDashboard() {
               message="Your account is active. The branch admin will assign villages to you shortly; your farmers, orders and sales will appear here once assigned."
             />
           ) : null}
-          <LinearGradient colors={[colors.primary, colors.primaryDeep]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          <LinearGradient colors={[colors.heroStart, colors.heroMid, colors.heroEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
             <Text style={styles.heroLabel}>THIS SEASON · {d.current_season.label.toUpperCase()}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 6 }}>
               <View>
@@ -212,7 +212,7 @@ function MonthBars({ points }: { points: { month: string; orders: number; sales:
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: radius.xl, padding: spacing.xl, marginBottom: spacing.lg, shadowColor: '#0E261A', shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
+  hero: { borderRadius: radius.xl, padding: spacing.xl, marginBottom: spacing.lg, shadowColor: colors.shadow, shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   heroLabel: { color: 'rgba(255,255,255,0.78)', fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
   heroValue: { color: colors.white, fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
   heroSub: { color: 'rgba(255,255,255,0.82)', fontSize: 12.5, marginTop: 2 },

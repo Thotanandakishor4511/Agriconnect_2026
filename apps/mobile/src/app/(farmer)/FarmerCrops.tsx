@@ -36,7 +36,7 @@ export default function FarmerCropsScreen() {
       <TopBar title="Crop calendar" subtitle="Stage-wise problems, solutions & products" profileId={profile.id} showCart={false} />
 
       {farmer.data && farmer.data.crops.length > 0 ? (
-        <LinearGradient colors={[colors.primary, colors.primaryDeep]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.myCropsCard}>
+        <LinearGradient colors={[colors.heroStart, colors.heroMid, colors.heroEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.myCropsCard}>
           <View style={styles.myCropsIcon}>
             <Ionicons name="leaf" size={18} color={colors.white} />
           </View>

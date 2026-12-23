@@ -11,6 +11,7 @@ import {
   SearchBar,
   SkeletonList,
   TopBar,
+  colors,
   typography,
   useAgronomistDashboard,
   useDebounced,
@@ -144,6 +145,6 @@ export default function AgronomistFarmersScreen() {
 
 const styles = StyleSheet.create({
   addRow: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 8 },
-  addBtn: { fontSize: 13.5, fontWeight: '800', color: '#1B7F4B' },
-  strip: { backgroundColor: '#F3EFE5', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 12 },
+  addBtn: { fontSize: 13.5, fontWeight: '800', color: colors.primary },
+  strip: { backgroundColor: colors.stripBg, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 12 },
 });

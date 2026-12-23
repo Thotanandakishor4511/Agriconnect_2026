@@ -43,5 +43,7 @@ How the UI reads the same file:
 | `deepGreen` | `#3F4A22` | "Agri Connect", "Welcome back." |
 | `muted` | `#939A78` | "Farm smarter, together.", subtitles |
 | `olive` | `#5A6E25` | Primary buttons ("Send OTP"), links |
+| `heroStart` / `heroMid` / `heroEnd` | `#829D39` / `#5A6E25` / `#3F4A22` | All dashboard/profile/crop hero gradients |
 
-No Expo logo, no old leaf icon, no hero watermark.
+**Zero hardcoded hex colors** in `apps/mobile/src` — every screen and shared component uses
+`colors.*` from `brand.json`. No Expo logo, no old leaf brand icon, no dark-green hero.

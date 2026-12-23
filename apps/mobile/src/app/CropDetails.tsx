@@ -199,7 +199,7 @@ export default function CropDetailsScreen() {
 
 const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  heroImage: { borderRadius: radius.lg, shadowColor: '#0E261A', shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 7 }, elevation: 4 },
+  heroImage: { borderRadius: radius.lg, shadowColor: colors.shadow, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 7 }, elevation: 4 },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stageChip: {
     paddingHorizontal: 14,

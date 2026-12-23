@@ -115,11 +115,11 @@ export function Card({
     tone === 'primary'
       ? { backgroundColor: colors.primaryLight, borderColor: colors.primaryMid }
       : tone === 'warning'
-        ? { backgroundColor: colors.warningLight, borderColor: '#F6DDB0' }
+        ? { backgroundColor: colors.warningLight, borderColor: colors.warningBorder }
         : tone === 'danger'
-          ? { backgroundColor: colors.dangerLight, borderColor: '#F3C4BE' }
+          ? { backgroundColor: colors.dangerLight, borderColor: colors.dangerBorder }
           : tone === 'info'
-            ? { backgroundColor: colors.infoLight, borderColor: '#C9DDF2' }
+            ? { backgroundColor: colors.infoLight, borderColor: colors.infoBorder }
             : tone === 'flat'
               ? { backgroundColor: colors.bgAlt, borderColor: 'transparent', elevation: 0, shadowOpacity: 0 }
               : undefined;
@@ -242,7 +242,7 @@ export function Button({
         styles.btn,
         {
           height,
-          backgroundColor: isDisabled ? (variant === 'primary' ? '#C7CEB5' : colors.neutralLight) : p.bg,
+          backgroundColor: isDisabled ? (variant === 'primary' ? colors.primaryDisabled : colors.neutralLight) : p.bg,
           borderColor: isDisabled ? 'transparent' : p.border,
           paddingHorizontal: size === 'sm' ? 14 : 20,
           opacity: pressed ? 0.9 : 1,
@@ -340,7 +340,7 @@ export function TextField({ label, error, hint, required, icon, right, container
         <TextInput
           {...rest}
           multiline={multiline}
-          placeholderTextColor="#9AA69F"
+          placeholderTextColor={colors.placeholder}
           onFocus={rest.onFocus}
           onBlur={rest.onBlur}
           style={[styles.input, multiline && { minHeight: 76, textAlignVertical: 'top', paddingTop: 0 }, inputStyle]}
@@ -409,7 +409,7 @@ export function SelectField({
         style={[styles.inputWrap, { justifyContent: 'space-between' }, disabled && { backgroundColor: colors.neutralLight, opacity: 0.7 }, error ? { borderColor: colors.danger } : null]}
         accessibilityRole="button"
       >
-        <Text style={[{ fontSize: 15, flex: 1 }, selected ? { color: colors.text, fontWeight: '600' } : { color: '#9AA69F' }]} numberOfLines={1}>
+        <Text style={[{ fontSize: 15, flex: 1 }, selected ? { color: colors.text, fontWeight: '600' } : { color: colors.placeholder }]} numberOfLines={1}>
           {selected ? selected.label : placeholder}
         </Text>
         <Ionicons name="chevron-down" size={18} color={colors.muted} />
@@ -427,7 +427,7 @@ export function SelectField({
                   value={query}
                   onChangeText={setQuery}
                   placeholder="Search…"
-                  placeholderTextColor="#9AA69F"
+                  placeholderTextColor={colors.placeholder}
                   style={styles.input}
                   autoFocus
                 />
@@ -612,7 +612,7 @@ export function RemoteImage({
 }
 
 export function Skeleton({ width = '100%' as const, height = 14, radius: r = 6, style }: { width?: number | `${number}%`; height?: number; radius?: number; style?: StyleProp<ViewStyle> }) {
-  return <View style={[{ width, height, borderRadius: r, backgroundColor: '#E9ECE7', opacity: 0.9 }, style]} />;
+  return <View style={[{ width, height, borderRadius: r, backgroundColor: colors.skeleton, opacity: 0.9 }, style]} />;
 }
 
 export function SkeletonList({ count = 4, height = 92 }: { count?: number; height?: number }) {
@@ -891,7 +891,7 @@ export function SearchBar({ value, onChange, placeholder = 'Search…', style }:
         value={value}
         onChangeText={onChange}
         placeholder={placeholder}
-        placeholderTextColor="#9AA69F"
+        placeholderTextColor={colors.placeholder}
         style={styles.input}
         returnKeyType="search"
         autoCapitalize="none"
@@ -942,10 +942,10 @@ export function ToastHost({ children }: { children: ReactNode }) {
   }, []);
   const palette =
     toast?.tone === 'error'
-      ? { bg: '#7F1D1D', icon: 'alert-circle' as IconName }
+      ? { bg: colors.toastError, icon: 'alert-circle' as IconName }
       : toast?.tone === 'success'
         ? { bg: colors.primaryDeep, icon: 'checkmark-circle' as IconName }
-        : { bg: '#1F2D27', icon: 'information-circle' as IconName };
+        : { bg: colors.toastInfo, icon: 'information-circle' as IconName };
   return (
     <ToastContext.Provider value={show}>
       {children}
@@ -998,7 +998,7 @@ export const styles = StyleSheet.create({
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: 1 },
   iconBtn: { alignItems: 'center', justifyContent: 'center' },
   iconBtnLight: { borderWidth: 1, borderColor: colors.border, ...shadowSoft },
-  btnPrimaryShadow: { shadowColor: '#3B4A18', shadowOpacity: 0.16, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
+  btnPrimaryShadow: { shadowColor: colors.ctaShadow, shadowOpacity: 0.16, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
   iconBadge: { position: 'absolute', top: -3, right: -3, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: colors.bg },
   iconBadgeText: { color: colors.white, fontSize: 9.5, fontWeight: '800' },
   fieldLabel: { fontSize: 12.5, fontWeight: '800', color: colors.textSoft, marginBottom: 7, letterSpacing: 0.1 },
@@ -1035,7 +1035,7 @@ export const styles = StyleSheet.create({
   segmentActive: { backgroundColor: colors.card, ...shadowSoft },
   segmentText: { fontSize: 13, fontWeight: '600', color: colors.muted },
   fab: { position: 'absolute', right: 18, bottom: 22, height: 58, paddingHorizontal: 20, borderRadius: 29, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', ...shadowFloating },
-  bottomBar: { backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: spacing.lg, paddingTop: 12, shadowColor: '#0E261A', shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: -6 }, elevation: 12 },
+  bottomBar: { backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: spacing.lg, paddingTop: 12, shadowColor: colors.shadow, shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: -6 }, elevation: 12 },
   toastWrap: { position: 'absolute', left: 16, right: 16, bottom: 96, alignItems: 'center' },
   toast: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, paddingVertical: 12, borderRadius: radius.md, maxWidth: 520, width: '100%', ...shadowFloating },
 });

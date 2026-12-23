@@ -50,7 +50,7 @@ export default function FarmerProfileScreen() {
     <Screen>
       <TopBar title="My profile" subtitle="Farmer account" profileId={profile.id} showCart={false} />
 
-      <LinearGradient colors={[colors.primary, '#11613A', colors.primaryDeep]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.profileHero}>
+      <LinearGradient colors={[colors.heroStart, colors.heroMid, colors.heroEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.profileHero}>
         <View pointerEvents="none" style={styles.heroOrb} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={styles.avatarRing}>
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
     padding: 18,
     overflow: 'hidden',
-    shadowColor: '#0E261A',
+    shadowColor: colors.shadow,
     shadowOpacity: 0.2,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 9 },
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: '#F1CBC5',
+    borderColor: colors.dangerBorderStrong,
   },
   signOutText: { color: colors.danger, fontWeight: '800', fontSize: 15 },
 });

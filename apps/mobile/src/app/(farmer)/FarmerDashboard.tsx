@@ -54,7 +54,7 @@ export default function FarmerDashboard() {
         <ErrorState message={dashboard.error?.message} onRetry={() => void dashboard.refetch()} />
       ) : (
         <>
-          <LinearGradient colors={[colors.primary, '#11613A', colors.primaryDeep]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          <LinearGradient colors={[colors.heroStart, colors.heroMid, colors.heroEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
             <View pointerEvents="none" style={styles.heroOrbOne} />
             <View pointerEvents="none" style={styles.heroOrbTwo} />
             <View style={styles.heroBadge}>
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     padding: 20,
     marginBottom: spacing.lg,
     overflow: 'hidden',
-    shadowColor: '#0E261A',
+    shadowColor: colors.shadow,
     shadowOpacity: 0.2,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 9 },

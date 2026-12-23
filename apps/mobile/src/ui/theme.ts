@@ -7,17 +7,17 @@ export const spacing = brand.spacing;
 export const radius = brand.radius;
 
 export const toneColors: Record<Tone, { bg: string; fg: string; border: string }> = {
-  neutral: { bg: colors.neutralLight, fg: colors.neutral, border: '#DDE1DE' },
-  info: { bg: colors.infoLight, fg: colors.info, border: '#C9DDF2' },
-  warning: { bg: colors.warningLight, fg: colors.warning, border: '#F6DDB0' },
-  success: { bg: colors.successLight, fg: colors.success, border: '#BFE0CC' },
-  danger: { bg: colors.dangerLight, fg: colors.danger, border: '#F3C4BE' },
-  purple: { bg: colors.purpleLight, fg: colors.purple, border: '#D5C8F2' },
+  neutral: { bg: colors.neutralLight, fg: colors.neutral, border: colors.borderStrong },
+  info: { bg: colors.infoLight, fg: colors.info, border: colors.infoBorder },
+  warning: { bg: colors.warningLight, fg: colors.warning, border: colors.warningBorder },
+  success: { bg: colors.successLight, fg: colors.success, border: colors.primaryMid },
+  danger: { bg: colors.dangerLight, fg: colors.danger, border: colors.dangerBorder },
+  purple: { bg: colors.purpleLight, fg: colors.purple, border: colors.purpleBorder },
   green: { bg: colors.primaryLight, fg: colors.primaryDark, border: colors.primaryMid },
 };
 
 export const shadow: ViewStyle = {
-  shadowColor: '#0E261A',
+  shadowColor: colors.shadow,
   shadowOpacity: 0.07,
   shadowRadius: 16,
   shadowOffset: { width: 0, height: 7 },
@@ -25,7 +25,7 @@ export const shadow: ViewStyle = {
 };
 
 export const shadowSoft: ViewStyle = {
-  shadowColor: '#0E261A',
+  shadowColor: colors.shadow,
   shadowOpacity: 0.055,
   shadowRadius: 10,
   shadowOffset: { width: 0, height: 3 },
@@ -33,7 +33,7 @@ export const shadowSoft: ViewStyle = {
 };
 
 export const shadowFloating: ViewStyle = {
-  shadowColor: '#0E261A',
+  shadowColor: colors.shadow,
   shadowOpacity: 0.14,
   shadowRadius: 22,
   shadowOffset: { width: 0, height: 10 },

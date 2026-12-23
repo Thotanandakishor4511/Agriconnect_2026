@@ -20,7 +20,7 @@ export const roleTabBarOptions = {
     height: 68,
     paddingBottom: 10,
     paddingTop: 7,
-    shadowColor: '#0E261A',
+    shadowColor: colors.shadow,
     shadowOpacity: 0.07,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: -5 },

@@ -234,7 +234,7 @@ function TagLine({ label, values }: { label: string; values: string[] }) {
 
 const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  heroImage: { borderRadius: radius.lg, shadowColor: '#0E261A', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
+  heroImage: { borderRadius: radius.lg, shadowColor: colors.shadow, shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
   thumbWrap: { borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 2, backgroundColor: colors.card },
   variantRow: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, padding: 13, minHeight: 64 },
   variantRowActive: { borderColor: colors.primary, backgroundColor: colors.primaryLight, shadowColor: colors.primaryDeep, shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },

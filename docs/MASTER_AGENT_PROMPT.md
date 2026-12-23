@@ -39,8 +39,11 @@ Docs that are already written and MUST be respected:
 
 Brand (locked): name "Agri Connect" (two words), tagline "Farm smarter, together.",
 botanical tree + sun SVG from assets/brand/tree-sun-mark.template.svg, cream #F8F4EA
-background, mint tile #ECF0DE, olive CTA #5A6E25, deep olive text #3F4A22.
+background, mint tile #ECF0DE, olive CTA #5A6E25, deep olive text #3F4A22,
+hero gradients ONLY [colors.heroStart, colors.heroMid, colors.heroEnd].
+ZERO hardcoded hex colors in apps/mobile/src — use colors.* from brand.json.
 NO Expo default logo, NO old leaf brand icon, NO dark-green hero/splash.
+Unused native deps must not be kept (react-native-keyboard-controller was removed).
 
 ====================================================================
 2. OFFICIAL SOURCES ONLY — VERIFY BEFORE WRITING CODE
