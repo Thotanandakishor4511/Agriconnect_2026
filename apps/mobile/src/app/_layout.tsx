@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
-import { Appearance } from 'react-native';
+import { Appearance, Platform } from 'react-native';
+import { NavigationBar } from 'expo-navigation-bar';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { NavigationBar } from 'expo-navigation-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setSupabaseAuthStorage } from '@agriconnect/supabase';
 import { MOBILE_ROLES, type Role } from '@agriconnect/shared';
@@ -68,14 +68,20 @@ export default function RootLayout() {
 
   const { dark, mode, system } = useAppTheme();
   useEffect(() => {
-    // React Navigation "Keeping the native theme in sync": native Alert/system
-    // bars follow the in-app override; null returns control to the OS.
-    Appearance.setColorScheme(mode === 'system' ? 'unspecified' : mode);
+    // Only force native Appearance for explicit in-app overrides; "system"
+    // keeps the OS appearance untouched (important on MIUI).
+    if (mode !== 'system') Appearance.setColorScheme(mode);
   }, [mode]);
+
+  useEffect(() => {
+    // JS-only Android system button color: 'dark' = dark buttons on light bar,
+    // 'light' = light buttons on dark bar (matches expo-navigation-bar native source
+    // and real Expo apps such as bna-ui templates).
+    if (Platform.OS === 'android') NavigationBar.setStyle(dark ? 'light' : 'dark');
+  }, [dark]);
   return (
     <AppProviders>
       <StatusBar style={dark ? 'light' : 'dark'} />
-      <NavigationBar style={dark ? 'dark' : 'light'} />
       <Stack
         key={`${mode}:${system ?? 'light'}`}
         screenLayout={screenLayout}
