@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Appearance } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { NavigationBar } from 'expo-navigation-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setSupabaseAuthStorage } from '@agriconnect/supabase';
 import { MOBILE_ROLES, type Role } from '@agriconnect/shared';
@@ -74,6 +75,7 @@ export default function RootLayout() {
   return (
     <AppProviders>
       <StatusBar style={dark ? 'light' : 'dark'} />
+      <NavigationBar style={dark ? 'dark' : 'light'} />
       <Stack
         key={`${mode}:${system ?? 'light'}`}
         screenLayout={screenLayout}

@@ -273,6 +273,7 @@ $colorsXml = @"
   <color name="splashscreen_background">$($c.cream)</color>
   <color name="iconBackground">$($c.cream)</color>
   <color name="colorPrimary">$($c.olive)</color>
+  <color name="navigationBarColor">$($c.cream)</color>
 </resources>
 "@
 Set-Content (Join-Path $res 'values\colors.xml') $colorsXml -NoNewline
@@ -293,6 +294,7 @@ $nightColorsXml = @"
   <color name="splashscreen_background">$($dark.cream)</color>
   <color name="iconBackground">$($dark.cream)</color>
   <color name="colorPrimary">$($dark.olive)</color>
+  <color name="navigationBarColor">$($dark.cream)</color>
 </resources>
 "@
 Set-Content (Join-Path $nightDir 'colors.xml') $nightColorsXml -NoNewline
