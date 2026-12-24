@@ -5,7 +5,7 @@ import { useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNotifications } from './hooks';
 import { cartCount, useCartStore } from './store';
-import { colors } from './theme';
+import { colors, useAppTheme } from './theme';
 import { Header, IconButton, type IconName } from './ui';
 
 const baseTabBarStyle = {
@@ -26,13 +26,20 @@ const baseTabBarStyle = {
  */
 export function useRoleTabBarOptions() {
   const insets = useSafeAreaInsets();
+  const { colors: themeColors } = useAppTheme();
   const bottom = Math.max(insets.bottom, 10);
   return {
     headerShown: false,
-    tabBarActiveTintColor: colors.primary,
-    tabBarInactiveTintColor: colors.muted,
+    tabBarActiveTintColor: themeColors.primary,
+    tabBarInactiveTintColor: themeColors.muted,
     tabBarHideOnKeyboard: true,
-    tabBarStyle: { ...baseTabBarStyle, height: 58 + bottom, paddingBottom: bottom },
+    tabBarStyle: {
+      ...baseTabBarStyle,
+      backgroundColor: themeColors.card,
+      borderTopColor: themeColors.border,
+      height: 58 + bottom,
+      paddingBottom: bottom,
+    },
     tabBarLabelStyle: { fontSize: 11, fontWeight: '700' as const, marginTop: 2 },
     tabBarItemStyle: { paddingVertical: 1 },
   };

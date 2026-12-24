@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { Appearance } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setSupabaseAuthStorage } from '@agriconnect/supabase';
 import { MOBILE_ROLES, type Role } from '@agriconnect/shared';
-import { AppProviders, RoleGate, colors, useAppTheme } from '@/ui';
+import { AppProviders, RoleGate, colors, useAppTheme, useThemeStore } from '@/ui';
 
 // Persist the Supabase auth session on the device so login survives app restarts.
 setSupabaseAuthStorage(AsyncStorage);
@@ -46,7 +47,22 @@ function screenLayout({ route, children }: { route: { name: string }; children: 
 }
 
 export default function RootLayout() {
+  useEffect(() => {
+    // Official Expo Color Themes guidance: listen to Appearance changes so
+    // "System" reacts immediately when the device switches light/dark.
+    useThemeStore.getState().setSystemScheme(Appearance.getColorScheme());
+    const sub = Appearance.addChangeListener(({ colorScheme }) => {
+      useThemeStore.getState().setSystemScheme(colorScheme ?? Appearance.getColorScheme());
+    });
+    return () => sub.remove();
+  }, []);
+
   const { dark, mode, system } = useAppTheme();
+  useEffect(() => {
+    // React Navigation "Keeping the native theme in sync": native Alert/system
+    // bars follow the in-app override; null returns control to the OS.
+    Appearance.setColorScheme(mode === 'system' ? 'unspecified' : mode);
+  }, [mode]);
   return (
     <AppProviders>
       <StatusBar style={dark ? 'light' : 'dark'} />

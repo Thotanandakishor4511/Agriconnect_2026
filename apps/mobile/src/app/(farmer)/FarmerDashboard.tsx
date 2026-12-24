@@ -62,8 +62,8 @@ export default function FarmerDashboard() {
             <View pointerEvents="none" style={styles.heroOrbOne} />
             <View pointerEvents="none" style={styles.heroOrbTwo} />
             <View style={styles.heroBadge}>
-              <Ionicons name="leaf" size={12} color={colors.primaryDeep} />
-              <Text style={{ fontSize: 11, fontWeight: '800', color: colors.primaryDeep, marginLeft: 4 }}>{currentSeasonLabel()} season</Text>
+              <Ionicons name="leaf" size={12} color={colors.heroBadgeFg} />
+              <Text style={{ fontSize: 11, fontWeight: '800', color: colors.heroBadgeFg, marginLeft: 4 }}>{currentSeasonLabel()} season</Text>
             </View>
             <Text style={styles.heroTitle}>Fresh inputs, better harvests.</Text>
             <Text style={styles.heroSub}>
@@ -108,7 +108,7 @@ export default function FarmerDashboard() {
               <Text style={[typography.small, { textAlign: 'center', marginTop: 4 }]}>
                 Explore the marketplace for seeds, fertilisers and crop protection.
               </Text>
-              <Button title="Explore marketplace" icon="storefront-outline" variant="secondary" size="sm" fullWidth={false} onPress={() => router.push('/FarmerMarket' as Href)} style={{ marginTop: 12 }} />
+              <Button title="Explore marketplace" icon="storefront-outline" variant="secondary" size="sm" fullWidth={false} onPress={() => router.push('/FarmerMarket' as Href)} style={{ marginTop: 12, alignSelf: 'center' }} />
             </Card>
           ) : (
             data.recent_orders.map((o) => <OrderCard key={o.id} order={o} onPress={() => router.push(`/OrderDetails?id=${o.id}` as Href)} />)

@@ -17,22 +17,35 @@ import {
 
 export interface ThemeState {
   mode: ThemeMode;
+  /** Live device appearance from Appearance.addChangeListener (not persisted). */
+  systemScheme: 'light' | 'dark' | null;
   setMode: (mode: ThemeMode) => void;
+  setSystemScheme: (scheme: 'light' | 'dark' | null) => void;
 }
 
-/** 'system' (default) follows the device; 'light' / 'dark' override it. */
+/** 'system' (default) follows the device; 'light' / 'dark' override it. Only `mode` is persisted. */
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
       mode: 'system',
+      systemScheme: Appearance.getColorScheme(),
       setMode: (mode) => set({ mode }),
+      setSystemScheme: (systemScheme) => set({ systemScheme }),
     }),
     {
       name: 'agriconnect.theme.v1',
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({ mode: state.mode }),
     },
   ),
 );
+
+/** Combines useColorScheme() with the live Appearance listener for MIUI/Android reliability. */
+export function useSystemScheme(): 'light' | 'dark' | null {
+  const hookScheme = useColorScheme();
+  const listened = useThemeStore((s) => s.systemScheme);
+  return listened ?? hookScheme;
+}
 
 export { spacing, radius, brand };
 export type { ColorTokens, ThemeMode };
@@ -72,7 +85,7 @@ export function defineStyles<T extends AnyStyles>(build: (c: ColorTokens) => T &
 /** Returns plain, RN-registered styles for the active light/dark palette. */
 export function useThemeStyles<T extends AnyStyles>(build: (c: ColorTokens) => T & AnyStyles): T {
   const mode = useThemeStore((s) => s.mode);
-  const system = useColorScheme();
+  const system = useSystemScheme();
   const active = useMemo(() => resolveColors(mode, system), [mode, system]);
   setActiveThemeColors(active);
   return useMemo(
@@ -85,7 +98,7 @@ export function useThemeStyles<T extends AnyStyles>(build: (c: ColorTokens) => T
 export function useAppTheme() {
   const mode = useThemeStore((s) => s.mode);
   const setMode = useThemeStore((s) => s.setMode);
-  const system = useColorScheme();
+  const system = useSystemScheme();
   const resolved = useMemo(() => resolveColors(mode, system), [mode, system]);
   setActiveThemeColors(resolved);
   const dark = mode === 'dark' || (mode === 'system' && system === 'dark');

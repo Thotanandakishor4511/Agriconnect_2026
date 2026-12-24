@@ -9,6 +9,10 @@ saved on the device in AsyncStorage (`agriconnect.theme.v1`).
 - `app.json` config reference: `userInterfaceStyle: "automatic"` requires `expo-system-ui`
   on Android (installed), and `uiMode` in `AndroidManifest.xml` `configChanges` (present).
 - Official example: https://github.com/expo/examples/tree/master/with-router-uniwind (`app.json`)
+- React Navigation Themes: https://reactnavigation.org/docs/themes/ (`theme` prop, dynamic updates, and
+  `Appearance.setColorScheme()` to keep native UI in sync)
+- React Navigation Bottom Tabs: https://reactnavigation.org/docs/bottom-tab-navigator/ (`tabBarStyle`
+  background/border updated dynamically via `screenOptions`)
 - Detect scheme with `Appearance.getColorScheme()` / `useColorScheme()` from `react-native`,
   as documented in the Expo guide.
 

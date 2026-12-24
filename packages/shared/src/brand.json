@@ -67,7 +67,8 @@
     "primaryDisabled": "#C7CEB5",
     "stripBg": "#F3EFE5",
     "purpleBorder": "#D5C8F2",
-    "unreadRow": "#F1F5E6"
+    "unreadRow": "#F1F5E6",
+    "heroBadgeFg": "#3F4A22"
   },
   "dark": {
     "cream": "#141A11",
@@ -135,7 +136,8 @@
     "primaryDisabled": "#3B4B2D",
     "stripBg": "#1E271A",
     "purpleBorder": "#3E3454",
-    "unreadRow": "#23301B"
+    "unreadRow": "#23301B",
+    "heroBadgeFg": "#F2C14D"
   },
   "spacing": { "xs": 4, "sm": 8, "md": 12, "lg": 16, "xl": 20, "xxl": 28 },
   "radius": { "sm": 10, "md": 14, "lg": 20, "xl": 26, "full": 999 }
