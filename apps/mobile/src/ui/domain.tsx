@@ -449,7 +449,7 @@ export function NotificationItem({ notification, onPress }: { notification: AppN
     general: 'notifications',
   };
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.notifRow, !notification.is_read && { backgroundColor: colors.primaryLight + '80' }, pressed && { opacity: 0.85 }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.notifRow, !notification.is_read && { backgroundColor: colors.unreadRow }, pressed && { opacity: 0.85 }]}>
       <View style={[styles.notifIcon, { backgroundColor: notification.is_read ? colors.neutralLight : colors.primaryLight }]}>
         <Ionicons name={iconMap[notification.type] ?? 'notifications'} size={18} color={notification.is_read ? colors.muted : colors.primary} />
       </View>

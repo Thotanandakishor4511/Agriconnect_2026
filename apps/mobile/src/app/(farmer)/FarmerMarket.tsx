@@ -42,7 +42,7 @@ export default function FarmerMarketScreen() {
       <TopBar title="Marketplace" subtitle="Genuine inputs delivered to your village · Cash on Delivery" profileId={profile.id} />
       <SearchBar value={search} onChange={setSearch} placeholder="Search urea, neem oil, bollworm…" />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingTop: 12, paddingBottom: 14, paddingRight: 6, gap: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: 'flex-start', paddingTop: 12, paddingBottom: 14, paddingRight: 6, gap: 8 }}>
         <Chip label="All categories" selected={!categoryId} onPress={() => setCategoryId('')} />
         {(categories.data ?? []).map((c) => (
           <Chip key={c.id} label={c.name} selected={categoryId === c.id} onPress={() => setCategoryId(categoryId === c.id ? '' : c.id)} />

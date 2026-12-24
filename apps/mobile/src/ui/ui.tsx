@@ -40,7 +40,7 @@ export function Screen({ children, scroll = true, refreshing = false, onRefresh,
   const content = scroll ? (
     <ScrollView
       style={styles.flex}
-      contentContainerStyle={[padded && styles.screenPadded, footer ? { paddingBottom: 110 } : null, styles.screenGrow]}
+      contentContainerStyle={[padded && styles.screenPadded, footer ? { paddingBottom: 110 } : null]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       refreshControl={
@@ -992,7 +992,7 @@ export const styles = StyleSheet.create({
   badge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4.5, borderRadius: radius.full, borderWidth: 1, alignSelf: 'flex-start' },
   badgeSm: { paddingHorizontal: 7, paddingVertical: 2 },
   badgeText: { fontSize: 11.5, fontWeight: '700' },
-  chip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.full, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  chip: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.full, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary, ...shadowSoft },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.textSoft },
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: 1 },

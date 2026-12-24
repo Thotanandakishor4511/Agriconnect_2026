@@ -1,8 +1,8 @@
 export { getApi, createSupabaseApi } from './SupabaseApi';
 export type { AgriApi } from './SupabaseApi';
 
-export { getSupabase, hasSupabaseConfig } from './SupabaseClient';
-export type { AgriSupabaseClient } from './SupabaseClient';
+export { getSupabase, hasSupabaseConfig, setSupabaseAuthStorage } from './SupabaseClient';
+export type { AgriSupabaseClient, AuthStorageAdapter } from './SupabaseClient';
 
 export type {
   AdminCropInput,

@@ -35,3 +35,7 @@ adb shell dumpsys input_method | Select-String mInputShown
 ```
 
 Check Login (OTP phone, OTP code, password identifier + password), Register, EditProfile and every staff form. Also check logcat has no `onFinishInputView` immediately after `onWindowShown`.
+
+## Other Android rendering gotchas we already fixed
+- **No 8-digit hex alpha (`#RRGGBBAA`) in `backgroundColor`**: on Android/RN 0.88 it rendered a white rectangular patch inside a rounded tinted notification row (`colors.primaryLight + '80'`). Use a **solid** token from `packages/shared/src/brand.json` (e.g. `colors.unreadRow`) instead.
+- **Nested horizontal `ScrollView` inside `Screen`**: do NOT put `flexGrow: 1` on `Screen`'s `contentContainerStyle` — with a short list (e.g. Seeds category with 2 products), the horizontal chip row stretches to fill the leftover height. Chips also use `alignSelf: 'flex-start'`, and horizontal rows use `alignItems: 'flex-start'`.

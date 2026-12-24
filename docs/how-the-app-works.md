@@ -25,7 +25,9 @@ one path, one owner per step.
   - `src/ui/` — buttons, inputs, cards, brand logo, providers and auth store
 - `apps/admin` — the Next.js web console for Branch Admins.
 - `packages/shared` — plain rules and words both apps use (validation schemas, roles, and **brand.json** colors).
-- `packages/supabase` — the services and repositories that talk to the database.
+- `packages/supabase` — the services and repositories that talk to the database. On mobile,
+  the root layout calls `setSupabaseAuthStorage(AsyncStorage)` before the first API call so the
+  login session is saved on the device and survives closing/reopening the app.
 
 ## One rule to remember
 

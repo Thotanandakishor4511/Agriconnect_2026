@@ -172,7 +172,7 @@ export default function LoginScreen() {
     <View style={styles.root}>
       <View style={styles.shell}>
         <SafeAreaView edges={['top']} style={styles.header}>
-          <BrandRow />
+          <BrandRow size={44} />
           <View style={styles.welcomeCopy}>
             <Text style={styles.welcomeTitle}>Welcome back.</Text>
             <Text style={styles.welcomeSub}>Sign in to continue to your dashboard.</Text>
@@ -180,144 +180,159 @@ export default function LoginScreen() {
         </SafeAreaView>
 
         <View style={styles.surface}>
-          <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-            <ScrollView style={styles.scroll} contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 22 }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+            <ScrollView
+              style={styles.flex}
+              contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
               <View style={styles.card}>
                 <View style={styles.cardHead}>
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.flex}>
                     <Text style={styles.cardTitle}>Sign in to {brand.name}</Text>
-                    <Text style={[typography.small, { marginTop: 4 }]}>Use mobile OTP or email &amp; password.</Text>
+                    <Text style={styles.cardSub}>Use mobile OTP or email &amp; password.</Text>
                   </View>
                   <View style={styles.secureBadge}>
                     <Ionicons name="shield-checkmark-outline" size={19} color={colors.shieldFg} />
                   </View>
                 </View>
-              <SegmentedTabs
-                value={mode}
-                fill
-                onChange={(m) => {
-                  setMode(m);
-                  setErrors({});
-                  setBanner(null);
-                }}
-                tabs={[
-                  { value: 'otp', label: 'Mobile OTP' },
-                  { value: 'password', label: 'Password' },
-                ]}
-                style={{ marginBottom: 18 }}
-              />
 
-              {signedInAdmin ? (
-                <View style={styles.adminBanner}>
-                  <Ionicons name="desktop-outline" size={18} color={colors.info} style={{ marginTop: 1 }} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.adminBannerTitle}>Admin account signed in</Text>
-                    <Text style={styles.adminBannerText}>
-                      Branch Admin accounts use the Agri Connect Admin web portal. Sign out to use a mobile role account.
-                    </Text>
-                    <Button
-                      title="Sign out admin account"
-                      icon="log-out-outline"
-                      variant="secondary"
-                      size="sm"
-                      loading={adminSigningOut}
-                      onPress={signOutAdmin}
-                      style={{ marginTop: 10, alignSelf: 'flex-start' }}
-                    />
-                  </View>
-                </View>
-              ) : null}
+                <SegmentedTabs
+                  value={mode}
+                  fill
+                  onChange={(m) => {
+                    setMode(m);
+                    setErrors({});
+                    setBanner(null);
+                  }}
+                  tabs={[
+                    { value: 'otp', label: 'Mobile OTP' },
+                    { value: 'password', label: 'Password' },
+                  ]}
+                  style={styles.tabs}
+                />
 
-              {banner ? (
-                <View style={styles.banner}>
-                  <Ionicons name="information-circle" size={17} color={colors.info} />
-                  <Text style={{ flex: 1, fontSize: 12.5, color: colors.info, lineHeight: 17 }}>{banner}</Text>
-                </View>
-              ) : null}
-
-              {mode === 'otp' && step === 'phone' ? (
-                <>
-                  <TextField
-                    label="Mobile number"
-                    required
-                    icon="call-outline"
-                    value={phone}
-                    onChangeText={(t) => setPhone(t.replace(/[^0-9]/g, '').slice(0, 10))}
-                    placeholder="10-digit mobile number"
-                    keyboardType="number-pad"
-                    maxLength={10}
-                    error={errors.phone}
-                    hint={`A 6-digit verification code is required (verification code: ${MOCK_OTP}).`}
-                  />
-                  <Button title="Send OTP" icon="chatbubble-ellipses-outline" onPress={sendOtp} />
-                </>
-              ) : null}
-
-              {mode === 'otp' && step === 'otp' ? (
-                <>
-                  <View style={styles.otpHead}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={typography.small}>OTP sent to</Text>
-                      <Text style={{ fontSize: 16, fontWeight: '800', color: colors.text }}>+91 {otpPhone}</Text>
+                {signedInAdmin ? (
+                  <View style={styles.adminBanner}>
+                    <Ionicons name="desktop-outline" size={18} color={colors.info} style={styles.bannerIcon} />
+                    <View style={styles.flex}>
+                      <Text style={styles.adminBannerTitle}>Admin account signed in</Text>
+                      <Text style={styles.adminBannerText}>
+                        Branch Admin accounts use the Agri Connect Admin web portal. Sign out to use a mobile role account.
+                      </Text>
+                      <Button
+                        title="Sign out admin account"
+                        icon="log-out-outline"
+                        variant="secondary"
+                        size="sm"
+                        loading={adminSigningOut}
+                        onPress={signOutAdmin}
+                        style={styles.bannerButton}
+                      />
                     </View>
-                    <Pressable onPress={() => { setStep('phone'); setErrors({}); setBanner(null); }} hitSlop={8}>
-                      <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 13 }}>Change number</Text>
-                    </Pressable>
                   </View>
-                  <TextField
-                    label="Enter OTP"
-                    required
-                    icon="key-outline"
-                    value={code}
-                    onChangeText={(t) => setCode(t.replace(/[^0-9]/g, '').slice(0, 6))}
-                    placeholder="6-digit code"
-                    keyboardType="number-pad"
-                    maxLength={6}
-                    error={errors.code}
-                    hint={`Enter ${MOCK_OTP}. A new number will continue to registration.`}
-                    inputStyle={{ letterSpacing: 6, fontSize: 18, fontWeight: '800' }}
-                  />
-                  <Button title="Verify & continue" icon="checkmark-circle-outline" onPress={verifyOtp} loading={busy} />
-                  <Pressable onPress={() => setCode(MOCK_OTP)} style={{ marginTop: 10, alignSelf: 'center' }}>
-                    <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 13 }}>Fill OTP ({MOCK_OTP})</Text>
+                ) : null}
+
+                {banner ? (
+                  <View style={styles.banner}>
+                    <Ionicons name="information-circle" size={17} color={colors.info} />
+                    <Text style={styles.bannerText}>{banner}</Text>
+                  </View>
+                ) : null}
+
+                {mode === 'otp' && step === 'phone' ? (
+                  <>
+                    <TextField
+                      label="Mobile number"
+                      required
+                      icon="call-outline"
+                      value={phone}
+                      onChangeText={(t) => setPhone(t.replace(/[^0-9]/g, '').slice(0, 10))}
+                      placeholder="10-digit mobile number"
+                      keyboardType="number-pad"
+                      maxLength={10}
+                      error={errors.phone}
+                    />
+                    <View style={styles.demoNote}>
+                      <Ionicons name="information-circle-outline" size={15} color={colors.primary} />
+                      <Text style={styles.demoNoteText}>Demo verification code: {MOCK_OTP}</Text>
+                    </View>
+                    <Button title="Send OTP" icon="chatbubble-ellipses-outline" onPress={sendOtp} />
+                    <TrustRow />
+                  </>
+                ) : null}
+
+                {mode === 'otp' && step === 'otp' ? (
+                  <>
+                    <View style={styles.otpHead}>
+                      <View style={styles.flex}>
+                        <Text style={styles.otpHeadLabel}>OTP sent to</Text>
+                        <Text style={styles.otpHeadPhone}>+91 {otpPhone}</Text>
+                      </View>
+                      <Pressable
+                        onPress={() => { setStep('phone'); setErrors({}); setBanner(null); }}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                      >
+                        <Text style={styles.link}>Change number</Text>
+                      </Pressable>
+                    </View>
+                    <TextField
+                      label="Enter OTP"
+                      required
+                      icon="key-outline"
+                      value={code}
+                      onChangeText={(t) => setCode(t.replace(/[^0-9]/g, '').slice(0, 6))}
+                      placeholder="6-digit code"
+                      keyboardType="number-pad"
+                      maxLength={6}
+                      error={errors.code}
+                      hint={`Enter ${MOCK_OTP}. A new number will continue to registration.`}
+                      inputStyle={styles.otpInput}
+                    />
+                    <Button title="Verify & continue" icon="checkmark-circle-outline" onPress={verifyOtp} loading={busy} />
+                    <Pressable onPress={() => setCode(MOCK_OTP)} style={styles.fillOtp} accessibilityRole="button">
+                      <Text style={styles.link}>Fill OTP ({MOCK_OTP})</Text>
+                    </Pressable>
+                  </>
+                ) : null}
+
+                {mode === 'password' ? (
+                  <>
+                    <TextField
+                      label="Mobile number or email"
+                      required
+                      icon="person-outline"
+                      value={identifier}
+                      onChangeText={setIdentifier}
+                      placeholder="Mobile number or email"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      keyboardType="email-address"
+                      error={errors.identifier}
+                    />
+                    <TextField
+                      label="Password"
+                      required
+                      icon="lock-closed-outline"
+                      value={password}
+                      onChangeText={setPassword}
+                      placeholder="Your password"
+                      secureTextEntry
+                      error={errors.password}
+                    />
+                    <Button title="Sign in" icon="log-in-outline" onPress={signInPassword} loading={busy} />
+                    <TrustRow />
+                  </>
+                ) : null}
+
+                <View style={styles.footerRow}>
+                  <Text style={typography.small}>New to {brand.name}?</Text>
+                  <Pressable onPress={() => router.push('/Register' as Href)} hitSlop={8} accessibilityRole="button">
+                    <Text style={styles.link}>Create an account</Text>
                   </Pressable>
-                </>
-              ) : null}
-
-              {mode === 'password' ? (
-                <>
-                  <TextField
-                    label="Mobile number or email"
-                    required
-                    icon="person-outline"
-                    value={identifier}
-                    onChangeText={setIdentifier}
-                    placeholder="Mobile number or email"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    keyboardType="email-address"
-                    error={errors.identifier}
-                  />
-                  <TextField
-                    label="Password"
-                    required
-                    icon="lock-closed-outline"
-                    value={password}
-                    onChangeText={setPassword}
-                    placeholder="Your password"
-                    secureTextEntry
-                    error={errors.password}
-                  />
-                  <Button title="Sign in" icon="log-in-outline" onPress={signInPassword} loading={busy} />
-                </>
-              ) : null}
-
-              <View style={styles.footerRow}>
-                <Text style={typography.small}>New to Agri Connect?</Text>
-                <Pressable onPress={() => router.push('/Register' as Href)} hitSlop={8} accessibilityRole="button">
-                  <Text style={styles.link}>Create an account</Text>
-                </Pressable>
-              </View>
+                </View>
               </View>
             </ScrollView>
           </KeyboardAvoidingView>
@@ -327,13 +342,24 @@ export default function LoginScreen() {
   );
 }
 
+/** Subtle trust line below the primary action (premium, calm reassurance). */
+function TrustRow() {
+  return (
+    <View style={styles.trustRow}>
+      <Ionicons name="shield-checkmark" size={14} color={colors.primary} />
+      <Text style={styles.trustText}>Cash on Delivery · Verified village network</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   root: { flex: 1, backgroundColor: colors.canvas, alignItems: 'center' },
   shell: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: colors.cream },
-  header: { paddingHorizontal: 22, paddingTop: 8, paddingBottom: 22 },
-  welcomeCopy: { marginTop: 30 },
-  welcomeTitle: { color: colors.deepGreen, fontSize: 28, fontWeight: '800', letterSpacing: -0.7 },
-  welcomeSub: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 6 },
+  header: { paddingHorizontal: 24, paddingTop: 10, paddingBottom: 26 },
+  welcomeCopy: { marginTop: 32 },
+  welcomeTitle: { color: colors.deepGreen, fontSize: 30, fontWeight: '800', letterSpacing: -0.8 },
+  welcomeSub: { color: colors.muted, fontSize: 13.5, lineHeight: 20, marginTop: 7 },
   surface: {
     flex: 1,
     backgroundColor: colors.card,
@@ -349,16 +375,91 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   scroll: { flex: 1 },
-  body: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 22, flexGrow: 1 },
+  body: { paddingHorizontal: 22, paddingTop: 26, paddingBottom: 22, flexGrow: 1 },
   card: { flex: 1 },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 18 },
-  cardTitle: { color: colors.text, fontSize: 17, fontWeight: '800', letterSpacing: -0.25 },
-  secureBadge: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.shieldBg, alignItems: 'center', justifyContent: 'center' },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: colors.infoLight, borderRadius: radius.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: colors.infoLight },
-  adminBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, backgroundColor: colors.infoLight, borderRadius: radius.md, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: colors.infoLight },
+  cardTitle: { color: colors.text, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
+  cardSub: { color: colors.muted, fontSize: 12.5, lineHeight: 18, marginTop: 4 },
+  secureBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: colors.shieldBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabs: { marginBottom: 20 },
+  demoNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    backgroundColor: colors.primaryLight,
+    borderRadius: radius.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    marginTop: -4,
+    marginBottom: 14,
+  },
+  demoNoteText: { fontSize: 12.5, fontWeight: '600', color: colors.primaryDark },
+  trustRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 14,
+  },
+  trustText: { fontSize: 11.5, fontWeight: '600', color: colors.muted },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    backgroundColor: colors.infoLight,
+    borderRadius: radius.md,
+    padding: 12,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: colors.infoBorder,
+  },
+  bannerIcon: { marginTop: 1 },
+  bannerText: { flex: 1, fontSize: 12.5, color: colors.info, lineHeight: 17 },
+  adminBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 9,
+    backgroundColor: colors.infoLight,
+    borderRadius: radius.md,
+    padding: 12,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: colors.infoBorder,
+  },
   adminBannerTitle: { fontSize: 13.5, fontWeight: '800', color: colors.info },
   adminBannerText: { fontSize: 12.5, color: colors.info, lineHeight: 17, marginTop: 2 },
-  otpHead: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primaryLight, borderRadius: radius.md, padding: 13, marginBottom: 14, borderWidth: 1, borderColor: colors.primaryMid },
-  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 6, marginTop: 'auto', paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border },
-  link: { color: colors.olive, fontWeight: '800', fontSize: 13 },
+  bannerButton: { marginTop: 10, alignSelf: 'flex-start' },
+  otpHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primaryLight,
+    borderRadius: radius.md,
+    padding: 14,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: colors.primaryMid,
+  },
+  otpHeadLabel: { fontSize: 11.5, color: colors.muted, fontWeight: '700' },
+  otpHeadPhone: { fontSize: 16, fontWeight: '800', color: colors.text, marginTop: 2 },
+  otpInput: { letterSpacing: 6, fontSize: 18, fontWeight: '800' },
+  fillOtp: { marginTop: 12, alignSelf: 'center', paddingVertical: 4 },
+  footerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 'auto',
+    paddingTop: 18,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  link: { color: colors.primary, fontWeight: '800', fontSize: 13 },
 });

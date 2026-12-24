@@ -50,6 +50,25 @@ export const hasSupabaseConfig = hasUsableCredentials();
 
 let client: AgriSupabaseClient | null = null;
 
+/** Minimal async storage adapter expected by Supabase Auth (AsyncStorage on mobile). */
+export interface AuthStorageAdapter {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
+  removeItem(key: string): Promise<void>;
+}
+
+let authStorage: AuthStorageAdapter | undefined;
+
+/**
+ * Supplies persistent session storage for React Native/Expo.
+ * Call once at app startup BEFORE the first getSupabase() call.
+ * Web/Next.js does not call this and uses Supabase's default localStorage.
+ */
+export function setSupabaseAuthStorage(storage: AuthStorageAdapter): void {
+  authStorage = storage;
+  if (client) client = null;
+}
+
 /** Lazily creates the singleton Supabase client. Throws if credentials are missing. */
 export function getSupabase(): AgriSupabaseClient {
   if (!hasUsableCredentials()) {
@@ -60,6 +79,7 @@ export function getSupabase(): AgriSupabaseClient {
   if (!client) {
     client = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
+        storage: authStorage,
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: false,

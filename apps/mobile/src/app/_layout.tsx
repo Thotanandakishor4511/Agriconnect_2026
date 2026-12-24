@@ -1,8 +1,13 @@
 import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setSupabaseAuthStorage } from '@agriconnect/supabase';
 import { MOBILE_ROLES, type Role } from '@agriconnect/shared';
 import { AppProviders, RoleGate, colors } from '@/ui';
+
+// Persist the Supabase auth session on the device so login survives app restarts.
+setSupabaseAuthStorage(AsyncStorage);
 
 const STAFF_ROLES: Role[] = ['agronomist', 'channel_partner'];
 const ALL_MOBILE_ROLES: Role[] = [...MOBILE_ROLES];
