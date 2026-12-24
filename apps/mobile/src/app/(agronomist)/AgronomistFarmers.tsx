@@ -1,3 +1,4 @@
+import type { ColorTokens } from '@agriconnect/shared';
 import React, { useMemo, useState } from 'react';
 import {ScrollView, Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
@@ -18,12 +19,14 @@ import {
   useFarmers,
   useProfile,
   useRefresh,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 type Filter = 'all' | 'idle' | 'never' | 'active';
 
 export default function AgronomistFarmersScreen() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const profile = useProfile();
   const { refreshing, onRefresh } = useRefresh();
@@ -144,7 +147,7 @@ export default function AgronomistFarmersScreen() {
   );
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   addRow: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 8 },
   addBtn: { fontSize: 13.5, fontWeight: '800', color: c.primary },
   strip: { backgroundColor: c.stripBg, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 12 },

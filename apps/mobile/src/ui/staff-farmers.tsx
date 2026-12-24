@@ -2,7 +2,14 @@ import React, { useMemo, useState } from 'react';
 import {Linking, Pressable, Text, View} from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { formatCurrency, formatDate, marketRouteForRole, normalizePhone, registrationSchema } from '@agriconnect/shared';
+import {
+  formatCurrency,
+  formatDate,
+  marketRouteForRole,
+  normalizePhone,
+  registrationSchema,
+  type ColorTokens
+} from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import { useApiMutation, useFarmer, useOrders, useRefresh, useVillages, useCrops } from './hooks';
 import { useCartStore } from './store';
@@ -12,7 +19,8 @@ import {
   radius,
   spacing,
   typography,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from './theme';
 import {
   Avatar,
@@ -36,6 +44,7 @@ import { TopBar } from './nav';
 import { OrderCard, OrderStatusBadge, PaymentBadge } from './domain';
 
 export function StaffFarmerDetailScreen() {
+  const styles = useThemeStyles(makeStyles);
   const params = useLocalSearchParams<{ id?: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
   const router = useRouter();
@@ -295,7 +304,7 @@ export function StaffRegisterFarmerScreen() {
 
 export { OrderStatusBadge, PaymentBadge };
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   toggleBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 14, height: 38 },
   cropPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.primaryLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
 }));

@@ -2,7 +2,12 @@ import React from 'react';
 import {Pressable, Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { DISCOUNT_THRESHOLD, computeOrderTotals, formatCurrency } from '@agriconnect/shared';
+import {
+  DISCOUNT_THRESHOLD,
+  computeOrderTotals,
+  formatCurrency,
+  type ColorTokens
+} from '@agriconnect/shared';
 import {
   BottomBar,
   Button,
@@ -20,10 +25,12 @@ import {
   typography,
   useCartStore,
   useProfile,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 export function CartTotalsCard({ items }: { items: { price: number; qty: number }[] }) {
+  const styles = useThemeStyles(makeStyles);
   const totals = computeOrderTotals(items);
   const gap = DISCOUNT_THRESHOLD - totals.subtotal;
   const progress = Math.min(100, Math.round((totals.subtotal / DISCOUNT_THRESHOLD) * 100));
@@ -47,6 +54,7 @@ export function CartTotalsCard({ items }: { items: { price: number; qty: number 
 }
 
 function FarmerCartScreen() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const profile = useProfile();
   const items = useCartStore((s) => s.items);
@@ -121,7 +129,7 @@ export default function CartScreen() {
   return <StaffCartScreen />;
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   progressTrack: { height: 7, borderRadius: 999, backgroundColor: c.primaryLight, overflow: 'hidden' },
   progressFill: { height: 7, borderRadius: 999, backgroundColor: c.primary },

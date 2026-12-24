@@ -18,7 +18,12 @@ import {
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { FALLBACK_PRODUCT_IMAGE, initials, type Tone } from '@agriconnect/shared';
+import {
+  FALLBACK_PRODUCT_IMAGE,
+  initials,
+  type Tone,
+  type ColorTokens
+} from '@agriconnect/shared';
 import {
   colors,
   radius,
@@ -28,7 +33,8 @@ import {
   spacing,
   toneColors,
   typography,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from './theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -47,6 +53,7 @@ export interface ScreenProps {
 }
 
 export function Screen({ children, scroll = true, refreshing = false, onRefresh, padded = true, footer, edges = ['top'], style }: ScreenProps) {
+  const styles = useThemeStyles(makeStyles);
   const content = scroll ? (
     <ScrollView
       style={styles.flex}
@@ -85,6 +92,7 @@ export function Header({
   right?: ReactNode;
   tone?: 'plain' | 'green';
 }) {
+  const styles = useThemeStyles(makeStyles);
   const green = tone === 'green';
   return (
     <View style={styles.headerRow}>
@@ -121,6 +129,7 @@ export function Card({
   padded?: boolean;
   tone?: 'default' | 'primary' | 'warning' | 'danger' | 'info' | 'flat';
 }) {
+  const styles = useThemeStyles(makeStyles);
   const toneStyle: ViewStyle | undefined =
     tone === 'primary'
       ? { backgroundColor: colors.primaryLight, borderColor: colors.primaryMid }
@@ -145,6 +154,7 @@ export function Card({
 }
 
 export function SectionTitle({ title, actionLabel, onAction, icon, style }: { title: string; actionLabel?: string; onAction?: () => void; icon?: IconName; style?: StyleProp<ViewStyle> }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <View style={[styles.sectionTitleRow, style]}>
       <View style={styles.rowCenter}>
@@ -168,6 +178,7 @@ export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
 /* ─────────────────────────── Badges & chips ─────────────────────────── */
 
 export function Badge({ label, tone = 'neutral', icon, size = 'md' }: { label: string; tone?: Tone; icon?: IconName; size?: 'sm' | 'md' }) {
+  const styles = useThemeStyles(makeStyles);
   const t = toneColors[tone];
   return (
     <View style={[styles.badge, { backgroundColor: t.bg, borderColor: t.border }, size === 'sm' && styles.badgeSm]}>
@@ -190,6 +201,7 @@ export function Chip({
   onPress?: () => void;
   icon?: IconName;
 }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -230,6 +242,7 @@ export function Button({
   fullWidth?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
+  const styles = useThemeStyles(makeStyles);
   const isDisabled = disabled || loading;
   const palette: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
     primary: { bg: colors.olive, fg: colors.white, border: colors.olive },
@@ -293,6 +306,7 @@ export function IconButton({
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }) {
+  const styles = useThemeStyles(makeStyles);
   const bg = tone === 'green' ? colors.primaryLight : tone === 'dark' ? 'rgba(255,255,255,0.18)' : colors.card;
   const fg = tone === 'dark' ? colors.white : colors.text;
   return (
@@ -327,6 +341,7 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
 }
 
 export function TextField({ label, error, hint, required, icon, right, containerStyle, inputStyle, multiline, ...rest }: TextFieldProps) {
+  const styles = useThemeStyles(makeStyles);
   // NOTE: Do not hold React state keyed to onFocus/onBlur here. On Android 13 (RN 0.88),
   // committing a re-render during TextInput focus makes InputMethodManager call
   // onFinishInputView() immediately after showing the keyboard.
@@ -398,6 +413,7 @@ export function SelectField({
   searchable?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
 }) {
+  const styles = useThemeStyles(makeStyles);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const selected = options.find((o) => o.value === value);
@@ -486,6 +502,7 @@ export function Stepper({
   max?: number;
   size?: 'sm' | 'md';
 }) {
+  const styles = useThemeStyles(makeStyles);
   const dim = size === 'sm' ? 30 : 36;
   return (
     <View style={styles.stepper}>
@@ -511,6 +528,7 @@ export function Stepper({
 }
 
 export function Toggle({ value, onChange, label, hint }: { value: boolean; onChange: (v: boolean) => void; label?: string; hint?: string }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <Pressable onPress={() => onChange(!value)} style={[styles.rowBetween, { paddingVertical: 8 }]} accessibilityRole="switch" accessibilityState={{ checked: value }}>
       {label ? (
@@ -626,6 +644,7 @@ export function Skeleton({ width = '100%' as const, height = 14, radius: r = 6, 
 }
 
 export function SkeletonList({ count = 4, height = 92 }: { count?: number; height?: number }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <View style={{ gap: 12 }}>
       {Array.from({ length: count }).map((_, i) => (
@@ -659,6 +678,7 @@ export function EmptyState({
   onAction?: () => void;
   compact?: boolean;
 }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <View style={[styles.empty, compact && { paddingVertical: 22 }]}>
       <View style={styles.emptyIcon}>
@@ -672,6 +692,7 @@ export function EmptyState({
 }
 
 export function ErrorState({ title = 'Something went wrong', message, onRetry }: { title?: string; message?: string; onRetry?: () => void }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <View style={styles.empty}>
       <View style={[styles.emptyIcon, { backgroundColor: colors.dangerLight }]}>
@@ -708,6 +729,7 @@ export function Banner({
   actionLabel?: string;
   onAction?: () => void;
 }) {
+  const styles = useThemeStyles(makeStyles);
   const map = {
     info: { bg: colors.infoLight, fg: colors.info, icon: 'information-circle' as IconName },
     success: { bg: colors.successLight, fg: colors.primaryDark, icon: 'checkmark-circle' as IconName },
@@ -747,6 +769,7 @@ export function StatCard({
   onPress?: () => void;
   compact?: boolean;
 }) {
+  const styles = useThemeStyles(makeStyles);
   const toneMap = {
     green: { bg: colors.primaryLight, fg: colors.primary },
     amber: { bg: colors.accentLight, fg: colors.warning },
@@ -787,6 +810,7 @@ export function StatCard({
 }
 
 export function StatGrid({ children, columns = 2 }: { children: ReactNode; columns?: 2 | 3 }) {
+  const styles = useThemeStyles(makeStyles);
   const width = columns === 3 ? '31.5%' : '48%';
   return <View style={styles.statGrid}>{React.Children.map(children, (c) => (c ? <View style={{ width }}>{c}</View> : null))}</View>;
 }
@@ -810,6 +834,7 @@ export function ListRow({
   showChevron?: boolean;
   last?: boolean;
 }) {
+  const styles = useThemeStyles(makeStyles);
   const toneMap = {
     green: { bg: colors.primaryLight, fg: colors.primary },
     amber: { bg: colors.accentLight, fg: colors.warning },
@@ -843,6 +868,7 @@ export function ListRow({
 }
 
 export function KeyValue({ label, value, strong = false }: { label: string; value: ReactNode; strong?: boolean }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <View style={styles.rowBetween}>
       <Text style={{ fontSize: 13.5, color: colors.muted, flex: 1 }}>{label}</Text>
@@ -870,6 +896,7 @@ export function SegmentedTabs<T extends string>({
   fill?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
+  const styles = useThemeStyles(makeStyles);
   const wrap = (children: ReactNode) =>
     scrollable ? (
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.segmentWrap, style]}>
@@ -894,6 +921,7 @@ export function SegmentedTabs<T extends string>({
 }
 
 export function SearchBar({ value, onChange, placeholder = 'Search…', style }: { value: string; onChange: (v: string) => void; placeholder?: string; style?: StyleProp<ViewStyle> }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <View style={[styles.inputWrap, styles.searchWrap, style]}>
       <Ionicons name="search" size={18} color={colors.muted} style={{ marginRight: 8 }} />
@@ -917,6 +945,7 @@ export function SearchBar({ value, onChange, placeholder = 'Search…', style }:
 }
 
 export function FAB({ icon = 'add', onPress, label, style }: { icon?: IconName; onPress: () => void; label?: string; style?: StyleProp<ViewStyle> }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <Pressable onPress={onPress} style={[styles.fab, !label && { width: 56, paddingHorizontal: 0 }, style]} accessibilityRole="button" accessibilityLabel={label ?? 'Add'}>
       <Ionicons name={icon} size={24} color={colors.white} />
@@ -926,6 +955,7 @@ export function FAB({ icon = 'add', onPress, label, style }: { icon?: IconName; 
 }
 
 export function BottomBar({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <View style={[styles.bottomBar, style]}>
       <SafeAreaView edges={['bottom']}>{children}</SafeAreaView>
@@ -944,6 +974,7 @@ interface ToastState {
 const ToastContext = createContext<(message: string, tone?: ToastState['tone']) => void>(() => {});
 
 export function ToastHost({ children }: { children: ReactNode }) {
+  const styles = useThemeStyles(makeStyles);
   const [toast, setToast] = useState<ToastState | null>(null);
   const show = useCallback((message: string, tone: ToastState['tone'] = 'info') => {
     setToast({ message, tone });
@@ -981,7 +1012,7 @@ export function errorMessage(err: unknown): string {
   return 'Something went wrong. Please try again.';
 }
 
-export const styles = createThemeStyles((c) => ({
+export const makeStyles = defineStyles((c) => ({
   flex: { flex: 1 },
   safe: { flex: 1, backgroundColor: c.bg },
   screenPadded: { paddingHorizontal: 18, paddingTop: spacing.sm, paddingBottom: 34 },

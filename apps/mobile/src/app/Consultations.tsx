@@ -10,6 +10,7 @@ import {
   formatDate,
   toDateKey,
   type ConsultationType,
+  type ColorTokens
 } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import {
@@ -36,10 +37,12 @@ import {
   useProfile,
   useRefresh,
   useToast,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 function FarmerConsultationsScreen() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -167,6 +170,6 @@ export default function ConsultationsScreen() {
   return <StaffConsultationsScreen canManage={profile.role === 'agronomist'} />;
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 }));

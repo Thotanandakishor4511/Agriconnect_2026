@@ -30,6 +30,7 @@ import {
   type Profile,
   type ReportRange,
   type VisitReportValues,
+  type ColorTokens
 } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import { AppearanceSection } from './appearance';
@@ -58,7 +59,8 @@ import {
   radius,
   spacing,
   typography,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from './theme';
 import {
   Avatar,
@@ -123,6 +125,7 @@ function CartContextGate() {
 }
 
 export function StaffMarketScreen() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -193,6 +196,7 @@ export function StaffMarketScreen() {
 }
 
 export function StaffProductScreen() {
+  const styles = useThemeStyles(makeStyles);
   const params = useLocalSearchParams<{ id?: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
   const router = useRouter();
@@ -318,6 +322,7 @@ export function StaffProductScreen() {
 }
 
 export function StaffCartScreen() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const profile = useProfile();
   const items = useCartStore((s) => s.items);
@@ -379,6 +384,7 @@ export function StaffCartScreen() {
 }
 
 export function StaffCheckoutScreen({ source }: { source: 'channel_partner' | 'agronomist' }) {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -488,6 +494,7 @@ const ADVANCE_LABELS: Partial<Record<OrderStatus, string>> = {
 };
 
 function StaffOrderActions({ order, profile }: { order: OrderWithRelations; profile: Profile }) {
+  const styles = useThemeStyles(makeStyles);
   const toast = useToast();
   const [note, setNote] = useState('');
   const [showCancel, setShowCancel] = useState<null | 'rejected' | 'cancelled'>(null);
@@ -597,6 +604,7 @@ function StaffOrderActions({ order, profile }: { order: OrderWithRelations; prof
 }
 
 export function StaffOrderScreen() {
+  const styles = useThemeStyles(makeStyles);
   const params = useLocalSearchParams<{ id?: string; placed?: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
   const placed = typeof params.placed === 'string' ? params.placed : undefined;
@@ -808,6 +816,7 @@ export function StaffAttendanceScreen() {
 /* ─────────────────────────── Visits ─────────────────────────── */
 
 export function StaffVisitsScreen({ allowGenerate = false, showBack = true }: { allowGenerate?: boolean; showBack?: boolean }) {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -923,6 +932,7 @@ export function StaffVisitsScreen({ allowGenerate = false, showBack = true }: { 
 }
 
 export function StaffVisitCompleteScreen() {
+  const styles = useThemeStyles(makeStyles);
   const params = useLocalSearchParams<{ id?: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
   const router = useRouter();
@@ -1081,6 +1091,7 @@ export function StaffVisitCompleteScreen() {
 /* ─────────────────────────── Queries inbox (staff) ─────────────────────────── */
 
 export function StaffQueriesScreen({ canResolve = true, showBack = true }: { canResolve?: boolean; showBack?: boolean }) {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -1184,6 +1195,7 @@ export function StaffQueriesScreen({ canResolve = true, showBack = true }: { can
 /* ─────────────────────────── Consultations (staff) ─────────────────────────── */
 
 export function StaffConsultationsScreen({ canManage = false }: { canManage?: boolean }) {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -1248,6 +1260,7 @@ export function StaffConsultationsScreen({ canManage = false }: { canManage?: bo
 /* ─────────────────────────── Notifications & profile ─────────────────────────── */
 
 export function StaffProfileScreen({ children }: { children?: React.ReactNode }) {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -1307,7 +1320,7 @@ export function StaffProfileScreen({ children }: { children?: React.ReactNode })
 
 /* ─────────────────────────── Styles ─────────────────────────── */
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },

@@ -11,6 +11,7 @@ import {
   normalizePhone,
   otpSchema,
   phoneSchema,
+  type ColorTokens
 } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import {
@@ -26,13 +27,15 @@ import {
   useAuthStore,
   useSafeAreaInsets,
   useToast,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 const ADMIN_PORTAL_MESSAGE =
   'Branch Admin accounts use the Agri Connect Admin web portal, not the mobile app. Sign in with a Farmer, Agronomist or Channel Partner account.';
 
 export default function LoginScreen() {
+  const styles = useThemeStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const toast = useToast();
@@ -345,6 +348,7 @@ export default function LoginScreen() {
 
 /** Subtle trust line below the primary action (premium, calm reassurance). */
 function TrustRow() {
+  const styles = useThemeStyles(makeStyles);
   return (
     <View style={styles.trustRow}>
       <Ionicons name="shield-checkmark" size={14} color={colors.primary} />
@@ -353,7 +357,7 @@ function TrustRow() {
   );
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   flex: { flex: 1 },
   root: { flex: 1, backgroundColor: c.canvas, alignItems: 'center' },
   shell: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: c.cream },

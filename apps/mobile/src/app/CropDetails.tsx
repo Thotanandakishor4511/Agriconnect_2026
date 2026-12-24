@@ -2,7 +2,10 @@ import React, { useMemo, useState } from 'react';
 import {Text, View} from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { formatCurrency } from '@agriconnect/shared';
+import {
+  formatCurrency,
+  type ColorTokens
+} from '@agriconnect/shared';
 import {
   Badge,
   Button,
@@ -20,10 +23,12 @@ import {
   useCropCalendars,
   useProfile,
   useToast,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 export default function CropDetailsScreen() {
+  const styles = useThemeStyles(makeStyles);
   const params = useLocalSearchParams<{ id?: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
   const router = useRouter();
@@ -198,7 +203,7 @@ export default function CropDetailsScreen() {
   );
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   heroImage: { borderRadius: radius.lg, shadowColor: c.shadow, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 7 }, elevation: 4 },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

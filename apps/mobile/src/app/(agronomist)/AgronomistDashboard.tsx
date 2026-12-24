@@ -31,9 +31,17 @@ import {
   useProfile,
   useRefresh,
   useToast,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
-import { ACTIVE_ORDER_STATUSES, formatCurrency, formatDate, toDateKey, type OrderStatus } from '@agriconnect/shared';
+import {
+  ACTIVE_ORDER_STATUSES,
+  formatCurrency,
+  formatDate,
+  toDateKey,
+  type OrderStatus,
+  type ColorTokens
+} from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 
 /** First name without honorifics, e.g. "Dr. Anil Kulkarni" → "Anil". */
@@ -43,6 +51,7 @@ function greetName(fullName: string): string {
 }
 
 export default function AgronomistDashboard() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -206,7 +215,7 @@ export default function AgronomistDashboard() {
   );
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   hero: { borderRadius: radius.xl, padding: spacing.xl, marginBottom: spacing.lg, shadowColor: c.shadow, shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   heroLabel: { color: 'rgba(255,255,255,0.78)', fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
   heroTitle: { color: c.white, fontSize: 21, fontWeight: '800', marginTop: 6, letterSpacing: -0.3 },

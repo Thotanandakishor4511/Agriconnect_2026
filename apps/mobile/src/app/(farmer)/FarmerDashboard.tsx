@@ -12,6 +12,7 @@ import {
   formatDate,
   type ConsultationRow,
   type VisitScheduleRow,
+  type ColorTokens
 } from '@agriconnect/shared';
 import {
   Badge,
@@ -35,10 +36,12 @@ import {
   useFarmerDashboard,
   useProfile,
   useRefresh,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 export default function FarmerDashboard() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const profile = useProfile();
   const { refreshing, onRefresh } = useRefresh();
@@ -160,6 +163,7 @@ export default function FarmerDashboard() {
 }
 
 function ConsultationCard({ consultation }: { consultation: ConsultationRow }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <Card style={{ marginTop: spacing.lg }} tone="info">
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
@@ -192,6 +196,7 @@ function QuickAction({
   subtitle: string;
   onPress: () => void;
 }) {
+  const styles = useThemeStyles(makeStyles);
   const palette = {
     green: { bg: colors.primaryLight, fg: colors.primary },
     amber: { bg: colors.accentLight, fg: colors.warning },
@@ -214,7 +219,7 @@ function QuickAction({
   );
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   hero: {
     borderRadius: radius.xl,
     padding: 20,

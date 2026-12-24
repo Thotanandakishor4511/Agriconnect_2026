@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import {Pressable, Text, View} from 'react-native';
 import { useRouter } from 'expo-router';
-import { querySchema } from '@agriconnect/shared';
+import {
+  querySchema,
+  type ColorTokens
+} from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import {
   Banner,
@@ -26,10 +29,12 @@ import {
   useQueriesList,
   useRefresh,
   useToast,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 function FarmerQueriesScreen() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -118,6 +123,6 @@ export default function QueriesScreen() {
   return <StaffQueriesScreen />;
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 }));

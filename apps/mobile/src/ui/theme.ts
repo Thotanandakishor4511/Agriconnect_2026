@@ -55,30 +55,30 @@ export const colors: ColorTokens = new Proxy({} as ColorTokens, {
   }),
 });
 
-/** Builds a StyleSheet lazily against the active palette, cached per palette. */
-const styleCache = new Map<ColorTokens, Record<string, unknown>>();
-
 type RNStyle = ViewStyle | TextStyle | ImageStyle;
 type AnyStyles = { [key: string]: RNStyle | false | null | undefined };
 
-export function createThemeStyles<T extends AnyStyles>(build: (c: ColorTokens) => T & AnyStyles): T {
-  const getBuilt = (): T => {
-    let built = styleCache.get(activeColors) as T | undefined;
-    if (!built) {
-      built = StyleSheet.create(build(activeColors) as Parameters<typeof StyleSheet.create>[0]) as unknown as T;
-      styleCache.set(activeColors, built);
-    }
-    return built;
-  };
-  return new Proxy({} as T, {
-    get: (_, key) => getBuilt()[String(key) as keyof T],
-    ownKeys: () => Reflect.ownKeys(getBuilt()),
-    getOwnPropertyDescriptor: (_, key) => ({
-      enumerable: true,
-      configurable: true,
-      value: getBuilt()[String(key) as keyof T],
-    }),
-  });
+/**
+ * Style builders must produce PLAIN style objects inside components — Hermes JSI
+ * cannot bridge Proxy or getter-based style objects (that rendered a blank screen).
+ * Use: `const makeStyles = (c: ColorTokens) => ({...});` at module level and
+ * `const styles = useThemeStyles(makeStyles);` inside each component.
+ */
+/** Contextual-typing helper so style literals stay narrow (like StyleSheet.create). */
+export function defineStyles<T extends AnyStyles>(build: (c: ColorTokens) => T & AnyStyles): (c: ColorTokens) => T {
+  return build;
+}
+
+/** Returns plain, RN-registered styles for the active light/dark palette. */
+export function useThemeStyles<T extends AnyStyles>(build: (c: ColorTokens) => T & AnyStyles): T {
+  const mode = useThemeStore((s) => s.mode);
+  const system = useColorScheme();
+  const active = useMemo(() => resolveColors(mode, system), [mode, system]);
+  setActiveThemeColors(active);
+  return useMemo(
+    () => StyleSheet.create(build(active) as Parameters<typeof StyleSheet.create>[0]) as unknown as T,
+    [active, build],
+  );
 }
 
 /** Call once at the root to resolve theme and get the toggle helpers. */

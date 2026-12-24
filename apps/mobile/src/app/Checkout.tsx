@@ -1,7 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import {Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { checkoutSchema, computeOrderTotals, formatCurrency } from '@agriconnect/shared';
+import {
+  checkoutSchema,
+  computeOrderTotals,
+  formatCurrency,
+  type ColorTokens
+} from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import {
   Banner,
@@ -23,11 +28,13 @@ import {
   useProfile,
   useToast,
   useVillages,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 import { CartTotalsCard } from './Cart';
 
 function FarmerCheckoutScreen() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -156,6 +163,6 @@ export default function CheckoutScreen() {
   return <StaffCheckoutScreen source={source} />;
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 }));

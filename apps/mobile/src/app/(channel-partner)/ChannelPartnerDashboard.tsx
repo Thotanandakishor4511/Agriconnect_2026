@@ -3,7 +3,12 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { formatCurrency, formatDate, toDateKey } from '@agriconnect/shared';
+import {
+  formatCurrency,
+  formatDate,
+  toDateKey,
+  type ColorTokens
+} from '@agriconnect/shared';
 import {
   AttendancePanel,
   Avatar,
@@ -26,10 +31,12 @@ import {
   useChannelPartnerDashboard,
   useProfile,
   useRefresh,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 export default function ChannelPartnerDashboard() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const profile = useProfile();
   const { refreshing, onRefresh } = useRefresh();
@@ -212,7 +219,7 @@ function MonthBars({ points }: { points: { month: string; orders: number; sales:
   );
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   hero: { borderRadius: radius.xl, padding: spacing.xl, marginBottom: spacing.lg, shadowColor: c.shadow, shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   heroLabel: { color: 'rgba(255,255,255,0.78)', fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
   heroValue: { color: c.white, fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },

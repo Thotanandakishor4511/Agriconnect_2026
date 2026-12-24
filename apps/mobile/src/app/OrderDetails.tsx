@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import {Text, View} from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { ORDER_TRANSITIONS, formatCurrency, formatDate, formatDateTime } from '@agriconnect/shared';
+import {
+  ORDER_TRANSITIONS,
+  formatCurrency,
+  formatDate,
+  formatDateTime,
+  type ColorTokens
+} from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import {
   Banner,
@@ -29,10 +35,12 @@ import {
   StaffOrderScreen,
   useProfile,
   useToast,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 function FarmerOrderDetailsScreen() {
+  const styles = useThemeStyles(makeStyles);
   const params = useLocalSearchParams<{ id?: string; placed?: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
   const placed = typeof params.placed === 'string' ? params.placed : undefined;
@@ -197,6 +205,6 @@ export default function OrderDetailsScreen() {
   return <StaffOrderScreen />;
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 }));

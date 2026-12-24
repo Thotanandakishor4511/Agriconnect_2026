@@ -1,9 +1,20 @@
+import type { ColorTokens } from '@agriconnect/shared';
 import React from 'react';
 import { Text } from 'react-native';
-import { Card, SectionTitle, SegmentedTabs, createThemeStyles, spacing, useThemeStore, type ThemeMode } from './index';
+import {
+  Card,
+  SectionTitle,
+  SegmentedTabs,
+  spacing,
+  useThemeStore,
+  type ThemeMode,
+  useThemeStyles,
+  defineStyles
+} from './index';
 
 /** Appearance preference in Profile: System (default), Light or Dark, saved on device. */
 export function AppearanceSection() {
+  const styles = useThemeStyles(makeStyles);
   const mode = useThemeStore((s) => s.mode);
   const setMode = useThemeStore((s) => s.setMode);
   return (
@@ -32,7 +43,7 @@ export function AppearanceSection() {
   );
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   card: { paddingVertical: spacing.md, gap: 8 },
   note: { fontSize: 11.5, color: c.muted, textAlign: 'center' },
 }));

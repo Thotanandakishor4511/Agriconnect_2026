@@ -2,7 +2,10 @@ import React from 'react';
 import {Alert, Platform, Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { ROLE_LABELS } from '@agriconnect/shared';
+import {
+  ROLE_LABELS,
+  type ColorTokens
+} from '@agriconnect/shared';
 import {
   Avatar,
   Badge,
@@ -17,10 +20,12 @@ import {
   useAuthStore,
   useProfile,
   useToast,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 export default function AgronomistMoreScreen() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -82,6 +87,6 @@ export default function AgronomistMoreScreen() {
   );
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   signOut: { textAlign: 'center', color: c.danger, fontWeight: '800', fontSize: 15, paddingVertical: 18 },
 }));

@@ -1,8 +1,14 @@
-import { createThemeStyles } from '@/ui';
+import {
+  useThemeStyles,
+  defineStyles
+} from '@/ui';
 import React from 'react';
 import {Text, View} from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
-import { brand } from '@agriconnect/shared';
+import {
+  brand,
+  type ColorTokens
+} from '@agriconnect/shared';
 
 /**
  * Canonical botanical tree + sun mark.
@@ -39,6 +45,7 @@ export function BrandMark({ size = 40 }: { size?: number }) {
 }
 
 export function BrandRow({ size = 40 }: { size?: number }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <View style={styles.row}>
       <BrandMark size={size} />
@@ -50,7 +57,7 @@ export function BrandRow({ size = 40 }: { size?: number }) {
   );
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   title: { color: c.deepGreen, fontSize: 19, fontWeight: '800', letterSpacing: -0.35 },
   tag: { color: c.muted, fontSize: 11, marginTop: 1 },

@@ -1,3 +1,4 @@
+import type { ColorTokens } from '@agriconnect/shared';
 import React from 'react';
 import {Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
@@ -20,10 +21,12 @@ import {
   useFarmerByProfile,
   useProfile,
   useRefresh,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 export default function FarmerCropsScreen() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const profile = useProfile();
   const { refreshing, onRefresh } = useRefresh();
@@ -100,7 +103,7 @@ export default function FarmerCropsScreen() {
   );
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   myCropsCard: {
     flexDirection: 'row',

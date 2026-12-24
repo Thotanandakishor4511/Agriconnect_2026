@@ -1,3 +1,4 @@
+import type { ColorTokens } from '@agriconnect/shared';
 import React, { useMemo, useState } from 'react';
 import {ScrollView, Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
@@ -20,10 +21,12 @@ import {
   useProfile,
   useRefresh,
   useToast,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 export default function FarmerMarketScreen() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -105,7 +108,7 @@ export default function FarmerMarketScreen() {
   );
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
 }));

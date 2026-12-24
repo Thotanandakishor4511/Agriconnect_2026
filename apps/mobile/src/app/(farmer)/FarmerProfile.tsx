@@ -3,7 +3,12 @@ import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ROLE_LABELS, formatDate, currentSeasonLabel } from '@agriconnect/shared';
+import {
+  ROLE_LABELS,
+  formatDate,
+  currentSeasonLabel,
+  type ColorTokens
+} from '@agriconnect/shared';
 import {
   AppearanceSection,
   Avatar,
@@ -21,10 +26,12 @@ import {
   useFarmerByProfile,
   useProfile,
   useToast,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 export default function FarmerProfileScreen() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -127,6 +134,7 @@ export default function FarmerProfileScreen() {
 }
 
 function ProfileDetailRow({ label, value, last = false }: { label: string; value: string; last?: boolean }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <View style={[styles.detailRow, !last && styles.detailRowBorder]}>
       <Text style={typography.label}>{label}</Text>
@@ -135,7 +143,7 @@ function ProfileDetailRow({ label, value, last = false }: { label: string; value
   );
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   profileHero: {
     borderRadius: radius.xl,
     padding: 18,

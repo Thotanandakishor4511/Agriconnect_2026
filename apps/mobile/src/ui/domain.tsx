@@ -37,6 +37,7 @@ import {
   type StockStatus,
   type VisitReportRow,
   type VisitScheduleRow,
+  type ColorTokens
 } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import { useApiMutation } from './hooks';
@@ -48,7 +49,8 @@ import {
   spacing,
   toneColors,
   typography,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from './theme';
 import { Avatar, Badge, Button, Card, RemoteImage, SectionTitle, useToast, type IconName } from './ui';
 
@@ -85,6 +87,7 @@ export function StockBadge({ status, size = 'md' }: { status: StockStatus; size?
 /* ─────────────────────────── Product card ─────────────────────────── */
 
 export function ProductCard({ product, onPress, onAdd }: { product: ProductListItem; onPress: () => void; onAdd?: () => void }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.productCard, pressed && { opacity: 0.92, transform: [{ scale: 0.99 }] }]}>
       <View>
@@ -134,6 +137,7 @@ export function ProductCard({ product, onPress, onAdd }: { product: ProductListI
 /* ─────────────────────────── Order card & timeline ─────────────────────────── */
 
 export function OrderCard({ order, onPress, showFarmer = false }: { order: OrderWithRelations; onPress?: () => void; showFarmer?: boolean }) {
+  const styles = useThemeStyles(makeStyles);
   const qty = order.items.reduce((s, i) => s + i.qty, 0);
   const first = order.items[0];
   const more = order.items.length - 1;
@@ -189,6 +193,7 @@ export function OrderCard({ order, onPress, showFarmer = false }: { order: Order
 }
 
 export function OrderTimeline({ history }: { history: OrderStatusHistory[] }) {
+  const styles = useThemeStyles(makeStyles);
   if (!history.length) return <Text style={typography.small}>No status history recorded yet.</Text>;
   return (
     <View>
@@ -216,6 +221,7 @@ export function OrderTimeline({ history }: { history: OrderStatusHistory[] }) {
 /* ─────────────────────────── Commissions ─────────────────────────── */
 
 export function CommissionSummaryCard({ summary, title = 'Commission earned', rangeLabel }: { summary: CommissionSummary; title?: string; rangeLabel?: string }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <View style={styles.commissionCard}>
       <View style={[styles.rowBetween]}>
@@ -249,6 +255,7 @@ export function CommissionSummaryCard({ summary, title = 'Commission earned', ra
 }
 
 export function CommissionEntryRow({ entry, showProfile = false }: { entry: CommissionEntryView; showProfile?: boolean }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <View style={styles.commissionRow}>
       <View style={[styles.commissionIcon, { backgroundColor: entry.role === 'channel_partner' ? colors.infoLight : colors.purpleLight }]}>
@@ -276,6 +283,7 @@ export function CommissionEntryRow({ entry, showProfile = false }: { entry: Comm
 }
 
 export function CommissionRuleRow({ rule, productName, categoryName }: { rule: CommissionRule; productName?: string; categoryName?: string }) {
+  const styles = useThemeStyles(makeStyles);
   const scope = rule.product_id ? productName ?? 'Product' : rule.category_id ? categoryName ?? 'Category' : 'All products (global)';
   return (
     <View style={styles.commissionRow}>
@@ -300,6 +308,7 @@ export function CommissionRuleRow({ rule, productName, categoryName }: { rule: C
 /* ─────────────────────────── Farmers ─────────────────────────── */
 
 export function FarmerListCard({ farmer, onPress }: { farmer: FarmerListItem; onPress?: () => void }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <Card onPress={onPress} style={{ marginBottom: spacing.md }}>
       <View style={[styles.rowCenter, { gap: 10 }]}>
@@ -338,6 +347,7 @@ export function FarmerListCard({ farmer, onPress }: { farmer: FarmerListItem; on
 /* ─────────────────────────── Queries / consultations ─────────────────────────── */
 
 export function QueryCard({ query, onPress, showFarmer = false }: { query: QueryRow; onPress?: () => void; showFarmer?: boolean }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <Card onPress={onPress} style={{ marginBottom: spacing.md }}>
       <View style={styles.rowBetween}>
@@ -368,6 +378,7 @@ export function QueryCard({ query, onPress, showFarmer = false }: { query: Query
 /* ─────────────────────────── Visits ─────────────────────────── */
 
 export function ScheduleCard({ schedule, onPress, onComplete }: { schedule: VisitScheduleRow; onPress?: () => void; onComplete?: () => void }) {
+  const styles = useThemeStyles(makeStyles);
   const today = toDateKey();
   const isToday = schedule.scheduled_date === today;
   const tone = schedule.status === 'completed' ? 'success' : schedule.status === 'missed' ? 'danger' : isToday ? 'info' : 'neutral';
@@ -397,6 +408,7 @@ export function ScheduleCard({ schedule, onPress, onComplete }: { schedule: Visi
 }
 
 export function VisitReportCard({ report }: { report: VisitReportRow }) {
+  const styles = useThemeStyles(makeStyles);
   return (
     <Card style={{ marginBottom: spacing.md }}>
       <View style={styles.rowBetween}>
@@ -444,6 +456,7 @@ function ReportMetric({ label, value }: { label: string; value: number }) {
 /* ─────────────────────────── Notifications ─────────────────────────── */
 
 export function NotificationItem({ notification, onPress }: { notification: AppNotification; onPress?: () => void }) {
+  const styles = useThemeStyles(makeStyles);
   const iconMap: Record<string, IconName> = {
     registration: 'person-add',
     order: 'cart',
@@ -489,6 +502,7 @@ export function AttendancePanel({
   attendance: Attendance | null | undefined;
   onPickPhoto?: () => Promise<string | null>;
 }) {
+  const styles = useThemeStyles(makeStyles);
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const checkIn = useApiMutation(() => getApi().attendance.recordAttendanceCheckIn({ profileId, note: 'Field duty check-in' }));
@@ -577,7 +591,7 @@ export function ScreenTitleBlock({ title, subtitle }: { title: string; subtitle?
 
 export { SectionTitle, spacing };
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   productCard: {

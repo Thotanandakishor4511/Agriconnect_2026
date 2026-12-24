@@ -9,6 +9,7 @@ import {
   mobileRegistrationSchema,
   normalizePhone,
   type MobileRole,
+  type ColorTokens
 } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import {
@@ -29,7 +30,8 @@ import {
   useCrops,
   useToast,
   useVillages,
-  createThemeStyles
+  useThemeStyles,
+  defineStyles
 } from '@/ui';
 
 const ROLE_HINTS: Record<MobileRole, string> = {
@@ -45,6 +47,7 @@ const ROLE_NOTES: Record<MobileRole, string> = {
 };
 
 export default function RegisterScreen() {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const params = useLocalSearchParams<{ phone?: string }>();
@@ -328,7 +331,7 @@ export default function RegisterScreen() {
   );
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: spacing.sm, marginBottom: spacing.sm },
   back: { width: 42, height: 42, borderRadius: 21, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' },
   verifiedRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },

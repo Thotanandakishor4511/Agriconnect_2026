@@ -4,12 +4,18 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Redirect, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { APP_NAME, ROLE_LABELS, dashboardRouteForRole, type Role } from '@agriconnect/shared';
+import {
+  APP_NAME,
+  ROLE_LABELS,
+  dashboardRouteForRole,
+  type Role,
+  type ColorTokens
+} from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import { BrandMark } from './brand';
 import { useAuthStore, useCartStore } from './store';
 import { Button, ToastHost } from './ui';
-import { colors, createThemeStyles, radius, spacing, typography } from './theme';
+import { colors, defineStyles, radius, spacing, typography, useThemeStyles } from './theme';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -51,6 +57,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 }
 
 export function SplashLoading() {
+  const styles = useThemeStyles(makeStyles);
   return (
     <View style={styles.splash}>
       <BrandMark size={72} />
@@ -79,6 +86,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
  * their own role dashboard instead of a dead end.
  */
 export function RoleGate({ role, children }: { role: Role | Role[]; children: ReactNode }) {
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const profile = useAuthStore((s) => s.profile);
   const hydrated = useAuthStore((s) => s.hydrated);
@@ -136,7 +144,7 @@ export function useProfile(): NonNullable<ReturnType<typeof useAuthStore.getStat
   return profile;
 }
 
-const styles = createThemeStyles((c) => ({
+const makeStyles = defineStyles((c) => ({
   splash: {
     flex: 1,
     backgroundColor: c.bg,
