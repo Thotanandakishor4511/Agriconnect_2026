@@ -54,7 +54,15 @@ export default function RootLayout() {
     const sub = Appearance.addChangeListener(({ colorScheme }) => {
       useThemeStore.getState().setSystemScheme(colorScheme ?? Appearance.getColorScheme());
     });
-    return () => sub.remove();
+    // MIUI/Android skins sometimes suppress the Appearance broadcast while the
+    // app is open; poll gently so "System" still follows the device setting.
+    const poll = setInterval(() => {
+      const current = Appearance.getColorScheme();
+      if (current && current !== useThemeStore.getState().systemScheme) {
+        useThemeStore.getState().setSystemScheme(current);
+      }
+    }, 2000);
+    return () => { sub.remove(); clearInterval(poll); };
   }, []);
 
   const { dark, mode, system } = useAppTheme();
