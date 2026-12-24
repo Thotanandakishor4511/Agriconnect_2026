@@ -11,6 +11,8 @@ saved on the device in AsyncStorage (`agriconnect.theme.v1`).
 - Official example: https://github.com/expo/examples/tree/master/with-router-uniwind (`app.json`)
 - React Navigation Themes: https://reactnavigation.org/docs/themes/ (`theme` prop, dynamic updates, and
   `Appearance.setColorScheme()` to keep native UI in sync)
+- React Native Appearance API: https://reactnative.dev/docs/appearance (`setColorScheme('auto')` clears
+  an app-level override and restores the system preference)
 - React Navigation Bottom Tabs: https://reactnavigation.org/docs/bottom-tab-navigator/ (`tabBarStyle`
   background/border updated dynamically via `screenOptions`)
 - Detect scheme with `Appearance.getColorScheme()` / `useColorScheme()` from `react-native`,
@@ -27,11 +29,11 @@ Colors stay in **`packages/shared/src/brand.json`**:
 - `apps/mobile/src/ui/theme.ts`:
   - `useThemeStore` (Zustand + AsyncStorage) holds `mode: 'system' | 'light' | 'dark'`.
   - `useAppTheme()` resolves `mode` + `useColorScheme()` and sets the active palette.
-  - `colors` is a reactive proxy; `createThemeStyles((c) => ({...}))` replaces
-    `StyleSheet.create` in every screen so all styles follow the active palette with no
-    component-by-component rewrites.
-- `apps/mobile/src/app/_layout.tsx`: `StatusBar` follows the resolved theme; `<Stack>` is keyed
-  by `${mode}:${system}` so the UI re-renders when the theme changes.
+  - `useThemeStyles(makeStyles)` builds **plain** `StyleSheet.create` stylesheets from the active
+    palette (Hermes JSI cannot bridge a `Proxy` style object — that caused a blank screen).
+- `apps/mobile/src/app/_layout.tsx`: `StatusBar` and `NavigationBar.setStyle` follow the resolved
+  theme; `Appearance.setColorScheme(mode === 'system' ? 'auto' : mode)` syncs the native appearance;
+  `<Stack>` is keyed by `${mode}:${system}` so the UI re-renders when the theme changes.
 - `apps/mobile/src/ui/appearance.tsx`: the Profile selector, used in Farmer Profile and Staff Profile.
 - `apps/mobile/app.json`: `userInterfaceStyle: "automatic"`, plus light/dark splash config.
 - `scripts/generate-brand-assets.ps1` (`pnpm brand:generate`) regenerates light/dark splash

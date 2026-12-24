@@ -131,15 +131,22 @@ So editing only screens replaces the JS bundle (fast). Editing brand colors/icon
 native library changes the native shell too, which is why Steps 2 and 3 exist.
 
 > Note: `apps/mobile/android` is gitignored in this repo. On a fresh clone, generate the shell
-> with `cd apps/mobile; npx expo prebuild --platform android` and configure release signing
-> before running Gradle.
+> with `cd apps/mobile; npx expo prebuild --platform android`, then run `pnpm brand:generate`
+> at the repo root (so PNG icons replace prebuild's `.webp` icons), then run
+> `cd apps/mobile\android; ./gradlew assembleRelease`. The tracked `apps/mobile/plugins/withReleaseSigning.js` config
+> plugin injects signing from `~/.gradle/gradle.properties` or `AGRI_RELEASE_*` env vars during
+> prebuild; without them, release uses debug signing (`CN=Android Debug`) and cannot update an
+> existing `CN=AgriConnect` install. For Windows CMake 3.22.1 + pnpm long paths, install
+> CMake 3.31.6 (`sdkmanager "cmake;3.31.6"`) and add `android.cmakeVersion=3.31.6` to
+> `%USERPROFILE%\.gradle\gradle.properties`.
 
 ---
 
 ## Troubleshooting
 | Symptom | Fix |
 |---|---|
-| `ninja: error: Stat(...): Filename longer than 260 characters` | Windows long paths must be enabled: run as Admin `New-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWord -Force`, then reboot (already enabled on this PC). |
+| `ninja: error: Stat(...): Filename longer than 260 characters` or `lld: error: unknown argument: -z` during CMake ABI detection | Official Expo guide: `docs.expo.dev/troubleshooting/windows-long-paths.md`. Enable long paths (`LongPathsEnabled=1`, already on this PC). On this machine we installed CMake 3.31.6 (Ninja 1.12.1) via `sdkmanager "cmake;3.31.6"` and added `android.cmakeVersion=3.31.6` to `%USERPROFILE%\.gradle\gradle.properties` (outside git); Expo SDK 58's default `CMAKE_OBJECT_PATH_MAX=1024` (PR #47791) then works with pnpm's long paths. Alternatively set `nodeLinker: hoisted` in `pnpm-workspace.yaml`. Clear `C:\cxx` + `android/app/.cxx` after changing CMake settings. |
+| `Duplicate resources` for `mipmap-*/ic_launcher*.png` vs `.webp` | Prebuild generates `.webp` adaptive icons; `pnpm brand:generate` overwrites them with `.png`. Always run `pnpm brand:generate` **after** the last `npx expo prebuild`, before `./gradlew assembleRelease`. |
 | `npx expo-doctor` fails on `app.json` | Follow its advice (e.g. we removed obsolete `newArchEnabled` for SDK 58). |
 | Keyboard opens then closes immediately | A component added React state in `onFocus`. Remove it; see `docs/ui-and-keyboard-rules.md`. |
 | Dark green splash / wrong logo | Run `pnpm brand:generate`, then rebuild at Step 4. |

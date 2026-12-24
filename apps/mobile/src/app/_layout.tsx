@@ -68,9 +68,10 @@ export default function RootLayout() {
 
   const { dark, mode, system } = useAppTheme();
   useEffect(() => {
-    // Only force native Appearance for explicit in-app overrides; "system"
-    // keeps the OS appearance untouched (important on MIUI).
-    if (mode !== 'system') Appearance.setColorScheme(mode);
+    // Official RN Appearance API: pass 'auto' to clear an earlier app-level
+    // override and follow the OS again (otherwise a previous Light/Dark choice
+    // sticks on MIUI even after selecting "System").
+    Appearance.setColorScheme(mode === 'system' ? 'auto' : mode);
   }, [mode]);
 
   useEffect(() => {
