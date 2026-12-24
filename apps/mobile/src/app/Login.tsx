@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -26,6 +26,7 @@ import {
   useAuthStore,
   useSafeAreaInsets,
   useToast,
+  createThemeStyles
 } from '@/ui';
 
 const ADMIN_PORTAL_MESSAGE =
@@ -352,23 +353,23 @@ function TrustRow() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   flex: { flex: 1 },
-  root: { flex: 1, backgroundColor: colors.canvas, alignItems: 'center' },
-  shell: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: colors.cream },
+  root: { flex: 1, backgroundColor: c.canvas, alignItems: 'center' },
+  shell: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: c.cream },
   header: { paddingHorizontal: 24, paddingTop: 10, paddingBottom: 26 },
   welcomeCopy: { marginTop: 32 },
-  welcomeTitle: { color: colors.deepGreen, fontSize: 30, fontWeight: '800', letterSpacing: -0.8 },
-  welcomeSub: { color: colors.muted, fontSize: 13.5, lineHeight: 20, marginTop: 7 },
+  welcomeTitle: { color: c.deepGreen, fontSize: 30, fontWeight: '800', letterSpacing: -0.8 },
+  welcomeSub: { color: c.muted, fontSize: 13.5, lineHeight: 20, marginTop: 7 },
   surface: {
     flex: 1,
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     borderWidth: 1,
-    borderColor: colors.cardBorder,
+    borderColor: c.cardBorder,
     borderBottomWidth: 0,
-    shadowColor: colors.primaryDeep,
+    shadowColor: c.primaryDeep,
     shadowOpacity: 0.08,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: -4 },
@@ -378,13 +379,13 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: 22, paddingTop: 26, paddingBottom: 22, flexGrow: 1 },
   card: { flex: 1 },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 18 },
-  cardTitle: { color: colors.text, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
-  cardSub: { color: colors.muted, fontSize: 12.5, lineHeight: 18, marginTop: 4 },
+  cardTitle: { color: c.text, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
+  cardSub: { color: c.muted, fontSize: 12.5, lineHeight: 18, marginTop: 4 },
   secureBadge: {
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: colors.shieldBg,
+    backgroundColor: c.shieldBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -393,14 +394,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    backgroundColor: colors.primaryLight,
+    backgroundColor: c.primaryLight,
     borderRadius: radius.sm,
     paddingHorizontal: 12,
     paddingVertical: 9,
     marginTop: -4,
     marginBottom: 14,
   },
-  demoNoteText: { fontSize: 12.5, fontWeight: '600', color: colors.primaryDark },
+  demoNoteText: { fontSize: 12.5, fontWeight: '600', color: c.primaryDark },
   trustRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -408,46 +409,46 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 14,
   },
-  trustText: { fontSize: 11.5, fontWeight: '600', color: colors.muted },
+  trustText: { fontSize: 11.5, fontWeight: '600', color: c.muted },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,
-    backgroundColor: colors.infoLight,
+    backgroundColor: c.infoLight,
     borderRadius: radius.md,
     padding: 12,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: colors.infoBorder,
+    borderColor: c.infoBorder,
   },
   bannerIcon: { marginTop: 1 },
-  bannerText: { flex: 1, fontSize: 12.5, color: colors.info, lineHeight: 17 },
+  bannerText: { flex: 1, fontSize: 12.5, color: c.info, lineHeight: 17 },
   adminBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 9,
-    backgroundColor: colors.infoLight,
+    backgroundColor: c.infoLight,
     borderRadius: radius.md,
     padding: 12,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: colors.infoBorder,
+    borderColor: c.infoBorder,
   },
-  adminBannerTitle: { fontSize: 13.5, fontWeight: '800', color: colors.info },
-  adminBannerText: { fontSize: 12.5, color: colors.info, lineHeight: 17, marginTop: 2 },
+  adminBannerTitle: { fontSize: 13.5, fontWeight: '800', color: c.info },
+  adminBannerText: { fontSize: 12.5, color: c.info, lineHeight: 17, marginTop: 2 },
   bannerButton: { marginTop: 10, alignSelf: 'flex-start' },
   otpHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.primaryLight,
+    backgroundColor: c.primaryLight,
     borderRadius: radius.md,
     padding: 14,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: colors.primaryMid,
+    borderColor: c.primaryMid,
   },
-  otpHeadLabel: { fontSize: 11.5, color: colors.muted, fontWeight: '700' },
-  otpHeadPhone: { fontSize: 16, fontWeight: '800', color: colors.text, marginTop: 2 },
+  otpHeadLabel: { fontSize: 11.5, color: c.muted, fontWeight: '700' },
+  otpHeadPhone: { fontSize: 16, fontWeight: '800', color: c.text, marginTop: 2 },
   otpInput: { letterSpacing: 6, fontSize: 18, fontWeight: '800' },
   fillOtp: { marginTop: 12, alignSelf: 'center', paddingVertical: 4 },
   footerRow: {
@@ -459,7 +460,7 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     paddingTop: 18,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: c.border,
   },
-  link: { color: colors.primary, fontWeight: '800', fontSize: 13 },
-});
+  link: { color: c.primary, fontWeight: '800', fontSize: 13 },
+}));

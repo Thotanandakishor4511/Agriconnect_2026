@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {Pressable, Text, View} from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   CONSULTATION_STATUS_LABELS,
@@ -36,6 +36,7 @@ import {
   useProfile,
   useRefresh,
   useToast,
+  createThemeStyles
 } from '@/ui';
 
 function FarmerConsultationsScreen() {
@@ -166,6 +167,6 @@ export default function ConsultationsScreen() {
   return <StaffConsultationsScreen canManage={profile.role === 'agronomist'} />;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-});
+}));

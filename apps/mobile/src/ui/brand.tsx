@@ -1,5 +1,6 @@
+import { createThemeStyles } from '@/ui';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {Text, View} from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { brand } from '@agriconnect/shared';
 
@@ -49,8 +50,8 @@ export function BrandRow({ size = 40 }: { size?: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  title: { color: brand.colors.deepGreen, fontSize: 19, fontWeight: '800', letterSpacing: -0.35 },
-  tag: { color: brand.colors.muted, fontSize: 11, marginTop: 1 },
-});
+  title: { color: c.deepGreen, fontSize: 19, fontWeight: '800', letterSpacing: -0.35 },
+  tag: { color: c.muted, fontSize: 11, marginTop: 1 },
+}));

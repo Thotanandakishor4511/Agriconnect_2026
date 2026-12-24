@@ -128,11 +128,12 @@ function Draw-SvgPath($g, [string]$d, [float]$ox, [float]$oy, [float]$scale, [st
 }
 
 # Render canonical mark SVG into a Graphics at box (x,y,size)
-function Draw-Mark($g, [float]$x, [float]$y, [float]$s, [bool]$tile = $true, [bool]$mono = $false) {
+function Draw-Mark($g, [float]$x, [float]$y, [float]$s, [bool]$tile = $true, [bool]$mono = $false, $palette = $null) {
+  if (-not $palette) { $palette = $c }
   $scale = $s / 100.0
   $col = @{}
-  foreach ($p in $c.PSObject.Properties) { $col[$p.Name] = $p.Value }
-  if ($mono) { foreach ($k in @('sun','trunk','tree','treeHighlight','treeLight','fieldLine','fieldLineSoft')) { $col[$k] = $c.deepGreen } }
+  foreach ($p in $palette.PSObject.Properties) { $col[$p.Name] = $p.Value }
+  if ($mono) { foreach ($k in @('sun','trunk','tree','treeHighlight','treeLight','fieldLine','fieldLineSoft')) { $col[$k] = $palette.deepGreen } }
   $rectFill = if ($mono) { $c.mintTile } else { $col['mintTile'] }
   if ($tile) {
     $tb = New-Object System.Drawing.SolidBrush((C $rectFill))
@@ -207,6 +208,14 @@ $o.Graphics.Dispose()
 Save-Scaled $o.Image 512 512 (Join-Path $imgDir 'splash-icon.png')
 $o.Image.Dispose()
 
+# Dark-mode splash mark (same 60% padding, dark palette from brand.json)
+$dark = $b.dark
+$o = New-Bmp 2048 2048 $true
+Draw-Mark $o.Graphics 410 410 1228 $true $false $dark
+$o.Graphics.Dispose()
+Save-Scaled $o.Image 512 512 (Join-Path $imgDir 'splash-icon-dark.png')
+$o.Image.Dispose()
+
 $o = New-Bmp 2048 2048 $true
 Draw-Mark $o.Graphics 100 100 1848 $true $false
 $o.Graphics.Dispose()
@@ -234,6 +243,7 @@ $fgSrc     = [System.Drawing.Image]::FromFile((Join-Path $imgDir 'android-icon-f
 $bgSrc     = [System.Drawing.Image]::FromFile((Join-Path $imgDir 'android-icon-background.png'))
 $monoSrc   = [System.Drawing.Image]::FromFile((Join-Path $imgDir 'android-icon-monochrome.png'))
 $splashSrc = [System.Drawing.Image]::FromFile((Join-Path $imgDir 'splash-icon.png'))
+$splashDarkSrc = [System.Drawing.Image]::FromFile((Join-Path $imgDir 'splash-icon-dark.png'))
 
 foreach ($d in $scales.Keys) {
   $k = [double]$scales[$d]
@@ -251,8 +261,9 @@ foreach ($d in $scales.Keys) {
   }
   $sdir = Join-Path $res "drawable-$d"
   Save-Scaled $splashSrc ([int](288 * $k)) ([int](288 * $k)) (Join-Path $sdir 'splashscreen_logo.png')
+  Save-Scaled $splashDarkSrc ([int](288 * $k)) ([int](288 * $k)) (Join-Path $sdir 'splashscreen_logo_dark.png')
 }
-$iconSrc.Dispose(); $fgSrc.Dispose(); $bgSrc.Dispose(); $monoSrc.Dispose(); $splashSrc.Dispose()
+$iconSrc.Dispose(); $fgSrc.Dispose(); $bgSrc.Dispose(); $monoSrc.Dispose(); $splashSrc.Dispose(); $splashDarkSrc.Dispose()
 
 # ── 5. Native Android splash/status colors (from brand.json) ────────────────
 # Theme.App.SplashScreen uses @color/splashscreen_background; without updating
@@ -273,5 +284,28 @@ $bgDrawable = @"
 </layer-list>
 "@
 Set-Content (Join-Path $res 'drawable\ic_launcher_background.xml') $bgDrawable -NoNewline
+
+# Night-mode Android resources (device dark mode).
+$nightDir = Join-Path $res 'values-night'
+New-Item -ItemType Directory -Force -Path $nightDir | Out-Null
+$nightColorsXml = @"
+<resources>
+  <color name="splashscreen_background">$($dark.cream)</color>
+  <color name="iconBackground">$($dark.cream)</color>
+  <color name="colorPrimary">$($dark.olive)</color>
+</resources>
+"@
+Set-Content (Join-Path $nightDir 'colors.xml') $nightColorsXml -NoNewline
+$nightStylesXml = @"
+<resources xmlns:tools="http://schemas.android.com/tools">
+  <style name="Theme.App.SplashScreen" parent="Theme.SplashScreen">
+    <item name="windowSplashScreenBackground">@color/splashscreen_background</item>
+    <item name="windowSplashScreenAnimatedIcon">@drawable/splashscreen_logo_dark</item>
+    <item name="postSplashScreenTheme">@style/AppTheme</item>
+    <item name="android:windowSplashScreenBehavior">icon_preferred</item>
+  </style>
+</resources>
+"@
+Set-Content (Join-Path $nightDir 'styles.xml') $nightStylesXml -NoNewline
 
 Write-Host "Brand assets regenerated from $brandPath + $templatePath"

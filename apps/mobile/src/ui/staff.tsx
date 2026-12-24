@@ -1,14 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Alert,
-  Linking,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import {Alert, Linking, Platform, Pressable, ScrollView, Text, View} from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -41,6 +32,7 @@ import {
   type VisitReportValues,
 } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
+import { AppearanceSection } from './appearance';
 import {
   useApiMutation,
   useAttendanceList,
@@ -61,7 +53,13 @@ import {
 } from './hooks';
 import { useAuthStore, useCartStore } from './store';
 import { useProfile } from './providers';
-import { colors, radius, spacing, typography } from './theme';
+import {
+  colors,
+  radius,
+  spacing,
+  typography,
+  createThemeStyles
+} from './theme';
 import {
   Avatar,
   Badge,
@@ -1289,6 +1287,7 @@ export function StaffProfileScreen({ children }: { children?: React.ReactNode })
         </View>
       </Card>
       {children}
+      <AppearanceSection />
       <Card tone="flat" style={{ marginTop: spacing.lg }}>
         <Text style={typography.small}>
           <Text style={{ fontWeight: '800' }}>Data source: </Text>
@@ -1308,18 +1307,18 @@ export function StaffProfileScreen({ children }: { children?: React.ReactNode })
 
 /* ─────────────────────────── Styles ─────────────────────────── */
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  variantRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, padding: 12 },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
-  actionError: { color: colors.danger, fontSize: 12.5, fontWeight: '700', marginTop: 8 },
-  callBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  todayTag: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: colors.accentLight, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, marginBottom: 6 },
-  photoAdd: { width: 78, height: 78, borderRadius: 10, borderWidth: 1.5, borderColor: colors.primaryMid, borderStyle: 'dashed', backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  photoRemove: { position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
-  resolutionBox: { backgroundColor: colors.card, borderRadius: radius.sm, padding: 10 },
-  signOut: { textAlign: 'center', color: colors.danger, fontWeight: '800', fontSize: 15, paddingVertical: 18 },
-});
+  variantRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.border, padding: 12 },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: c.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.primary },
+  actionError: { color: c.danger, fontSize: 12.5, fontWeight: '700', marginTop: 8 },
+  callBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  todayTag: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: c.accentLight, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, marginBottom: 6 },
+  photoAdd: { width: 78, height: 78, borderRadius: 10, borderWidth: 1.5, borderColor: c.primaryMid, borderStyle: 'dashed', backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  photoRemove: { position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: c.danger, alignItems: 'center', justifyContent: 'center' },
+  resolutionBox: { backgroundColor: c.card, borderRadius: radius.sm, padding: 10 },
+  signOut: { textAlign: 'center', color: c.danger, fontWeight: '800', fontSize: 15, paddingVertical: 18 },
+}));

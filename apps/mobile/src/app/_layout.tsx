@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setSupabaseAuthStorage } from '@agriconnect/supabase';
 import { MOBILE_ROLES, type Role } from '@agriconnect/shared';
-import { AppProviders, RoleGate, colors } from '@/ui';
+import { AppProviders, RoleGate, colors, useAppTheme } from '@/ui';
 
 // Persist the Supabase auth session on the device so login survives app restarts.
 setSupabaseAuthStorage(AsyncStorage);
@@ -46,10 +46,15 @@ function screenLayout({ route, children }: { route: { name: string }; children: 
 }
 
 export default function RootLayout() {
+  const { dark, mode, system } = useAppTheme();
   return (
     <AppProviders>
-      <StatusBar style="dark" />
-      <Stack screenLayout={screenLayout} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+      <StatusBar style={dark ? 'light' : 'dark'} />
+      <Stack
+        key={`${mode}:${system ?? 'light'}`}
+        screenLayout={screenLayout}
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
+      />
     </AppProviders>
   );
 }

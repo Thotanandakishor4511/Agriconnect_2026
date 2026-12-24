@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ROLE_LABELS, formatDate, currentSeasonLabel } from '@agriconnect/shared';
 import {
+  AppearanceSection,
   Avatar,
   Card,
   ListRow,
@@ -20,6 +21,7 @@ import {
   useFarmerByProfile,
   useProfile,
   useToast,
+  createThemeStyles
 } from '@/ui';
 
 export default function FarmerProfileScreen() {
@@ -98,6 +100,8 @@ export default function FarmerProfileScreen() {
         </Card>
       )}
 
+      <AppearanceSection />
+
       <SectionTitle title="Account" icon="settings-outline" />
       <Card padded={false} style={{ paddingHorizontal: spacing.lg }}>
         <ListRow icon="create-outline" title="Edit profile & farm details" onPress={() => router.push('/EditProfile' as Href)} />
@@ -131,12 +135,12 @@ function ProfileDetailRow({ label, value, last = false }: { label: string; value
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   profileHero: {
     borderRadius: radius.xl,
     padding: 18,
     overflow: 'hidden',
-    shadowColor: colors.shadow,
+    shadowColor: c.shadow,
     shadowOpacity: 0.2,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 9 },
@@ -144,14 +148,14 @@ const styles = StyleSheet.create({
   },
   heroOrb: { position: 'absolute', width: 170, height: 170, borderRadius: 85, backgroundColor: 'rgba(255,255,255,0.07)', top: -78, right: -48 },
   avatarRing: { padding: 3, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.26)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
-  profileHeroName: { color: colors.white, fontSize: 21, fontWeight: '800', letterSpacing: -0.35 },
+  profileHeroName: { color: c.white, fontSize: 21, fontWeight: '800', letterSpacing: -0.35 },
   profileHeroMeta: { color: 'rgba(255,255,255,0.84)', fontSize: 12.5, lineHeight: 18, marginTop: 3 },
   heroPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 9, paddingVertical: 4.5, borderRadius: 999 },
-  heroPillText: { color: colors.white, fontSize: 10.5, fontWeight: '800', letterSpacing: 0.15 },
+  heroPillText: { color: c.white, fontSize: 10.5, fontWeight: '800', letterSpacing: 0.15 },
   statusDot: { width: 6, height: 6, borderRadius: 3 },
   detailRow: { paddingVertical: 10 },
-  detailRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  detailValue: { fontSize: 14.5, color: colors.text, fontWeight: '600', marginTop: 3, lineHeight: 20 },
+  detailRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
+  detailValue: { fontSize: 14.5, color: c.text, fontWeight: '600', marginTop: 3, lineHeight: 20 },
   dataSource: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: spacing.lg, paddingVertical: 4 },
   signOutBtn: {
     flexDirection: 'row',
@@ -161,9 +165,9 @@ const styles = StyleSheet.create({
     height: 50,
     marginTop: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: colors.dangerBorderStrong,
+    borderColor: c.dangerBorderStrong,
   },
-  signOutText: { color: colors.danger, fontWeight: '800', fontSize: 15 },
-});
+  signOutText: { color: c.danger, fontWeight: '800', fontSize: 15 },
+}));

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {Pressable, Text, View} from 'react-native';
 import { useRouter } from 'expo-router';
 import { querySchema } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
@@ -26,6 +26,7 @@ import {
   useQueriesList,
   useRefresh,
   useToast,
+  createThemeStyles
 } from '@/ui';
 
 function FarmerQueriesScreen() {
@@ -117,6 +118,6 @@ export default function QueriesScreen() {
   return <StaffQueriesScreen />;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-});
+}));

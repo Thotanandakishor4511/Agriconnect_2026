@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -20,6 +20,7 @@ import {
   useFarmerByProfile,
   useProfile,
   useRefresh,
+  createThemeStyles
 } from '@/ui';
 
 export default function FarmerCropsScreen() {
@@ -99,7 +100,7 @@ export default function FarmerCropsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   myCropsCard: {
     flexDirection: 'row',
@@ -108,7 +109,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: 16,
     marginBottom: spacing.lg,
-    shadowColor: colors.primaryDeep,
+    shadowColor: c.primaryDeep,
     shadowOpacity: 0.18,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 7 },
@@ -116,11 +117,11 @@ const styles = StyleSheet.create({
   },
   myCropsIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
   myCropsLabel: { color: 'rgba(255,255,255,0.78)', fontSize: 10.5, fontWeight: '800', letterSpacing: 0.7 },
-  myCropsValue: { color: colors.white, fontSize: 15.5, fontWeight: '800', marginTop: 3, letterSpacing: -0.2 },
+  myCropsValue: { color: c.white, fontSize: 15.5, fontWeight: '800', marginTop: 3, letterSpacing: -0.2 },
   cropCard: { marginBottom: 13, padding: 11 },
-  minePill: { backgroundColor: colors.primary, paddingHorizontal: 8, paddingVertical: 3.5, borderRadius: 999 },
-  minePillText: { fontSize: 10, fontWeight: '800', color: colors.white, letterSpacing: 0.2 },
+  minePill: { backgroundColor: c.primary, paddingHorizontal: 8, paddingVertical: 3.5, borderRadius: 999 },
+  minePillText: { fontSize: 10, fontWeight: '800', color: c.white, letterSpacing: 0.2 },
   openRow: { flexDirection: 'row', alignItems: 'center', marginTop: 9 },
-  openText: { fontSize: 12.5, fontWeight: '800', color: colors.primary },
-  openArrow: { width: 21, height: 21, borderRadius: 11, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginLeft: 6 },
-});
+  openText: { fontSize: 12.5, fontWeight: '800', color: c.primary },
+  openArrow: { width: 21, height: 21, borderRadius: 11, backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center', marginLeft: 6 },
+}));

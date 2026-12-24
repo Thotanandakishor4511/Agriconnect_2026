@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {ScrollView, Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import {
   Chip,
@@ -20,6 +20,7 @@ import {
   useProfile,
   useRefresh,
   useToast,
+  createThemeStyles
 } from '@/ui';
 
 export default function FarmerMarketScreen() {
@@ -104,7 +105,7 @@ export default function FarmerMarketScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-});
+}));

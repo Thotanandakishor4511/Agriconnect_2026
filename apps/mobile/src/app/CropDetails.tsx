@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {Text, View} from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { formatCurrency } from '@agriconnect/shared';
@@ -20,6 +20,7 @@ import {
   useCropCalendars,
   useProfile,
   useToast,
+  createThemeStyles
 } from '@/ui';
 
 export default function CropDetailsScreen() {
@@ -197,22 +198,22 @@ export default function CropDetailsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  heroImage: { borderRadius: radius.lg, shadowColor: colors.shadow, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 7 }, elevation: 4 },
+  heroImage: { borderRadius: radius.lg, shadowColor: c.shadow, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 7 }, elevation: 4 },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stageChip: {
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 999,
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: c.border,
     fontSize: 13,
     fontWeight: '700',
-    color: colors.textSoft,
+    color: c.textSoft,
     overflow: 'hidden',
   },
-  stageChipActive: { backgroundColor: colors.primary, borderColor: colors.primary, color: colors.white },
-  placeholder: { borderRadius: 12, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-});
+  stageChipActive: { backgroundColor: c.primary, borderColor: c.primary, color: c.white },
+  placeholder: { borderRadius: 12, backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center' },
+}));

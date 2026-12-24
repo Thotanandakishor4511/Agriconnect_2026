@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import {Linking, Pressable, Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -31,6 +31,7 @@ import {
   useProfile,
   useRefresh,
   useToast,
+  createThemeStyles
 } from '@/ui';
 import { ACTIVE_ORDER_STATUSES, formatCurrency, formatDate, toDateKey, type OrderStatus } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
@@ -205,12 +206,12 @@ export default function AgronomistDashboard() {
   );
 }
 
-const styles = StyleSheet.create({
-  hero: { borderRadius: radius.xl, padding: spacing.xl, marginBottom: spacing.lg, shadowColor: colors.shadow, shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
+const styles = createThemeStyles((c) => ({
+  hero: { borderRadius: radius.xl, padding: spacing.xl, marginBottom: spacing.lg, shadowColor: c.shadow, shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   heroLabel: { color: 'rgba(255,255,255,0.78)', fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
-  heroTitle: { color: colors.white, fontSize: 21, fontWeight: '800', marginTop: 6, letterSpacing: -0.3 },
+  heroTitle: { color: c.white, fontSize: 21, fontWeight: '800', marginTop: 6, letterSpacing: -0.3 },
   heroSub: { color: 'rgba(255,255,255,0.84)', fontSize: 13, lineHeight: 19, marginTop: 5 },
-  heroBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, paddingHorizontal: 12, paddingVertical: 9, borderRadius: radius.full, gap: 5 },
-  heroBtnText: { color: colors.primaryDeep, fontSize: 12.5, fontWeight: '800' },
-  callBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-});
+  heroBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.white, paddingHorizontal: 12, paddingVertical: 9, borderRadius: radius.full, gap: 5 },
+  heroBtnText: { color: c.primaryDeep, fontSize: 12.5, fontWeight: '800' },
+  callBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center' },
+}));

@@ -1,51 +1,136 @@
-import type { TextStyle, ViewStyle } from 'react-native';
-import { brand, type Tone } from '@agriconnect/shared';
+import { useMemo } from 'react';
+import { Appearance, StyleSheet, useColorScheme, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import {
+  brand,
+  resolveColors,
+  spacing,
+  radius,
+  type ColorTokens,
+  type ThemeMode,
+  type Tone,
+} from '@agriconnect/shared';
 
-/** Shared brand tokens live in @agriconnect/shared; RN-specific styles live here. */
-export const colors = brand.colors;
-export const spacing = brand.spacing;
-export const radius = brand.radius;
+/* ─────────────────────────── Theme preference ─────────────────────────── */
 
-export const toneColors: Record<Tone, { bg: string; fg: string; border: string }> = {
-  neutral: { bg: colors.neutralLight, fg: colors.neutral, border: colors.borderStrong },
-  info: { bg: colors.infoLight, fg: colors.info, border: colors.infoBorder },
-  warning: { bg: colors.warningLight, fg: colors.warning, border: colors.warningBorder },
-  success: { bg: colors.successLight, fg: colors.success, border: colors.primaryMid },
-  danger: { bg: colors.dangerLight, fg: colors.danger, border: colors.dangerBorder },
-  purple: { bg: colors.purpleLight, fg: colors.purple, border: colors.purpleBorder },
-  green: { bg: colors.primaryLight, fg: colors.primaryDark, border: colors.primaryMid },
-};
+export interface ThemeState {
+  mode: ThemeMode;
+  setMode: (mode: ThemeMode) => void;
+}
 
-export const shadow: ViewStyle = {
-  shadowColor: colors.shadow,
-  shadowOpacity: 0.07,
-  shadowRadius: 16,
-  shadowOffset: { width: 0, height: 7 },
-  elevation: 3,
-};
+/** 'system' (default) follows the device; 'light' / 'dark' override it. */
+export const useThemeStore = create<ThemeState>()(
+  persist(
+    (set) => ({
+      mode: 'system',
+      setMode: (mode) => set({ mode }),
+    }),
+    {
+      name: 'agriconnect.theme.v1',
+      storage: createJSONStorage(() => AsyncStorage),
+    },
+  ),
+);
 
-export const shadowSoft: ViewStyle = {
-  shadowColor: colors.shadow,
-  shadowOpacity: 0.055,
-  shadowRadius: 10,
-  shadowOffset: { width: 0, height: 3 },
-  elevation: 1,
-};
+export { spacing, radius, brand };
+export type { ColorTokens, ThemeMode };
 
-export const shadowFloating: ViewStyle = {
-  shadowColor: colors.shadow,
-  shadowOpacity: 0.14,
-  shadowRadius: 22,
-  shadowOffset: { width: 0, height: 10 },
-  elevation: 8,
-};
+let activeColors: ColorTokens = resolveColors(useThemeStore.getState().mode, Appearance.getColorScheme());
+
+/** Sets the resolved palette for this render pass (called by useAppTheme). */
+export function setActiveThemeColors(next: ColorTokens): void {
+  activeColors = next;
+}
+
+/** Reactive palette: reading `colors.card` always returns the active theme's value. */
+export const colors: ColorTokens = new Proxy({} as ColorTokens, {
+  get: (_, key) => (activeColors as unknown as Record<string, string>)[String(key)],
+  ownKeys: () => Reflect.ownKeys(activeColors),
+  getOwnPropertyDescriptor: (_, key) => ({
+    enumerable: true,
+    configurable: true,
+    value: (activeColors as unknown as Record<string, string>)[String(key)],
+  }),
+});
+
+/** Builds a StyleSheet lazily against the active palette, cached per palette. */
+const styleCache = new Map<ColorTokens, Record<string, unknown>>();
+
+type RNStyle = ViewStyle | TextStyle | ImageStyle;
+type AnyStyles = { [key: string]: RNStyle | false | null | undefined };
+
+export function createThemeStyles<T extends AnyStyles>(build: (c: ColorTokens) => T & AnyStyles): T {
+  const getBuilt = (): T => {
+    let built = styleCache.get(activeColors) as T | undefined;
+    if (!built) {
+      built = StyleSheet.create(build(activeColors) as Parameters<typeof StyleSheet.create>[0]) as unknown as T;
+      styleCache.set(activeColors, built);
+    }
+    return built;
+  };
+  return new Proxy({} as T, {
+    get: (_, key) => getBuilt()[String(key) as keyof T],
+    ownKeys: () => Reflect.ownKeys(getBuilt()),
+    getOwnPropertyDescriptor: (_, key) => ({
+      enumerable: true,
+      configurable: true,
+      value: getBuilt()[String(key) as keyof T],
+    }),
+  });
+}
+
+/** Call once at the root to resolve theme and get the toggle helpers. */
+export function useAppTheme() {
+  const mode = useThemeStore((s) => s.mode);
+  const setMode = useThemeStore((s) => s.setMode);
+  const system = useColorScheme();
+  const resolved = useMemo(() => resolveColors(mode, system), [mode, system]);
+  setActiveThemeColors(resolved);
+  const dark = mode === 'dark' || (mode === 'system' && system === 'dark');
+  return { colors: resolved, dark, mode, setMode, system };
+}
+
+/* ─────────────────────────── Derived RN styles ─────────────────────────── */
+
+export const toneColors: Record<Tone, { bg: string; fg: string; border: string }> = new Proxy(
+  {} as Record<Tone, { bg: string; fg: string; border: string }>,
+  {
+    get: (_, key) => {
+      switch (key) {
+        case 'neutral': return { bg: colors.neutralLight, fg: colors.neutral, border: colors.borderStrong };
+        case 'info': return { bg: colors.infoLight, fg: colors.info, border: colors.infoBorder };
+        case 'warning': return { bg: colors.warningLight, fg: colors.warning, border: colors.warningBorder };
+        case 'success': return { bg: colors.successLight, fg: colors.success, border: colors.primaryMid };
+        case 'danger': return { bg: colors.dangerLight, fg: colors.danger, border: colors.dangerBorder };
+        case 'purple': return { bg: colors.purpleLight, fg: colors.purple, border: colors.purpleBorder };
+        default: return { bg: colors.primaryLight, fg: colors.primaryDark, border: colors.primaryMid };
+      }
+    },
+    ownKeys: () => ['neutral', 'info', 'warning', 'success', 'danger', 'purple', 'green'],
+    getOwnPropertyDescriptor: (_, key) => ({ enumerable: true, configurable: true, value: toneColors[key as Tone] }),
+  },
+);
+
+function proxyStyle(build: () => ViewStyle): ViewStyle {
+  return new Proxy({} as ViewStyle, {
+    get: (_, key) => build()[String(key) as keyof ViewStyle],
+    ownKeys: () => Reflect.ownKeys(build()),
+    getOwnPropertyDescriptor: (_, key) => ({ enumerable: true, configurable: true, value: build()[String(key) as keyof ViewStyle] }),
+  });
+}
+
+export const shadow: ViewStyle = proxyStyle(() => ({ shadowColor: colors.shadow, shadowOpacity: 0.07, shadowRadius: 16, shadowOffset: { width: 0, height: 7 }, elevation: 3 }));
+export const shadowSoft: ViewStyle = proxyStyle(() => ({ shadowColor: colors.shadow, shadowOpacity: 0.055, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 1 }));
+export const shadowFloating: ViewStyle = proxyStyle(() => ({ shadowColor: colors.shadow, shadowOpacity: 0.14, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 8 }));
 
 export const typography = {
-  h1: { fontSize: 27, fontWeight: '800', color: colors.deepGreen, letterSpacing: -0.6 } as TextStyle,
-  h2: { fontSize: 21, fontWeight: '800', color: colors.text, letterSpacing: -0.35 } as TextStyle,
-  h3: { fontSize: 16.5, fontWeight: '800', color: colors.text, letterSpacing: -0.15 } as TextStyle,
-  body: { fontSize: 14, color: colors.text, lineHeight: 21 } as TextStyle,
-  small: { fontSize: 12.5, color: colors.muted, lineHeight: 18 } as TextStyle,
-  label: { fontSize: 11.5, fontWeight: '800', color: colors.muted, letterSpacing: 0.7, textTransform: 'uppercase' } as TextStyle,
-  button: { fontSize: 15, fontWeight: '800', letterSpacing: 0.1 } as TextStyle,
-} as const;
+  get h1(): TextStyle { return { fontSize: 27, fontWeight: '800', color: colors.deepGreen, letterSpacing: -0.6 }; },
+  get h2(): TextStyle { return { fontSize: 21, fontWeight: '800', color: colors.text, letterSpacing: -0.35 }; },
+  get h3(): TextStyle { return { fontSize: 16.5, fontWeight: '800', color: colors.text, letterSpacing: -0.15 }; },
+  get body(): TextStyle { return { fontSize: 14, color: colors.text, lineHeight: 21 }; },
+  get small(): TextStyle { return { fontSize: 12.5, color: colors.muted, lineHeight: 18 }; },
+  get label(): TextStyle { return { fontSize: 11.5, fontWeight: '800', color: colors.muted, letterSpacing: 0.7, textTransform: 'uppercase' }; },
+  get button(): TextStyle { return { fontSize: 15, fontWeight: '800', letterSpacing: 0.1 }; },
+};

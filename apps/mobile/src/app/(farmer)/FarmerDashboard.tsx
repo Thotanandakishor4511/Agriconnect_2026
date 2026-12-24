@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import {Linking, Pressable, Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -35,6 +35,7 @@ import {
   useFarmerDashboard,
   useProfile,
   useRefresh,
+  createThemeStyles
 } from '@/ui';
 
 export default function FarmerDashboard() {
@@ -213,13 +214,13 @@ function QuickAction({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   hero: {
     borderRadius: radius.xl,
     padding: 20,
     marginBottom: spacing.lg,
     overflow: 'hidden',
-    shadowColor: colors.shadow,
+    shadowColor: c.shadow,
     shadowOpacity: 0.2,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 9 },
@@ -227,22 +228,22 @@ const styles = StyleSheet.create({
   },
   heroOrbOne: { position: 'absolute', width: 160, height: 160, borderRadius: 80, backgroundColor: 'rgba(255,255,255,0.075)', top: -66, right: -42 },
   heroOrbTwo: { position: 'absolute', width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.05)', bottom: -58, right: 72 },
-  heroBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.accentLight, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
-  heroTitle: { color: colors.white, fontSize: 23.5, fontWeight: '800', marginTop: 12, letterSpacing: -0.45, lineHeight: 29 },
+  heroBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.accentLight, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  heroTitle: { color: c.white, fontSize: 23.5, fontWeight: '800', marginTop: 12, letterSpacing: -0.45, lineHeight: 29 },
   heroSub: { color: 'rgba(255,255,255,0.86)', fontSize: 13.5, lineHeight: 20, marginTop: 6 },
   heroActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: 16 },
-  heroBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, paddingHorizontal: 13, paddingVertical: 10, borderRadius: radius.full, gap: 6 },
+  heroBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.white, paddingHorizontal: 13, paddingVertical: 10, borderRadius: radius.full, gap: 6 },
   heroBtnGlass: { backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
-  heroBtnText: { color: colors.primaryDeep, fontSize: 12.5, fontWeight: '800' },
-  callBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  heroBtnText: { color: c.primaryDeep, fontSize: 12.5, fontWeight: '800' },
+  callBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center' },
   consultIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' },
-  emptyOrders: { alignItems: 'center', paddingVertical: 22, paddingHorizontal: 18, backgroundColor: colors.cardTint, borderStyle: 'dashed' },
-  emptyOrdersIcon: { width: 50, height: 50, borderRadius: 18, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  emptyOrdersTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
+  emptyOrders: { alignItems: 'center', paddingVertical: 22, paddingHorizontal: 18, backgroundColor: c.cardTint, borderStyle: 'dashed' },
+  emptyOrdersIcon: { width: 50, height: 50, borderRadius: 18, backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+  emptyOrdersTitle: { fontSize: 15, fontWeight: '800', color: c.text },
   quickGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   quickCard: { width: '48.2%', padding: 14, marginBottom: 11 },
   quickTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   quickIcon: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  quickTitle: { fontSize: 14, fontWeight: '800', color: colors.text, letterSpacing: -0.1 },
-  quickSub: { fontSize: 11.5, color: colors.muted, lineHeight: 16, marginTop: 3 },
-});
+  quickTitle: { fontSize: 14, fontWeight: '800', color: c.text, letterSpacing: -0.1 },
+  quickSub: { fontSize: 11.5, color: c.muted, lineHeight: 16, marginTop: 3 },
+}));

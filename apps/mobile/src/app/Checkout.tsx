@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { checkoutSchema, computeOrderTotals, formatCurrency } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
@@ -23,6 +23,7 @@ import {
   useProfile,
   useToast,
   useVillages,
+  createThemeStyles
 } from '@/ui';
 import { CartTotalsCard } from './Cart';
 
@@ -155,6 +156,6 @@ export default function CheckoutScreen() {
   return <StaffCheckoutScreen source={source} />;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-});
+}));

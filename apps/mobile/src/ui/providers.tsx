@@ -1,5 +1,5 @@
 import React, { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import {ActivityIndicator, Text, View} from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Redirect, useRouter, type Href } from 'expo-router';
@@ -9,7 +9,7 @@ import { getApi } from '@agriconnect/supabase';
 import { BrandMark } from './brand';
 import { useAuthStore, useCartStore } from './store';
 import { Button, ToastHost } from './ui';
-import { colors, radius, spacing, typography } from './theme';
+import { colors, createThemeStyles, radius, spacing, typography } from './theme';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -136,10 +136,10 @@ export function useProfile(): NonNullable<ReturnType<typeof useAuthStore.getStat
   return profile;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   splash: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: c.bg,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xxl,
@@ -149,11 +149,11 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: radius.xl,
-    backgroundColor: colors.primary,
+    backgroundColor: c.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
   brand: { ...typography.h2, textAlign: 'center' },
-  mismatch: { ...typography.body, color: colors.muted, textAlign: 'center', marginTop: 10, lineHeight: 20 },
-});
+  mismatch: { ...typography.body, color: c.muted, textAlign: 'center', marginTop: 10, lineHeight: 20 },
+}));

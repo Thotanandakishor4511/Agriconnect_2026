@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {Pressable, Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { DISCOUNT_THRESHOLD, computeOrderTotals, formatCurrency } from '@agriconnect/shared';
@@ -20,6 +20,7 @@ import {
   typography,
   useCartStore,
   useProfile,
+  createThemeStyles
 } from '@/ui';
 
 export function CartTotalsCard({ items }: { items: { price: number; qty: number }[] }) {
@@ -120,8 +121,8 @@ export default function CartScreen() {
   return <StaffCartScreen />;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  progressTrack: { height: 7, borderRadius: 999, backgroundColor: colors.primaryLight, overflow: 'hidden' },
-  progressFill: { height: 7, borderRadius: 999, backgroundColor: colors.primary },
-});
+  progressTrack: { height: 7, borderRadius: 999, backgroundColor: c.primaryLight, overflow: 'hidden' },
+  progressFill: { height: 7, borderRadius: 999, backgroundColor: c.primary },
+}));

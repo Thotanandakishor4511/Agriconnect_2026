@@ -1,0 +1,42 @@
+# Light / Dark Mode (Agri Connect)
+
+Default is **System** (follows the device automatically). Farmers, Channel Partners and
+Agronomists can override it in **Profile → Appearance → System / Light / Dark**. The choice is
+saved on the device in AsyncStorage (`agriconnect.theme.v1`).
+
+## Official references used
+- Expo Color themes guide: https://docs.expo.dev/develop/user-interface/color-themes.md
+- `app.json` config reference: `userInterfaceStyle: "automatic"` requires `expo-system-ui`
+  on Android (installed), and `uiMode` in `AndroidManifest.xml` `configChanges` (present).
+- Official example: https://github.com/expo/examples/tree/master/with-router-uniwind (`app.json`)
+- Detect scheme with `Appearance.getColorScheme()` / `useColorScheme()` from `react-native`,
+  as documented in the Expo guide.
+
+## Single source of truth
+Colors stay in **`packages/shared/src/brand.json`**:
+- `colors` = light palette (tree + sun brand colors)
+- `dark` = dark palette (same keys, dark surfaces / light text)
+
+`packages/shared/src/theme.ts` exposes `resolveColors(mode, system)`.
+
+## How the app applies it
+- `apps/mobile/src/ui/theme.ts`:
+  - `useThemeStore` (Zustand + AsyncStorage) holds `mode: 'system' | 'light' | 'dark'`.
+  - `useAppTheme()` resolves `mode` + `useColorScheme()` and sets the active palette.
+  - `colors` is a reactive proxy; `createThemeStyles((c) => ({...}))` replaces
+    `StyleSheet.create` in every screen so all styles follow the active palette with no
+    component-by-component rewrites.
+- `apps/mobile/src/app/_layout.tsx`: `StatusBar` follows the resolved theme; `<Stack>` is keyed
+  by `${mode}:${system}` so the UI re-renders when the theme changes.
+- `apps/mobile/src/ui/appearance.tsx`: the Profile selector, used in Farmer Profile and Staff Profile.
+- `apps/mobile/app.json`: `userInterfaceStyle: "automatic"`, plus light/dark splash config.
+- `scripts/generate-brand-assets.ps1` (`pnpm brand:generate`) regenerates light/dark splash
+  icons plus Android `values/colors.xml`, `values-night/colors.xml`, `values-night/styles.xml`
+  and `drawable-*/splashscreen_logo*.png` from `brand.json`.
+
+## Testing on a device
+```powershell
+adb shell "cmd uimode night yes"   # simulate device dark mode
+adb shell "cmd uimode night no"    # back to light
+```
+Or change **Profile → Appearance** in the app (works even when the device stays in light mode).

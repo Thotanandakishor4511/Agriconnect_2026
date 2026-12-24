@@ -42,6 +42,9 @@ botanical tree + sun SVG from assets/brand/tree-sun-mark.template.svg, cream #F8
 background, mint tile #ECF0DE, olive CTA #5A6E25, deep olive text #3F4A22,
 hero gradients ONLY [colors.heroStart, colors.heroMid, colors.heroEnd].
 ZERO hardcoded hex colors in apps/mobile/src — use colors.* from brand.json.
+Light/dark themes: brand.json `colors` + `dark`; screens MUST use
+createThemeStyles((c) => ({...})) (never StyleSheet.create) so both themes work;
+Profile Appearance offers System / Light / Dark saved in AsyncStorage.
 Mobile root layout MUST call setSupabaseAuthStorage(AsyncStorage) before the first
 getSupabase() call so login survives app restarts.
 NO Expo default logo, NO old leaf brand icon, NO dark-green hero/splash.

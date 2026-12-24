@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {ScrollView, Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import {
   Banner,
@@ -18,6 +18,7 @@ import {
   useFarmers,
   useProfile,
   useRefresh,
+  createThemeStyles
 } from '@/ui';
 
 type Filter = 'all' | 'idle' | 'never' | 'active';
@@ -143,8 +144,8 @@ export default function AgronomistFarmersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   addRow: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 8 },
-  addBtn: { fontSize: 13.5, fontWeight: '800', color: colors.primary },
-  strip: { backgroundColor: colors.stripBg, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 12 },
-});
+  addBtn: { fontSize: 13.5, fontWeight: '800', color: c.primary },
+  strip: { backgroundColor: c.stripBg, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 12 },
+}));

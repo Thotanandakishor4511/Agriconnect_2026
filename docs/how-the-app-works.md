@@ -28,6 +28,7 @@ one path, one owner per step.
 - `packages/supabase` — the services and repositories that talk to the database. On mobile,
   the root layout calls `setSupabaseAuthStorage(AsyncStorage)` before the first API call so the
   login session is saved on the device and survives closing/reopening the app.
+  Colors and light/dark themes also come from `brand.json`; see `docs/dark-mode.md`.
 
 ## One rule to remember
 

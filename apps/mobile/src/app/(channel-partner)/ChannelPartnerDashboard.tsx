@@ -26,6 +26,7 @@ import {
   useChannelPartnerDashboard,
   useProfile,
   useRefresh,
+  createThemeStyles
 } from '@/ui';
 
 export default function ChannelPartnerDashboard() {
@@ -211,16 +212,16 @@ function MonthBars({ points }: { points: { month: string; orders: number; sales:
   );
 }
 
-const styles = StyleSheet.create({
-  hero: { borderRadius: radius.xl, padding: spacing.xl, marginBottom: spacing.lg, shadowColor: colors.shadow, shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
+const styles = createThemeStyles((c) => ({
+  hero: { borderRadius: radius.xl, padding: spacing.xl, marginBottom: spacing.lg, shadowColor: c.shadow, shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   heroLabel: { color: 'rgba(255,255,255,0.78)', fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
-  heroValue: { color: colors.white, fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
+  heroValue: { color: c.white, fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
   heroSub: { color: 'rgba(255,255,255,0.82)', fontSize: 12.5, marginTop: 2 },
-  heroBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, paddingHorizontal: 12, paddingVertical: 9, borderRadius: radius.full },
+  heroBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.white, paddingHorizontal: 12, paddingVertical: 9, borderRadius: radius.full },
   heroMini: { flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: radius.md, paddingVertical: 8, alignItems: 'center' },
-  heroMiniValue: { color: colors.white, fontSize: 18, fontWeight: '800' },
+  heroMiniValue: { color: c.white, fontSize: 18, fontWeight: '800' },
   heroMiniLabel: { color: 'rgba(255,255,255,0.8)', fontSize: 11, fontWeight: '600', marginTop: 1 },
-  callBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  villageRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  cropPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primaryLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
-});
+  callBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  villageRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
+  cropPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.primaryLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
+}));

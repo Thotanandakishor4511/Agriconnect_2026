@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "agriconnect",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "icon": "./assets/images/icon.png"
@@ -34,7 +34,11 @@
         {
           "backgroundColor": "#F8F4EA",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 120
+          "imageWidth": 120,
+          "dark": {
+            "backgroundColor": "#141A11",
+            "image": "./assets/images/splash-icon-dark.png"
+          }
         }
       ],
       [

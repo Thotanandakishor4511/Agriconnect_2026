@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
+import {Alert, Platform, Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ROLE_LABELS } from '@agriconnect/shared';
@@ -17,6 +17,7 @@ import {
   useAuthStore,
   useProfile,
   useToast,
+  createThemeStyles
 } from '@/ui';
 
 export default function AgronomistMoreScreen() {
@@ -81,6 +82,6 @@ export default function AgronomistMoreScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  signOut: { textAlign: 'center', color: colors.danger, fontWeight: '800', fontSize: 15, paddingVertical: 18 },
-});
+const styles = createThemeStyles((c) => ({
+  signOut: { textAlign: 'center', color: c.danger, fontWeight: '800', fontSize: 15, paddingVertical: 18 },
+}));

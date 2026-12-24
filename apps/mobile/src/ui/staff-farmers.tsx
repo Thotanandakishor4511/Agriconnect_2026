@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import {Linking, Pressable, Text, View} from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { formatCurrency, formatDate, marketRouteForRole, normalizePhone, registrationSchema } from '@agriconnect/shared';
@@ -7,7 +7,13 @@ import { getApi } from '@agriconnect/supabase';
 import { useApiMutation, useFarmer, useOrders, useRefresh, useVillages, useCrops } from './hooks';
 import { useCartStore } from './store';
 import { useProfile } from './providers';
-import { colors, radius, spacing, typography } from './theme';
+import {
+  colors,
+  radius,
+  spacing,
+  typography,
+  createThemeStyles
+} from './theme';
 import {
   Avatar,
   Badge,
@@ -289,7 +295,7 @@ export function StaffRegisterFarmerScreen() {
 
 export { OrderStatusBadge, PaymentBadge };
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   toggleBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 14, height: 38 },
-  cropPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primaryLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
-});
+  cropPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.primaryLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
+}));

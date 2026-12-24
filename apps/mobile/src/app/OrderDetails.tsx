@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {Text, View} from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ORDER_TRANSITIONS, formatCurrency, formatDate, formatDateTime } from '@agriconnect/shared';
@@ -29,6 +29,7 @@ import {
   StaffOrderScreen,
   useProfile,
   useToast,
+  createThemeStyles
 } from '@/ui';
 
 function FarmerOrderDetailsScreen() {
@@ -196,6 +197,6 @@ export default function OrderDetailsScreen() {
   return <StaffOrderScreen />;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-});
+}));

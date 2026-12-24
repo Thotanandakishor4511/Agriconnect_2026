@@ -40,7 +40,16 @@ import {
 } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import { useApiMutation } from './hooks';
-import { colors, radius, shadow, shadowSoft, spacing, toneColors, typography } from './theme';
+import {
+  colors,
+  radius,
+  shadow,
+  shadowSoft,
+  spacing,
+  toneColors,
+  typography,
+  createThemeStyles
+} from './theme';
 import { Avatar, Badge, Button, Card, RemoteImage, SectionTitle, useToast, type IconName } from './ui';
 
 /* ─────────────────────────── Status badges ─────────────────────────── */
@@ -568,44 +577,44 @@ export function ScreenTitleBlock({ title, subtitle }: { title: string; subtitle?
 
 export { SectionTitle, spacing };
 
-const styles = StyleSheet.create({
+const styles = createThemeStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   productCard: {
     width: '48.2%',
-    backgroundColor: colors.card,
+    backgroundColor: c.card,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: c.border,
     padding: 10,
     marginBottom: 13,
     ...shadow,
   },
   packTag: { position: 'absolute', top: 8, left: 8, backgroundColor: 'rgba(14, 38, 26, 0.78)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
-  packTagText: { color: colors.white, fontSize: 10, fontWeight: '700' },
+  packTagText: { color: c.white, fontSize: 10, fontWeight: '700' },
   outOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.66)', borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  outText: { backgroundColor: colors.danger, color: colors.white, fontSize: 11, fontWeight: '800', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
-  productBrand: { fontSize: 10.5, fontWeight: '800', color: colors.muted, letterSpacing: 0.55, textTransform: 'uppercase' },
-  productName: { fontSize: 14.5, fontWeight: '800', color: colors.text, lineHeight: 19, marginTop: 3, letterSpacing: -0.15 },
-  productPriceLabel: { fontSize: 10.5, fontWeight: '600', color: colors.muted, marginBottom: 1 },
-  productPrice: { fontSize: 16.5, fontWeight: '800', color: colors.primaryDark, letterSpacing: -0.3 },
-  addBtn: { width: 36, height: 36, borderRadius: 13, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', shadowColor: colors.primaryDeep, shadowOpacity: 0.24, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
-  orderNo: { fontSize: 14.5, fontWeight: '800', color: colors.primaryDark, letterSpacing: 0.1 },
-  orderItemsBox: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: colors.bgAlt, borderRadius: radius.md, padding: 9, borderWidth: 1, borderColor: colors.border },
-  orderTotal: { fontSize: 16, fontWeight: '800', color: colors.text, letterSpacing: -0.3 },
+  outText: { backgroundColor: c.danger, color: c.white, fontSize: 11, fontWeight: '800', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
+  productBrand: { fontSize: 10.5, fontWeight: '800', color: c.muted, letterSpacing: 0.55, textTransform: 'uppercase' },
+  productName: { fontSize: 14.5, fontWeight: '800', color: c.text, lineHeight: 19, marginTop: 3, letterSpacing: -0.15 },
+  productPriceLabel: { fontSize: 10.5, fontWeight: '600', color: c.muted, marginBottom: 1 },
+  productPrice: { fontSize: 16.5, fontWeight: '800', color: c.primaryDark, letterSpacing: -0.3 },
+  addBtn: { width: 36, height: 36, borderRadius: 13, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', shadowColor: c.primaryDeep, shadowOpacity: 0.24, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  orderNo: { fontSize: 14.5, fontWeight: '800', color: c.primaryDark, letterSpacing: 0.1 },
+  orderItemsBox: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: c.bgAlt, borderRadius: radius.md, padding: 9, borderWidth: 1, borderColor: c.border },
+  orderTotal: { fontSize: 16, fontWeight: '800', color: c.text, letterSpacing: -0.3 },
   timelineDot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2.5, marginTop: 3 },
-  timelineLine: { width: 2, flex: 1, backgroundColor: colors.border, marginTop: 2, marginBottom: -8 },
-  commissionCard: { backgroundColor: colors.primary, borderRadius: radius.lg, padding: spacing.lg, ...shadow },
+  timelineLine: { width: 2, flex: 1, backgroundColor: c.border, marginTop: 2, marginBottom: -8 },
+  commissionCard: { backgroundColor: c.primary, borderRadius: radius.lg, padding: spacing.lg, ...shadow },
   rangePill: { backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999 },
-  commissionBig: { color: colors.white, fontSize: 30, fontWeight: '800', marginTop: 6, letterSpacing: -0.5 },
+  commissionBig: { color: c.white, fontSize: 30, fontWeight: '800', marginTop: 6, letterSpacing: -0.5 },
   commissionMini: { flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: radius.md, paddingVertical: 8, paddingHorizontal: 8 },
   commissionMiniLabel: { color: 'rgba(255,255,255,0.78)', fontSize: 10.5, fontWeight: '600' },
-  commissionMiniValue: { color: colors.white, fontSize: 14.5, fontWeight: '800', marginTop: 2 },
-  commissionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  commissionMiniValue: { color: c.white, fontSize: 14.5, fontWeight: '800', marginTop: 2 },
+  commissionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
   commissionIcon: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  resolutionBox: { marginTop: 8, backgroundColor: colors.primaryLight, borderRadius: radius.sm, padding: 9 },
-  notifRow: { flexDirection: 'row', gap: 12, padding: 13, borderRadius: radius.lg, marginBottom: 10, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, ...shadowSoft },
+  resolutionBox: { marginTop: 8, backgroundColor: c.primaryLight, borderRadius: radius.sm, padding: 9 },
+  notifRow: { flexDirection: 'row', gap: 12, padding: 13, borderRadius: radius.lg, marginBottom: 10, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, ...shadowSoft },
   notifIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: 6 },
+  unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary, marginTop: 6 },
   attendanceIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-});
+}));
