@@ -1,13 +1,14 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { RoleGate, roleTabBarOptions, roleTabIcon } from '@/ui';
+import { RoleGate, roleTabIcon, useRoleTabBarOptions } from '@/ui';
 
 export const unstable_settings = { initialRouteName: 'AgronomistDashboard' };
 
 export default function AgronomistLayout() {
+  const tabOptions = useRoleTabBarOptions();
   return (
     <RoleGate role="agronomist">
-      <Tabs screenOptions={roleTabBarOptions}>
+      <Tabs screenOptions={tabOptions}>
         <Tabs.Screen name="AgronomistDashboard" options={{ title: 'Dashboard', tabBarIcon: roleTabIcon('grid', 'grid-outline') }} />
         <Tabs.Screen name="AgronomistFarmers" options={{ title: 'Farmers', tabBarIcon: roleTabIcon('people', 'people-outline') }} />
         <Tabs.Screen name="AgronomistVisits" options={{ title: 'Visits', tabBarIcon: roleTabIcon('navigate', 'navigate-outline') }} />

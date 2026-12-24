@@ -7,5 +7,6 @@ export * from './store';
 export * from './providers';
 export * from './hooks';
 export * from './nav';
+export { useSafeAreaInsets } from 'react-native-safe-area-context';
 export * from './staff';
 export * from './staff-farmers';

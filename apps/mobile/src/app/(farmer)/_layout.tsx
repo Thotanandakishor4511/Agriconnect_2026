@@ -2,8 +2,8 @@ import React, { useEffect } from 'react';
 import { Tabs } from 'expo-router';
 import {
   RoleGate,
-  roleTabBarOptions,
   roleTabIcon,
+  useRoleTabBarOptions,
   useCartStore,
   useFarmerByProfile,
   useProfile,
@@ -29,10 +29,11 @@ function FarmerCartSync() {
 export const unstable_settings = { initialRouteName: 'FarmerDashboard' };
 
 export default function FarmerLayout() {
+  const tabOptions = useRoleTabBarOptions();
   return (
     <RoleGate role="farmer">
       <FarmerCartSync />
-      <Tabs screenOptions={roleTabBarOptions}>
+      <Tabs screenOptions={tabOptions}>
         <Tabs.Screen name="FarmerDashboard" options={{ title: 'Home', tabBarIcon: roleTabIcon('home', 'home-outline') }} />
         <Tabs.Screen name="FarmerMarket" options={{ title: 'Market', tabBarIcon: roleTabIcon('storefront', 'storefront-outline') }} />
         <Tabs.Screen name="FarmerOrders" options={{ title: 'Orders', tabBarIcon: roleTabIcon('receipt', 'receipt-outline') }} />

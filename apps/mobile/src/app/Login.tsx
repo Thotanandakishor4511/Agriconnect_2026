@@ -24,6 +24,7 @@ import {
   radius,
   typography,
   useAuthStore,
+  useSafeAreaInsets,
   useToast,
 } from '@/ui';
 
@@ -31,6 +32,7 @@ const ADMIN_PORTAL_MESSAGE =
   'Branch Admin accounts use the Agri Connect Admin web portal, not the mobile app. Sign in with a Farmer, Agronomist or Channel Partner account.';
 
 export default function LoginScreen() {
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const toast = useToast();
   const hydrated = useAuthStore((s) => s.hydrated);
@@ -179,7 +181,7 @@ export default function LoginScreen() {
 
         <View style={styles.surface}>
           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-            <ScrollView style={styles.scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ScrollView style={styles.scroll} contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 22 }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               <View style={styles.card}>
                 <View style={styles.cardHead}>
                   <View style={{ flex: 1 }}>

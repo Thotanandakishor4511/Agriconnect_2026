@@ -2,33 +2,41 @@ import React from 'react';
 import type { ColorValue } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNotifications } from './hooks';
 import { cartCount, useCartStore } from './store';
 import { colors } from './theme';
 import { Header, IconButton, type IconName } from './ui';
 
-/** Shared bottom-tab styling so every role's tabs align the same way on all screen sizes. */
-export const roleTabBarOptions = {
-  headerShown: false,
-  tabBarActiveTintColor: colors.primary,
-  tabBarInactiveTintColor: colors.muted,
-  tabBarHideOnKeyboard: true,
-  tabBarStyle: {
-    backgroundColor: colors.card,
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
-    height: 68,
-    paddingBottom: 10,
-    paddingTop: 7,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.07,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: -5 },
-    elevation: 12,
-  },
-  tabBarLabelStyle: { fontSize: 11, fontWeight: '700' as const, marginTop: 2 },
-  tabBarItemStyle: { paddingVertical: 1 },
+const baseTabBarStyle = {
+  backgroundColor: colors.card,
+  borderTopColor: colors.border,
+  borderTopWidth: 1,
+  paddingTop: 7,
+  shadowColor: colors.shadow,
+  shadowOpacity: 0.07,
+  shadowRadius: 18,
+  shadowOffset: { width: 0, height: -5 },
+  elevation: 12,
 };
+
+/**
+ * Shared bottom-tab styling with bottom safe-area inset so the tabs are never
+ * hidden behind Android's on-screen navigation buttons or the gesture bar.
+ */
+export function useRoleTabBarOptions() {
+  const insets = useSafeAreaInsets();
+  const bottom = Math.max(insets.bottom, 10);
+  return {
+    headerShown: false,
+    tabBarActiveTintColor: colors.primary,
+    tabBarInactiveTintColor: colors.muted,
+    tabBarHideOnKeyboard: true,
+    tabBarStyle: { ...baseTabBarStyle, height: 58 + bottom, paddingBottom: bottom },
+    tabBarLabelStyle: { fontSize: 11, fontWeight: '700' as const, marginTop: 2 },
+    tabBarItemStyle: { paddingVertical: 1 },
+  };
+}
 
 export function roleTabIcon(active: IconName, inactive: IconName) {
   return ({ focused, color, size }: { focused: boolean; color: ColorValue; size: number }) => (

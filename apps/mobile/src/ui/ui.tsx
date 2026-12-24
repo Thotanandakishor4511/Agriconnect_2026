@@ -57,7 +57,7 @@ export function Screen({ children, scroll = true, refreshing = false, onRefresh,
   return (
     <SafeAreaView edges={edges} style={[styles.safe, style]}>
       {content}
-      {footer}
+      {footer ? <SafeAreaView edges={['bottom']}>{footer}</SafeAreaView> : null}
     </SafeAreaView>
   );
 }
