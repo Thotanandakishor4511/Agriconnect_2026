@@ -23,7 +23,7 @@ export function ProblemCard({
   onDeleteSolution: (solution: SolutionWithProduct) => void;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-white">
+    <div className="rounded-xl border border-line bg-surface">
       <div className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">

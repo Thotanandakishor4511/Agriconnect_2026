@@ -46,10 +46,9 @@ import {
   toDateKey,
 } from '@agriconnect/shared';
 import { api } from '@/lib/api';
+import { useAdminTheme } from '@/lib/theme';
 import { Badge, Button, Card, CardContent, CardHeader, EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '@/components/ui';
 import { ConsultationPill, OrderStatusPill, QueryPill, SourcePill } from '@/components/badges';
-
-const PIE_COLORS = ['#1B7F4B', '#2E9A62', '#8CC9A5', '#E3A63B', '#3B82F6', '#8B5CF6', '#EF4444', '#64748B', '#14B8A6', '#F97316', '#0EA5E9', '#A855F7'];
 
 const STATUS_BAR_COLORS: Record<string, string> = {
   success: 'bg-agri-500',
@@ -61,16 +60,28 @@ const STATUS_BAR_COLORS: Record<string, string> = {
   green: 'bg-agri-500',
 };
 
-const tooltipStyle = {
-  borderRadius: 12,
-  border: '1px solid #E5E8E2',
-  boxShadow: '0 10px 30px rgba(14,38,26,0.12)',
-  fontSize: 12,
-  fontWeight: 600,
-} as const;
-
 export default function DashboardPage() {
+  const { colors: themeColors } = useAdminTheme();
   const dashboard = useQuery({ queryKey: ['admin', 'dashboard'], queryFn: () => api.dashboard.getAdminDashboard() });
+
+  const pieColors = [
+    themeColors.primary,
+    themeColors.treeLight,
+    themeColors.accent,
+    themeColors.info,
+    themeColors.purple,
+    themeColors.danger,
+  ];
+
+  const tooltipStyle = {
+    borderRadius: 12,
+    backgroundColor: themeColors.card,
+    border: `1px solid ${themeColors.border}`,
+    color: themeColors.text,
+    boxShadow: '0 10px 30px rgba(14,38,26,0.14)',
+    fontSize: 12,
+    fontWeight: 600,
+  } as const;
 
   if (dashboard.isLoading) {
     return (
@@ -139,7 +150,7 @@ export default function DashboardPage() {
           { label: 'Villages covered', value: k.villages_covered, icon: MapPin },
           { label: 'Field staff checked in today', value: `${d.today_attendance.checked_in}/${d.today_attendance.total_staff}`, icon: Clock },
         ].map((s) => (
-          <div key={s.label} className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3">
+          <div key={s.label} className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
             <div className="flex size-9 items-center justify-center rounded-xl bg-cream-dark text-ink-soft">
               <s.icon className="size-4" />
             </div>
@@ -160,15 +171,15 @@ export default function DashboardPage() {
               <AreaChart data={d.sales_by_month} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#1B7F4B" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#1B7F4B" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor={themeColors.primary} stopOpacity={0.35} />
+                    <stop offset="100%" stopColor={themeColors.primary} stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E9ECE7" vertical={false} />
-                <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#73827A', fontWeight: 600 }} />
-                <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#73827A' }} tickFormatter={(v: number) => formatCompactCurrency(Number(v))} width={62} />
-                <Tooltip contentStyle={tooltipStyle} formatter={(value) => [formatCurrency(Number(value)), 'Sales']} labelStyle={{ color: '#15271D' }} />
-                <Area type="monotone" dataKey="sales" stroke="#1B7F4B" strokeWidth={2.5} fill="url(#salesFill)" activeDot={{ r: 5, strokeWidth: 2, stroke: '#fff' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={themeColors.border} vertical={false} />
+                <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: themeColors.muted, fontWeight: 600 }} />
+                <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: themeColors.muted }} tickFormatter={(v: number) => formatCompactCurrency(Number(v))} width={62} />
+                <Tooltip contentStyle={tooltipStyle} formatter={(value) => [formatCurrency(Number(value)), 'Sales']} labelStyle={{ color: themeColors.text }} />
+                <Area type="monotone" dataKey="sales" stroke={themeColors.primary} strokeWidth={2.5} fill="url(#salesFill)" activeDot={{ r: 5, strokeWidth: 2, stroke: themeColors.card }} />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
@@ -189,7 +200,7 @@ export default function DashboardPage() {
                   strokeWidth={2}
                 >
                   {d.sales_by_source.filter((s) => s.count > 0).map((entry, i) => (
-                    <Cell key={entry.source} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                    <Cell key={entry.source} fill={pieColors[i % pieColors.length]} />
                   ))}
                 </Pie>
                 <Tooltip
@@ -237,11 +248,11 @@ export default function DashboardPage() {
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={d.sales_by_category.slice(0, 8)} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E9ECE7" horizontal={false} />
-                  <XAxis type="number" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#73827A' }} tickFormatter={(v: number) => formatCompactCurrency(Number(v))} />
-                  <YAxis type="category" dataKey="category" width={92} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#3E5147', fontWeight: 600 }} />
-                  <Tooltip contentStyle={tooltipStyle} formatter={(value) => [formatCurrency(Number(value)), 'Sales']} cursor={{ fill: 'rgba(27,127,75,0.06)' }} />
-                  <Bar dataKey="sales" radius={[0, 6, 6, 0]} fill="#2E9A62" barSize={16} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={themeColors.border} horizontal={false} />
+                  <XAxis type="number" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: themeColors.muted }} tickFormatter={(v: number) => formatCompactCurrency(Number(v))} />
+                  <YAxis type="category" dataKey="category" width={92} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: themeColors.textSoft, fontWeight: 600 }} />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(value) => [formatCurrency(Number(value)), 'Sales']} cursor={{ fill: themeColors.primaryLight }} />
+                  <Bar dataKey="sales" radius={[0, 6, 6, 0]} fill={themeColors.tree} barSize={16} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -343,7 +354,7 @@ export default function DashboardPage() {
               ) : (
                 d.low_stock.slice(0, 6).map((row) => (
                   <div key={row.variant_id} className="flex items-center gap-3">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
                       <Boxes className="size-4" />
                     </div>
                     <div className="min-w-0 flex-1">

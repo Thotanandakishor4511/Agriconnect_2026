@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { CalendarDays, PhoneCall, MapPin, Eye } from 'lucide-react';
+import { CalendarDays, PhoneCall, MapPin, Eye, RotateCcw } from 'lucide-react';
 import {
   CONSULTATION_STATUSES,
   CONSULTATION_STATUS_LABELS,
@@ -143,7 +143,7 @@ export default function ConsultationsPage() {
           <div className="w-44">
             <Field label="Status" className="mb-0">
               <Select value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
-                <option value="">All statuses</option>
+                <option value="all">All statuses</option>
                 {CONSULTATION_STATUSES.map((s) => (
                   <option key={s} value={s}>
                     {CONSULTATION_STATUS_LABELS[s]}
@@ -155,7 +155,7 @@ export default function ConsultationsPage() {
           <div className="w-44">
             <Field label="Type" className="mb-0">
               <Select value={type} onChange={(e) => setType(e.target.value as typeof type)}>
-                <option value="">All types</option>
+                <option value="all">All types</option>
                 {CONSULTATION_TYPES.map((t) => (
                   <option key={t} value={t}>
                     {CONSULTATION_TYPE_LABELS[t]}
@@ -164,6 +164,18 @@ export default function ConsultationsPage() {
               </Select>
             </Field>
           </div>
+          {status !== 'all' || type !== 'all' ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setStatus('all');
+                setType('all');
+              }}
+            >
+              <RotateCcw className="size-3.5" /> Clear filters
+            </Button>
+          ) : null}
         </div>
         <DataTable
           data={filtered}

@@ -26,7 +26,7 @@ export function SolutionCard({
       <img
         src={solution.product?.image_url ?? ''}
         alt=""
-        className="size-11 shrink-0 rounded-lg border border-line bg-white object-cover"
+        className="size-11 shrink-0 rounded-lg border border-line bg-surface object-cover"
       />
       <div className="min-w-0 flex-1">
         {solution.product ? (
@@ -40,7 +40,7 @@ export function SolutionCard({
         ) : (
           <div className="text-xs font-bold text-ink-soft">General advice (no product linked)</div>
         )}
-        <div className="mt-1 inline-flex rounded-md bg-white px-1.5 py-0.5 text-[10.5px] font-bold text-agri-700 ring-1 ring-agri-200">
+        <div className="mt-1 inline-flex rounded-md bg-surface px-1.5 py-0.5 text-[10.5px] font-bold text-agri-700 ring-1 ring-agri-200">
           Dose: {solution.per_acre_dose} / acre
         </div>
         {solution.note ? <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">{solution.note}</p> : null}

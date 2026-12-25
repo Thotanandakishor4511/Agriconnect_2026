@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { CSSProperties } from 'react';
-import { brand } from '@agriconnect/shared';
+import { brand, lightColors, darkColors } from '@agriconnect/shared';
+import { ADMIN_THEME_STORAGE_KEY, buildCssVars } from '@/lib/theme-tokens';
 import './globals.css';
 import { Providers } from '@/components/providers';
 
@@ -14,34 +15,25 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: brand.colors.cream,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: lightColors.cream },
+    { media: '(prefers-color-scheme: dark)', color: darkColors.cream },
+  ],
 };
 
 // Single source of truth: all CSS/Tailwind color variables come from brand.json.
-const brandVars = {
-  '--brand-cream': brand.colors.cream,
-  '--brand-mint': brand.colors.mintTile,
-  '--brand-olive': brand.colors.olive,
-  '--brand-deep': brand.colors.deepGreen,
-  '--brand-muted': brand.colors.muted,
-  '--color-cream': brand.colors.cream,
-  '--color-cream-dark': brand.colors.canvas,
-  '--color-ink': brand.colors.text,
-  '--color-ink-soft': brand.colors.textSoft,
-  '--color-ink-muted': brand.colors.muted,
-  '--color-line': brand.colors.border,
-  '--color-agri-50': brand.colors.primaryLight,
-  '--color-agri-100': brand.colors.mintTile,
-  '--color-agri-200': brand.colors.primaryMid,
-  '--color-agri-500': brand.colors.tree,
-  '--color-agri-600': brand.colors.primary,
-  '--color-agri-700': brand.colors.primaryDark,
-  '--color-agri-900': brand.colors.primaryDeep,
-} as CSSProperties;
+const brandVars = buildCssVars(lightColors) as CSSProperties;
+const lightVarsJson = JSON.stringify(buildCssVars(lightColors));
+const darkVarsJson = JSON.stringify(buildCssVars(darkColors));
+
+const themeBootstrapScript = `(function(){try{var raw=localStorage.getItem(${JSON.stringify(ADMIN_THEME_STORAGE_KEY)});var parsed=raw?JSON.parse(raw):null;var mode=(parsed&&parsed.state&&parsed.state.mode)||'system';var sys=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';var isDark=mode==='dark'||(mode==='system'&&sys==='dark');var vars=isDark?${darkVarsJson}:${lightVarsJson};var r=document.documentElement;r.classList.toggle('dark',isDark);r.style.colorScheme=isDark?'dark':'light';for(var k in vars){r.style.setProperty(k,vars[k]);}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" style={brandVars}>
+    <html lang="en" style={brandVars} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
+      </head>
       <body className="min-h-screen antialiased">
         <Providers>{children}</Providers>
       </body>

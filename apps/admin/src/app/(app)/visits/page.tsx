@@ -269,7 +269,7 @@ export default function VisitsPage() {
                 key={s}
                 type="button"
                 onClick={() => setStatusFilter(s)}
-                className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold capitalize transition-colors ${statusFilter === s ? 'bg-agri-600 text-white' : 'bg-cream-dark text-ink-soft hover:bg-agri-100'}`}
+                className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold capitalize transition-colors ${statusFilter === s ? 'bg-primary-button text-on-primary' : 'bg-cream-dark text-ink-soft hover:bg-agri-100'}`}
               >
                 {s === 'all' ? 'All' : s}
                 <span className="ml-1.5 opacity-70">{s === 'all' ? allSchedules.length : allSchedules.filter((x) => x.status === s).length}</span>
@@ -366,7 +366,7 @@ function ReportBlock({ title, value }: { title: string; value: string | null }) 
       <div className="mb-1 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-ink-muted">
         <MessageSquareText className="size-3.5" /> {title}
       </div>
-      <div className="rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm leading-relaxed text-ink-soft">{value?.trim() ? value : '—'}</div>
+      <div className="rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink-soft">{value?.trim() ? value : '—'}</div>
     </div>
   );
 }

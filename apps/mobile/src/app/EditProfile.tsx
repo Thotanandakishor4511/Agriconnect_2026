@@ -113,6 +113,7 @@ export default function EditProfileScreen() {
         ) : null}
         <SelectField
           label="Village"
+          icon="location-outline"
           required
           value={villageId}
           options={villageOptions}
@@ -129,7 +130,7 @@ export default function EditProfileScreen() {
           searchable
         />
         <TextArea label="Address" required value={address} onChangeText={setAddress} editable={!!f} error={errors.address} />
-        <TextField label="Pincode" required value={pincode} onChangeText={(t) => setPincode(t.replace(/[^0-9]/g, '').slice(0, 6))} editable={!!f} keyboardType="number-pad" maxLength={6} error={errors.pincode} />
+        <TextField label="Pincode" required icon="navigate-outline" value={pincode} onChangeText={(t) => setPincode(t.replace(/[^0-9]/g, '').slice(0, 6))} editable={!!f} keyboardType="number-pad" maxLength={6} error={errors.pincode} />
       </Card>
       <Button title="Save changes" icon="checkmark-outline" onPress={save} loading={busy} style={{ marginTop: 16 }} />
       <Button title="Cancel" variant="ghost" onPress={() => router.back()} style={{ marginTop: 8 }} />

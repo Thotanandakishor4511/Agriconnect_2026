@@ -15,6 +15,7 @@ import {
   Sprout,
   Users,
   Wallet,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -30,13 +31,13 @@ import { downloadCsv } from '@/lib/utils';
 
 const REPORTS: { id: ReportId; title: string; blurb: string; icon: LucideIcon; tint: string }[] = [
   { id: 'farmers', title: 'Farmer report', blurb: 'Registered farmers, mapping, crops and lifetime spend.', icon: Users, tint: 'bg-agri-100 text-agri-700' },
-  { id: 'orders', title: 'Order report', blurb: 'Every order in the period with status and payment state.', icon: ShoppingCart, tint: 'bg-sky-50 text-sky-700' },
-  { id: 'sales_by_product', title: 'Sales by product', blurb: 'Units sold, revenue and orders per product & pack.', icon: Sprout, tint: 'bg-lime-50 text-lime-700' },
-  { id: 'channel_partner_performance', title: 'Channel Partner performance', blurb: 'Farmers, orders, sales and commission per Channel Partner.', icon: Wallet, tint: 'bg-violet-50 text-violet-700' },
-  { id: 'agronomist_performance', title: 'Agronomist performance', blurb: 'Visits, queries, consultations and commission per agronomist.', icon: ClipboardList, tint: 'bg-amber-50 text-amber-700' },
-  { id: 'field_activity', title: 'Field activity', blurb: 'Attendance, check-ins and visits by field staff.', icon: CalendarCheck, tint: 'bg-teal-50 text-teal-700' },
-  { id: 'inventory', title: 'Inventory report', blurb: 'Available, reserved and stock value by pack with status.', icon: Boxes, tint: 'bg-orange-50 text-orange-700' },
-  { id: 'commissions', title: 'Commission report', blurb: 'Commission entries by beneficiary, role and status.', icon: IndianRupee, tint: 'bg-emerald-50 text-emerald-700' },
+  { id: 'orders', title: 'Order report', blurb: 'Every order in the period with status and payment state.', icon: ShoppingCart, tint: 'bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300' },
+  { id: 'sales_by_product', title: 'Sales by product', blurb: 'Units sold, revenue and orders per product & pack.', icon: Sprout, tint: 'bg-lime-50 text-lime-700 dark:bg-lime-950/50 dark:text-lime-300' },
+  { id: 'channel_partner_performance', title: 'Channel Partner performance', blurb: 'Farmers, orders, sales and commission per Channel Partner.', icon: Wallet, tint: 'bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300' },
+  { id: 'agronomist_performance', title: 'Agronomist performance', blurb: 'Visits, queries, consultations and commission per agronomist.', icon: ClipboardList, tint: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300' },
+  { id: 'field_activity', title: 'Field activity', blurb: 'Attendance, check-ins and visits by field staff.', icon: CalendarCheck, tint: 'bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300' },
+  { id: 'inventory', title: 'Inventory report', blurb: 'Available, reserved and stock value by pack with status.', icon: Boxes, tint: 'bg-orange-50 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300' },
+  { id: 'commissions', title: 'Commission report', blurb: 'Commission entries by beneficiary, role and status.', icon: IndianRupee, tint: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' },
 ];
 
 const ALIGN_CLASS: Record<'left' | 'right', string> = {
@@ -101,14 +102,14 @@ export default function ReportsPage() {
                 setSearch('');
               }}
               className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 text-left transition-all ${
-                active ? 'border-agri-500 bg-agri-50 shadow-[0_0_0_3px_rgba(27,127,75,0.10)]' : 'border-line bg-white hover:border-agri-200 hover:bg-cream/40'
+                active ? 'border-agri-500 bg-agri-50 ring-2 ring-agri-500/20' : 'border-line bg-surface hover:border-agri-200 hover:bg-cream/40'
               }`}
             >
               <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${r.tint}`}>
                 <Icon className="size-4.5" />
               </span>
               <span className="min-w-0">
-                <span className={`block text-[13px] font-extrabold ${active ? 'text-agri-800' : 'text-ink'}`}>{r.title}</span>
+                <span className={`block text-[13px] font-extrabold ${active ? 'text-agri-700' : 'text-ink'}`}>{r.title}</span>
                 <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">{r.blurb}</span>
               </span>
             </button>
@@ -133,8 +134,19 @@ export default function ReportsPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Filter rows…"
-                  className="h-9 w-52 rounded-xl border border-line bg-white pl-8 pr-3 text-xs font-medium text-ink outline-none transition placeholder:text-ink-muted focus:border-agri-500 focus:ring-2 focus:ring-agri-500/20"
+                  aria-label="Filter report rows"
+                  className="h-9 w-52 rounded-xl border border-line bg-surface pl-8 pr-8 text-xs font-medium text-ink outline-none transition placeholder:text-ink-muted focus:border-agri-500 focus:ring-2 focus:ring-agri-500/20"
                 />
+                {search ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearch('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-ink-muted hover:text-ink"
+                    aria-label="Clear filter"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                ) : null}
               </div>
               <div className="w-40">
                 <Select value={range} onChange={(e) => setRange(e.target.value as ReportRange)} aria-label="Report period" className="h-9 text-xs">

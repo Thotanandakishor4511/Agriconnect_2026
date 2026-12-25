@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {Alert, Linking, Platform, Pressable, ScrollView, Text, View} from 'react-native';
+import { Alert, Linking, Platform, Pressable, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -75,7 +75,9 @@ import {
   KeyValue,
   ListRow,
   RemoteImage,
+  FilterChipRow,
   Screen,
+  SignOutButton,
   SearchBar,
   SectionTitle,
   SegmentedTabs,
@@ -147,12 +149,12 @@ export function StaffMarketScreen() {
       <TopBar title="Marketplace" subtitle={`Ordering for ${farmerName ?? 'farmer'} · COD`} profileId={profile.id} onBack={() => router.back()} />
       {!profile.is_active ? <Banner tone="warning" message="Your account is inactive. You can browse but not place orders." /> : null}
       <SearchBar value={search} onChange={setSearch} placeholder="Search seeds, fertilisers, pesticides…" />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingVertical: 12, gap: 8 }}>
+      <FilterChipRow>
         <Chip label="All categories" selected={!categoryId} onPress={() => setCategoryId('')} />
         {(categories.data ?? []).map((c) => (
           <Chip key={c.id} label={c.name} selected={categoryId === c.id} onPress={() => setCategoryId(categoryId === c.id ? '' : c.id)} />
         ))}
-      </ScrollView>
+      </FilterChipRow>
       <View style={[styles.rowBetween, { marginBottom: spacing.md }]}>
         <Text style={typography.small}>{products.isLoading ? 'Loading products…' : `${count} product${count === 1 ? '' : 's'}`}</Text>
         <Chip label="In stock only" icon={inStockOnly ? 'checkmark-circle' : 'ellipse-outline'} selected={inStockOnly} onPress={() => setInStockOnly((v) => !v)} />
@@ -571,9 +573,9 @@ function StaffOrderActions({ order, profile }: { order: OrderWithRelations; prof
 
       {canCancel || canReject ? (
         !showCancel ? (
-          <View style={{ flexDirection: 'row', gap: 10, marginBottom: spacing.md }}>
-            {canReject ? <Button title="Reject order" variant="outline" icon="close-circle-outline" onPress={() => { setShowCancel('rejected'); setError(null); }} style={{ flex: 1, borderColor: colors.danger }} /> : null}
-            {canCancel ? <Button title="Cancel order" variant="outline" icon="ban-outline" onPress={() => { setShowCancel('cancelled'); setError(null); }} style={{ flex: 1, borderColor: colors.danger }} /> : null}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: spacing.md }}>
+            {canReject ? <Button title="Reject order" variant="dangerOutline" icon="close-circle-outline" onPress={() => { setShowCancel('rejected'); setError(null); }} style={{ flexGrow: 1, minWidth: 130 }} /> : null}
+            {canCancel ? <Button title="Cancel order" variant="dangerOutline" icon="ban-outline" onPress={() => { setShowCancel('cancelled'); setError(null); }} style={{ flexGrow: 1, minWidth: 130 }} /> : null}
           </View>
         ) : (
           <Card tone="danger" style={{ marginBottom: spacing.md }}>
@@ -1081,7 +1083,7 @@ export function StaffVisitCompleteScreen() {
             </Pressable>
           ) : null}
         </View>
-        <Text style={[typography.small, { marginTop: 8 }]}>Optional. Photos are stored in the visit-photos bucket.</Text>
+        <Text style={[typography.small, { marginTop: 8 }]}>Optional. Attach up to 4 field photos from this visit.</Text>
       </Card>
       <Button title="Submit report & complete visit" icon="checkmark-done-outline" onPress={() => void submit()} loading={busy} style={{ marginTop: 16 }} />
     </Screen>
@@ -1241,12 +1243,12 @@ export function StaffConsultationsScreen({ canManage = false }: { canManage?: bo
               </Text>
               {c.notes ? <Text style={[typography.body, { marginTop: 6, color: colors.textSoft }]}>{c.notes}</Text> : null}
               {canManage && open ? (
-                <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
                   {c.status === 'requested' ? (
-                    <Button title="Accept & schedule" icon="calendar-outline" size="sm" loading={update.isPending} onPress={() => update.mutate({ id: c.id, status: 'scheduled' })} style={{ flex: 1 }} />
+                    <Button title="Accept & schedule" icon="calendar-outline" size="sm" loading={update.isPending} onPress={() => update.mutate({ id: c.id, status: 'scheduled' })} style={{ flexGrow: 1, minWidth: 140 }} />
                   ) : null}
-                  <Button title="Mark completed" icon="checkmark-done-outline" variant="secondary" size="sm" loading={update.isPending} onPress={() => update.mutate({ id: c.id, status: 'completed' })} style={{ flex: 1 }} />
-                  <Button title="Cancel" variant="outline" size="sm" loading={update.isPending} onPress={() => update.mutate({ id: c.id, status: 'cancelled' })} style={{ borderColor: colors.danger }} />
+                  <Button title="Mark completed" icon="checkmark-done-outline" variant="secondary" size="sm" loading={update.isPending} onPress={() => update.mutate({ id: c.id, status: 'completed' })} style={{ flexGrow: 1, minWidth: 140 }} />
+                  <Button title="Cancel" variant="dangerOutline" size="sm" loading={update.isPending} onPress={() => update.mutate({ id: c.id, status: 'cancelled' })} />
                 </View>
               ) : null}
             </Card>
@@ -1292,7 +1294,7 @@ export function StaffProfileScreen({ children }: { children?: React.ReactNode })
           <View style={{ flex: 1 }}>
             <Text style={typography.h2}>{profile.full_name}</Text>
             <Text style={typography.small}>+91 {profile.phone}{profile.email ? ` · ${profile.email}` : ''}</Text>
-            <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
               <Badge label={ROLE_LABELS[profile.role]} tone="green" size="sm" icon={profile.role === 'agronomist' ? 'medkit' : 'people'} />
               <Badge label={profile.is_active ? 'Active' : 'Inactive'} tone={profile.is_active ? 'success' : 'danger'} size="sm" />
             </View>
@@ -1307,9 +1309,7 @@ export function StaffProfileScreen({ children }: { children?: React.ReactNode })
           {currentSeasonLabel()}
         </Text>
       </Card>
-      <Text onPress={confirm} style={styles.signOut}>
-        <Ionicons name="log-out-outline" size={16} color={colors.danger} /> Sign out
-      </Text>
+      <SignOutButton onPress={confirm} />
     </Screen>
   );
 }
@@ -1325,9 +1325,8 @@ const makeStyles = defineStyles((c) => ({
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.primary },
   actionError: { color: c.danger, fontSize: 12.5, fontWeight: '700', marginTop: 8 },
   callBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  todayTag: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: c.accentLight, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, marginBottom: 6 },
+  todayTag: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: c.accentLight, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, marginBottom: 6 },
   photoAdd: { width: 78, height: 78, borderRadius: 10, borderWidth: 1.5, borderColor: c.primaryMid, borderStyle: 'dashed', backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center' },
   photoRemove: { position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: c.danger, alignItems: 'center', justifyContent: 'center' },
   resolutionBox: { backgroundColor: c.card, borderRadius: radius.sm, padding: 10 },
-  signOut: { textAlign: 'center', color: c.danger, fontWeight: '800', fontSize: 15, paddingVertical: 18 },
 }));

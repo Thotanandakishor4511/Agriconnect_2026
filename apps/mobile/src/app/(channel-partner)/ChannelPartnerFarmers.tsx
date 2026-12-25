@@ -1,10 +1,10 @@
-import type { ColorTokens } from '@agriconnect/shared';
 import React, { useMemo, useState } from 'react';
-import {ScrollView, Text, View} from 'react-native';
+import { Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import {
   Banner,
   Chip,
+  FilterChipRow,
   EmptyState,
   ErrorState,
   FarmerListCard,
@@ -12,7 +12,6 @@ import {
   SearchBar,
   SkeletonList,
   TopBar,
-  colors,
   useDebounced,
   useFarmers,
   useProfile,
@@ -65,12 +64,12 @@ export default function ChannelPartnerFarmersScreen() {
         showCart={false}
       />
       <SearchBar value={search} onChange={setSearch} placeholder="Search name, phone, village…" />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingVertical: 12, gap: 8 }}>
+      <FilterChipRow>
         <Chip label={`All (${counts.all})`} selected={filter === 'all'} onPress={() => setFilter('all')} />
         <Chip label={`Idle this season (${counts.idle})`} selected={filter === 'idle'} onPress={() => setFilter('idle')} />
         <Chip label={`Never purchased (${counts.never})`} selected={filter === 'never'} onPress={() => setFilter('never')} />
         <Chip label={`Active buyers (${counts.active})`} selected={filter === 'active'} onPress={() => setFilter('active')} />
-      </ScrollView>
+      </FilterChipRow>
 
       {noVillages ? (
         <Banner

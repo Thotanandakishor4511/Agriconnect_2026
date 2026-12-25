@@ -1,11 +1,11 @@
-import type { ColorTokens } from '@agriconnect/shared';
 import React, { useMemo, useState } from 'react';
-import {ScrollView, Text, View} from 'react-native';
+import { Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import {
   Chip,
   EmptyState,
   ErrorState,
+  FilterChipRow,
   ProductCard,
   Screen,
   SearchBar,
@@ -46,12 +46,12 @@ export default function FarmerMarketScreen() {
       <TopBar title="Marketplace" subtitle="Genuine inputs delivered to your village · Cash on Delivery" profileId={profile.id} />
       <SearchBar value={search} onChange={setSearch} placeholder="Search urea, neem oil, bollworm…" />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: 'flex-start', paddingTop: 12, paddingBottom: 14, paddingRight: 6, gap: 8 }}>
+      <FilterChipRow>
         <Chip label="All categories" selected={!categoryId} onPress={() => setCategoryId('')} />
         {(categories.data ?? []).map((c) => (
           <Chip key={c.id} label={c.name} selected={categoryId === c.id} onPress={() => setCategoryId(categoryId === c.id ? '' : c.id)} />
         ))}
-      </ScrollView>
+      </FilterChipRow>
 
       <View style={[styles.rowBetween, { marginBottom: spacing.md }]}>
         <Text style={[typography.small, { fontWeight: '700', color: colors.textSoft }]}>

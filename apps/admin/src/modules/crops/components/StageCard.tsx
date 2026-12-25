@@ -75,7 +75,7 @@ export function StageCard({
         {open ? (
           <div className="space-y-3 border-t border-line bg-cream/40 p-4">
             {stage.problems.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-line bg-white px-4 py-5 text-center">
+              <div className="rounded-xl border border-dashed border-line bg-surface px-4 py-5 text-center">
                 <p className="text-xs text-ink-muted">No problems mapped to this stage yet.</p>
                 <Button variant="secondary" size="sm" className="mt-2.5" onClick={onAddProblem}>
                   <Plus className="size-3.5" /> Add the first problem

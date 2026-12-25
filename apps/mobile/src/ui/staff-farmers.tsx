@@ -272,6 +272,7 @@ export function StaffRegisterFarmerScreen() {
         <TextField label="Mobile number" required icon="call-outline" value={phone} onChangeText={(t) => setPhone(t.replace(/[^0-9]/g, '').slice(0, 10))} keyboardType="number-pad" maxLength={10} placeholder="10-digit mobile number" error={errors.phone} hint="The farmer can later log in with this number + OTP 123456." />
         <SelectField
           label="Village"
+          icon="location-outline"
           required
           value={villageId}
           options={villageOptions}
@@ -306,5 +307,5 @@ export { OrderStatusBadge, PaymentBadge };
 
 const makeStyles = defineStyles((c) => ({
   toggleBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 14, height: 38 },
-  cropPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.primaryLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
+  cropPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.primaryLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.full },
 }));

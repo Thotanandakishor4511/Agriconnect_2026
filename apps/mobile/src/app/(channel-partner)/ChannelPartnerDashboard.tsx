@@ -67,7 +67,7 @@ export default function ChannelPartnerDashboard() {
                 <Text style={styles.heroValue}>{formatCurrency(d.village_wise.reduce((s, v) => s + v.sales, 0))}</Text>
                 <Text style={styles.heroSub}>Sales across {d.village_wise.length} villages</Text>
               </View>
-              <Pressable onPress={() => router.push('/Commissions' as Href)} style={styles.heroBtn}>
+              <Pressable onPress={() => router.push('/Commissions' as Href)} style={({ pressed }) => [styles.heroBtn, pressed && { opacity: 0.88 }]}>
                 <Ionicons name="cash-outline" size={15} color={colors.primaryDeep} />
                 <Text style={{ color: colors.primaryDeep, fontWeight: '800', fontSize: 12.5, marginLeft: 5 }}>Commissions</Text>
               </Pressable>
@@ -195,23 +195,31 @@ export default function ChannelPartnerDashboard() {
   );
 }
 
+function compactRupees(value: number): string {
+  if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+  if (value >= 1000) return `₹${Math.round(value / 1000)}k`;
+  return `₹${value}`;
+}
+
 function MonthBars({ points }: { points: { month: string; orders: number; sales: number }[] }) {
   const max = Math.max(1, ...points.map((p) => p.sales));
   return (
     <View>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 120, gap: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 120, gap: 4 }}>
         {points.map((p) => (
           <View key={p.month} style={{ flex: 1, alignItems: 'center' }}>
-            <Text style={{ fontSize: 10.5, fontWeight: '700', color: colors.primaryDark, marginBottom: 4 }}>{p.sales > 0 ? formatCurrency(p.sales) : ''}</Text>
+            <Text style={{ fontSize: 9.5, fontWeight: '700', color: colors.primaryDark, marginBottom: 4 }} numberOfLines={1} adjustsFontSizeToFit>
+              {p.sales > 0 ? compactRupees(p.sales) : ''}
+            </Text>
             <View style={{ width: '100%', height: Math.max(4, Math.round((p.sales / max) * 86)), backgroundColor: p.sales > 0 ? colors.primary : colors.border, borderRadius: 6 }} />
           </View>
         ))}
       </View>
-      <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
+      <View style={{ flexDirection: 'row', gap: 4, marginTop: 6 }}>
         {points.map((p) => (
           <View key={p.month} style={{ flex: 1, alignItems: 'center' }}>
-            <Text style={{ fontSize: 11, color: colors.muted, fontWeight: '600' }}>{p.month}</Text>
-            <Text style={{ fontSize: 10.5, color: colors.muted }}>{p.orders} ord</Text>
+            <Text style={{ fontSize: 10.5, color: colors.muted, fontWeight: '600' }} numberOfLines={1} adjustsFontSizeToFit>{p.month}</Text>
+            <Text style={{ fontSize: 10, color: colors.muted }} numberOfLines={1}>{p.orders} ord</Text>
           </View>
         ))}
       </View>
@@ -230,5 +238,5 @@ const makeStyles = defineStyles((c) => ({
   heroMiniLabel: { color: 'rgba(255,255,255,0.8)', fontSize: 11, fontWeight: '600', marginTop: 1 },
   callBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center' },
   villageRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
-  cropPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.primaryLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
+  cropPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.primaryLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.full },
 }));

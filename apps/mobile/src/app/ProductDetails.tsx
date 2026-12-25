@@ -246,7 +246,7 @@ const makeStyles = defineStyles((c) => ({
   heroImage: { borderRadius: radius.lg, shadowColor: c.shadow, shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
   thumbWrap: { borderRadius: 12, borderWidth: 1, borderColor: c.border, padding: 2, backgroundColor: c.card },
   variantRow: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: c.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.border, padding: 13, minHeight: 64 },
-  variantRowActive: { borderColor: c.primary, backgroundColor: c.primaryLight, shadowColor: c.primaryDeep, shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  variantRowActive: { borderColor: c.primary, backgroundColor: c.primaryLight, shadowColor: c.shadow, shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   radio: { width: 21, height: 21, borderRadius: 11, borderWidth: 2, borderColor: c.borderStrong, alignItems: 'center', justifyContent: 'center', backgroundColor: c.card },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.primary },
   label: { ...typography.label, fontSize: 10.5 },

@@ -122,6 +122,7 @@ function FarmerCheckoutScreen() {
       <Card>
         <SelectField
           label="Delivery village"
+          icon="location-outline"
           required
           value={villageId || savedVillage || ''}
           options={villageOptions}

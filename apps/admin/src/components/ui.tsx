@@ -13,12 +13,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-agri-600 text-white shadow-sm hover:bg-agri-700',
+        default: 'bg-primary-button text-on-primary shadow-sm hover:bg-agri-700 dark:hover:bg-[#495B1D]',
         secondary: 'bg-agri-100 text-agri-700 hover:bg-agri-200',
-        outline: 'border border-line bg-white text-ink hover:bg-cream-dark',
+        outline: 'border border-line-strong bg-surface text-ink hover:bg-cream-dark',
         ghost: 'text-ink-soft hover:bg-cream-dark hover:text-ink',
         destructive: 'bg-red-600 text-white hover:bg-red-700',
-        dangerOutline: 'border border-red-200 bg-white text-red-600 hover:bg-red-50',
+        dangerOutline: 'border border-red-300/80 bg-surface text-red-600 hover:bg-red-50 dark:border-red-900/70 dark:text-red-400 dark:hover:bg-red-950/40',
         link: 'text-agri-600 underline-offset-4 hover:underline',
       },
       size: {
@@ -49,7 +49,7 @@ export function Button({ className, variant, size, loading, children, disabled, 
 /* ─────────────────────────── Card ─────────────────────────── */
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn('rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(14,38,26,0.04),0_6px_18px_rgba(14,38,26,0.04)]', className)}>{children}</div>;
+  return <div className={cn('rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(14,38,26,0.04),0_6px_18px_rgba(14,38,26,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.28)]', className)}>{children}</div>;
 }
 
 export function CardHeader({ title, description, action, className }: { title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string }) {
@@ -80,7 +80,7 @@ export function Label({ className, children, required }: { className?: string; c
 }
 
 const controlBase =
-  'w-full rounded-xl border border-line bg-white px-3 text-sm text-ink placeholder:text-ink-muted/70 transition-colors focus:border-agri-500 focus:outline-none focus:ring-2 focus:ring-agri-500/20 disabled:cursor-not-allowed disabled:bg-cream-dark disabled:text-ink-muted';
+  'w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-muted/70 transition-colors focus:border-agri-500 focus:outline-none focus:ring-2 focus:ring-agri-500/20 disabled:cursor-not-allowed disabled:bg-cream-dark disabled:text-ink-muted';
 
 export function Input({ className, error, ...props }: InputHTMLAttributes<HTMLInputElement> & { error?: string }) {
   return (
@@ -133,12 +133,12 @@ export function Checkbox({ checked, onChange, label, disabled }: { checked: bool
 /* ─────────────────────────── Badge ─────────────────────────── */
 
 const toneClasses: Record<Tone, string> = {
-  neutral: 'bg-slate-100 text-slate-600 border-slate-200',
-  info: 'bg-sky-50 text-sky-700 border-sky-200',
-  warning: 'bg-amber-50 text-amber-700 border-amber-200',
+  neutral: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800/70 dark:text-slate-300 dark:border-slate-700',
+  info: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800/60',
+  warning: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60',
   success: 'bg-agri-100 text-agri-700 border-agri-200',
-  danger: 'bg-red-50 text-red-700 border-red-200',
-  purple: 'bg-violet-50 text-violet-700 border-violet-200',
+  danger: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60',
+  purple: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-800/60',
   green: 'bg-agri-100 text-agri-700 border-agri-200',
 };
 
@@ -187,14 +187,14 @@ export function Dialog({
   if (!open) return null;
   const width = { sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl' }[size];
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#0E261A]/45 p-4 backdrop-blur-[2px] sm:items-center" onMouseDown={(e) => { if (e.target === e.currentTarget) onOpenChange(false); }}>
-      <div className={cn('my-6 w-full rounded-2xl border border-line bg-white shadow-2xl', width)} role="dialog" aria-modal="true" aria-label={title}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-overlay p-4 backdrop-blur-[2px] sm:items-center" onMouseDown={(e) => { if (e.target === e.currentTarget) onOpenChange(false); }}>
+      <div className={cn('my-6 w-full rounded-2xl border border-line bg-surface shadow-2xl', width)} role="dialog" aria-modal="true" aria-label={title}>
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div>
             <h2 className="text-base font-bold text-ink">{title}</h2>
             {description ? <p className="mt-0.5 text-xs text-ink-muted">{description}</p> : null}
           </div>
-          <button type="button" onClick={() => onOpenChange(false)} className="rounded-lg p-1 text-ink-muted hover:bg-cream-dark hover:text-ink" aria-label="Close dialog">
+          <button type="button" onClick={() => onOpenChange(false)} className="cursor-pointer rounded-lg p-1 text-ink-muted hover:bg-cream-dark hover:text-ink" aria-label="Close dialog">
             <X className="size-4" />
           </button>
         </div>
@@ -209,7 +209,7 @@ export function Dialog({
 
 export function Tabs<T extends string>({ value, onChange, tabs, className }: { value: T; onChange: (v: T) => void; tabs: { value: T; label: string; count?: number }[]; className?: string }) {
   return (
-    <div className={cn('inline-flex flex-wrap items-center gap-1 rounded-xl border border-line bg-white p-1', className)}>
+    <div className={cn('inline-flex flex-wrap items-center gap-1 rounded-xl border border-line bg-surface p-1', className)}>
       {tabs.map((t) => {
         const active = t.value === value;
         return (
@@ -217,10 +217,10 @@ export function Tabs<T extends string>({ value, onChange, tabs, className }: { v
             key={t.value}
             type="button"
             onClick={() => onChange(t.value)}
-            className={cn('cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-colors', active ? 'bg-agri-600 text-white shadow-sm' : 'text-ink-muted hover:bg-cream-dark hover:text-ink')}
+            className={cn('cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition-colors', active ? 'bg-primary-button text-on-primary shadow-sm' : 'text-ink-muted hover:bg-cream-dark hover:text-ink')}
           >
             {t.label}
-            {t.count !== undefined ? <span className={cn('ml-1.5 rounded-full px-1.5 py-0.5 text-[10px]', active ? 'bg-white/20' : 'bg-cream-dark')}>{t.count}</span> : null}
+            {t.count !== undefined ? <span className={cn('ml-1.5 rounded-full px-1.5 py-0.5 text-[10px]', active ? 'bg-white/20 text-on-primary' : 'bg-cream-dark text-ink-soft')}>{t.count}</span> : null}
           </button>
         );
       })}
@@ -280,7 +280,7 @@ export function EmptyState({ title, message, action, icon }: { title: string; me
 export function ErrorState({ title = 'Could not load data', message, onRetry }: { title?: string; message?: string; onRetry?: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-red-50 text-red-600"><AlertCircle className="size-6" /></div>
+      <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400"><AlertCircle className="size-6" /></div>
       <div className="text-sm font-bold text-ink">{title}</div>
       {message ? <p className="mt-1 max-w-md text-xs text-ink-muted">{message}</p> : null}
       {onRetry ? (
@@ -307,11 +307,11 @@ export function PageHeader({ title, description, actions }: { title: string; des
 export function StatCard({ label, value, hint, icon, tone = 'green' }: { label: string; value: ReactNode; hint?: string; icon?: ReactNode; tone?: 'green' | 'amber' | 'blue' | 'red' | 'purple' | 'neutral' }) {
   const tones: Record<string, string> = {
     green: 'bg-agri-100 text-agri-600',
-    amber: 'bg-amber-50 text-amber-600',
-    blue: 'bg-sky-50 text-sky-600',
-    red: 'bg-red-50 text-red-600',
-    purple: 'bg-violet-50 text-violet-600',
-    neutral: 'bg-slate-100 text-slate-500',
+    amber: 'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400',
+    blue: 'bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-400',
+    red: 'bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400',
+    purple: 'bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-400',
+    neutral: 'bg-slate-100 text-slate-500 dark:bg-slate-800/70 dark:text-slate-300',
   };
   return (
     <Card className="p-4">

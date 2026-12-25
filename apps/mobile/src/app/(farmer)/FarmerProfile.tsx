@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -7,7 +7,6 @@ import {
   ROLE_LABELS,
   formatDate,
   currentSeasonLabel,
-  type ColorTokens
 } from '@agriconnect/shared';
 import {
   AppearanceSection,
@@ -16,6 +15,7 @@ import {
   ListRow,
   Screen,
   SectionTitle,
+  SignOutButton,
   SkeletonList,
   TopBar,
   colors,
@@ -76,7 +76,7 @@ export default function FarmerProfileScreen() {
                 <Ionicons name="leaf" size={11} color={colors.white} />
                 <Text style={styles.heroPillText}>{ROLE_LABELS[profile.role]}</Text>
               </View>
-              <View style={[styles.heroPill, { backgroundColor: profile.is_active ? 'rgba(255,255,255,0.92)' : 'rgba(255,210,200,0.95)' }]}>
+              <View style={[styles.heroPill, { backgroundColor: profile.is_active ? colors.activePillBg : colors.inactivePillBg }]}>
                 <View style={[styles.statusDot, { backgroundColor: profile.is_active ? colors.primary : colors.danger }]} />
                 <Text style={[styles.heroPillText, { color: profile.is_active ? colors.primaryDark : colors.danger }]}>
                   {profile.is_active ? 'Active' : 'Inactive'}
@@ -117,10 +117,7 @@ export default function FarmerProfileScreen() {
         <ListRow icon="notifications-outline" tone="purple" title="Notifications" onPress={() => router.push('/Notifications' as Href)} last />
       </Card>
 
-      <Pressable onPress={() => void confirmSignOut()} style={({ pressed }) => [styles.signOutBtn, pressed && { opacity: 0.85 }]}>
-        <Ionicons name="log-out-outline" size={18} color={colors.danger} />
-        <Text style={styles.signOutText}>Sign out</Text>
-      </Pressable>
+      <SignOutButton onPress={() => void confirmSignOut()} />
     </Screen>
   );
 }
@@ -147,26 +144,13 @@ const makeStyles = defineStyles((c) => ({
     elevation: 7,
   },
   heroOrb: { position: 'absolute', width: 170, height: 170, borderRadius: 85, backgroundColor: 'rgba(255,255,255,0.07)', top: -78, right: -48 },
-  avatarRing: { padding: 3, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.26)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
+  avatarRing: { padding: 3, borderRadius: radius.full, backgroundColor: 'rgba(255,255,255,0.26)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
   profileHeroName: { color: c.white, fontSize: 21, fontWeight: '800', letterSpacing: -0.35 },
   profileHeroMeta: { color: 'rgba(255,255,255,0.84)', fontSize: 12.5, lineHeight: 18, marginTop: 3 },
-  heroPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 9, paddingVertical: 4.5, borderRadius: 999 },
+  heroPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 9, paddingVertical: 4.5, borderRadius: radius.full },
   heroPillText: { color: c.white, fontSize: 10.5, fontWeight: '800', letterSpacing: 0.15 },
   statusDot: { width: 6, height: 6, borderRadius: 3 },
   detailRow: { paddingVertical: 10 },
   detailRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
   detailValue: { fontSize: 14.5, color: c.text, fontWeight: '600', marginTop: 3, lineHeight: 20 },
-  signOutBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    height: 50,
-    marginTop: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: c.card,
-    borderWidth: 1,
-    borderColor: c.dangerBorderStrong,
-  },
-  signOutText: { color: c.danger, fontWeight: '800', fontSize: 15 },
 }));

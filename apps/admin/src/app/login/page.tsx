@@ -5,10 +5,11 @@ import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ArrowRight, BarChart3, Boxes, ShieldCheck, Sprout, Wallet, MapPin, CheckCircle2, AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
-import { APP_NAME, ROLE_LABELS, TAGLINE, brand, emailLoginSchema } from '@agriconnect/shared';
+import { APP_NAME, ROLE_LABELS, TAGLINE, emailLoginSchema } from '@agriconnect/shared';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { BrandMark } from '@/components/brand-mark';
+import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button, Card, Field, Input } from '@/components/ui';
 
 export default function LoginPage() {
@@ -64,24 +65,24 @@ export default function LoginPage() {
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
       <div className="relative hidden overflow-hidden bg-cream p-10 text-ink lg:flex lg:flex-col lg:justify-between">
-        <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full opacity-60" style={{ backgroundColor: brand.colors.mintTile }} />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full opacity-50" style={{ backgroundColor: brand.colors.mintTile }} />
+        <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-agri-100 opacity-60" />
+        <div className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-agri-100 opacity-50" />
         <div className="relative flex items-center gap-3">
           <BrandMark size={48} />
           <div>
-            <div className="text-xl font-extrabold tracking-tight" style={{ color: brand.colors.deepGreen }}>{APP_NAME}</div>
-            <div className="text-xs" style={{ color: brand.colors.muted }}>{TAGLINE}</div>
+            <div className="text-xl font-extrabold tracking-tight text-agri-700">{APP_NAME}</div>
+            <div className="text-xs text-ink-muted">{TAGLINE}</div>
           </div>
         </div>
 
         <div className="relative max-w-lg">
-          <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold" style={{ backgroundColor: brand.colors.mintTile, color: brand.colors.deepGreen }}>
+          <div className="inline-flex items-center gap-2 rounded-full bg-agri-100 px-3 py-1 text-xs font-bold text-agri-700">
             <ShieldCheck className="size-3.5" /> Branch Admin Console
           </div>
-          <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight" style={{ color: brand.colors.deepGreen }}>
+          <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-agri-700">
             Run your agri-input network from one calm dashboard.
           </h1>
-          <p className="mt-4 text-[15px] leading-relaxed" style={{ color: brand.colors.muted }}>
+          <p className="mt-4 text-[15px] leading-relaxed text-ink-muted">
             Farmers order through the Agri Connect app with COD, Channel Partners deliver, agronomists advise — and the admin console keeps stock, commissions, visits and queries in sync.
           </p>
           <div className="mt-8 grid grid-cols-2 gap-3">
@@ -93,26 +94,29 @@ export default function LoginPage() {
               { icon: BarChart3, label: 'Live KPIs & 8 reports' },
               { icon: CheckCircle2, label: 'COD & payment tracking' },
             ].map((f) => (
-              <div key={f.label} className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-2.5 text-[13px] font-semibold" style={{ color: brand.colors.textSoft }}>
-                <f.icon className="size-4 shrink-0" style={{ color: brand.colors.olive }} />
+              <div key={f.label} className="flex items-center gap-2.5 rounded-xl border border-line/60 bg-surface px-3 py-2.5 text-[13px] font-semibold text-ink-soft">
+                <f.icon className="size-4 shrink-0 text-agri-600" />
                 {f.label}
               </div>
             ))}
           </div>
         </div>
 
-        <div className="relative text-xs" style={{ color: brand.colors.muted }}>
-          Connected to your Supabase project — every record you add here is stored in Postgres.
+        <div className="relative text-xs text-ink-muted">
+          {APP_NAME} branch operations — synced in real time across your network.
         </div>
       </div>
 
       {/* Form panel */}
-      <div className="flex items-center justify-center bg-cream px-4 py-10 sm:px-8">
+      <div className="relative flex items-center justify-center bg-cream px-4 py-10 sm:px-8">
+        <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+          <ThemeSwitcher compact />
+        </div>
         <div className="w-full max-w-md">
           <div className="mb-6 flex items-center gap-3 lg:hidden">
             <BrandMark size={40} />
             <div>
-              <div className="text-lg font-extrabold text-ink" style={{ color: brand.colors.deepGreen }}>{APP_NAME} Admin</div>
+              <div className="text-lg font-extrabold text-agri-700">{APP_NAME} Admin</div>
               <div className="text-xs text-ink-muted">{TAGLINE}</div>
             </div>
           </div>
@@ -122,7 +126,7 @@ export default function LoginPage() {
             <p className="mt-1 text-sm text-ink-muted">Use your admin work account to continue.</p>
 
             {errors.form ? (
-              <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-[13px] font-medium text-red-700" role="alert">
+              <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-[13px] font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300" role="alert">
                 <AlertCircle className="mt-0.5 size-4 shrink-0" />
                 <span>{errors.form}</span>
               </div>
@@ -169,10 +173,10 @@ export default function LoginPage() {
 
             <div className="mt-6 rounded-xl border border-dashed border-line bg-cream/70 p-4">
               <div className="text-[11px] font-extrabold uppercase tracking-wider text-ink-muted">
-                Supabase project
+                Account access
               </div>
               <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-muted">
-                Sign in with your Supabase admin account. Staff accounts you add in Team &amp; users and farmer accounts created from the mobile apps get real Supabase Auth logins.
+                Sign in with your branch admin credentials. Staff accounts added under Team &amp; users and farmers registered in the mobile app sign in with their own accounts.
               </p>
             </div>
           </Card>

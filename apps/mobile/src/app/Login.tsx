@@ -363,7 +363,7 @@ const makeStyles = defineStyles((c) => ({
   shell: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: c.cream },
   header: { paddingHorizontal: 24, paddingTop: 10, paddingBottom: 26 },
   welcomeCopy: { marginTop: 32 },
-  welcomeTitle: { color: c.deepGreen, fontSize: 30, fontWeight: '800', letterSpacing: -0.8 },
+  welcomeTitle: { ...typography.display },
   welcomeSub: { color: c.muted, fontSize: 13.5, lineHeight: 20, marginTop: 7 },
   surface: {
     flex: 1,
@@ -373,8 +373,8 @@ const makeStyles = defineStyles((c) => ({
     borderWidth: 1,
     borderColor: c.cardBorder,
     borderBottomWidth: 0,
-    shadowColor: c.primaryDeep,
-    shadowOpacity: 0.08,
+    shadowColor: c.shadow,
+    shadowOpacity: 0.1,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: -4 },
     elevation: 4,
@@ -383,7 +383,7 @@ const makeStyles = defineStyles((c) => ({
   body: { paddingHorizontal: 22, paddingTop: 26, paddingBottom: 22, flexGrow: 1 },
   card: { flex: 1 },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 18 },
-  cardTitle: { color: c.text, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
+  cardTitle: { ...typography.cardTitle, fontSize: 18, fontWeight: '800' },
   cardSub: { color: c.muted, fontSize: 12.5, lineHeight: 18, marginTop: 4 },
   secureBadge: {
     width: 36,

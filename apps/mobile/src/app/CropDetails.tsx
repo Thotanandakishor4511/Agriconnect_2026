@@ -157,7 +157,7 @@ export default function CropDetailsScreen() {
                             </View>
                           </View>
                           {product ? (
-                            <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 10 }}>
                               {!product.in_stock ? <Badge label="Out of stock" tone="danger" size="sm" /> : null}
                               <Button
                                 title={canAdd ? 'Add to cart' : product.in_stock ? 'Unavailable' : 'Out of stock'}
@@ -210,7 +210,7 @@ const makeStyles = defineStyles((c) => ({
   stageChip: {
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 999,
+    borderRadius: radius.full,
     backgroundColor: c.card,
     borderWidth: 1,
     borderColor: c.border,
@@ -219,6 +219,6 @@ const makeStyles = defineStyles((c) => ({
     color: c.textSoft,
     overflow: 'hidden',
   },
-  stageChipActive: { backgroundColor: c.primary, borderColor: c.primary, color: c.white },
+  stageChipActive: { backgroundColor: c.primaryButton, borderColor: c.primaryButton, color: c.onPrimary },
   placeholder: { borderRadius: 12, backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center' },
 }));

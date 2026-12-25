@@ -9,7 +9,7 @@
  * Uses the official Expo mod plugins `withAppBuildGradle` and `withGradleProperties`:
  * https://docs.expo.dev/config-plugins/mods/#android-mods
  */
-const { withAppBuildGradle, withGradleProperties } = require('@expo/config-plugins');
+const { withAppBuildGradle, withGradleProperties } = require('expo/config-plugins');
 
 function findMatchingBrace(text, openIndex) {
   let depth = 0;

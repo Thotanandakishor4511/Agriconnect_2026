@@ -97,7 +97,7 @@ export default function UsersPage() {
           if (u.role === 'admin') return <span className="text-[11px] text-ink-muted">Full branch access</span>;
           if (u.role === 'channel_partner') {
             return u.villages.length === 0 ? (
-              <span className="text-[11px] font-semibold text-amber-700">No villages mapped</span>
+              <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">No villages mapped</span>
             ) : (
               <div className="flex max-w-[280px] flex-wrap gap-1">
                 {u.villages.slice(0, 4).map((v) => (
@@ -112,10 +112,10 @@ export default function UsersPage() {
           return (
             <div className="flex max-w-[280px] flex-wrap items-center gap-1">
               {u.villages.length === 0 ? (
-                <span className="text-[11px] font-semibold text-amber-700">No villages assigned</span>
+                <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">No villages assigned</span>
               ) : (
                 u.villages.map((v) => (
-                  <span key={v.id} className="rounded-md bg-violet-50 px-1.5 py-0.5 text-[10.5px] font-semibold text-violet-700">
+                  <span key={v.id} className="rounded-md bg-violet-50 px-1.5 py-0.5 text-[10.5px] font-semibold text-violet-700 dark:bg-violet-950/50 dark:text-violet-300">
                     {v.name}
                   </span>
                 ))
@@ -351,7 +351,7 @@ function UserFormDialog({
       description={
         editing
           ? 'Update basic profile details. Villages for agronomists are managed separately.'
-          : 'Channel Partners and agronomists can log in immediately with the email and password you set in Supabase Auth.'
+          : 'Channel Partners and agronomists can sign in immediately with the email and password you set here.'
       }
       size="lg"
       footer={
@@ -365,7 +365,7 @@ function UserFormDialog({
         </>
       }
     >
-      {banner ? <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-[13px] font-medium text-red-700">{banner}</div> : null}
+      {banner ? <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-[13px] font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">{banner}</div> : null}
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label="Full name" required error={errors.full_name} className="sm:col-span-2">
           <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Kavita Deshmukh" error={errors.full_name} autoFocus />

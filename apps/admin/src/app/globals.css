@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
-/* Defaults mirror packages/shared/src/brand.json; app/layout.tsx overrides at runtime from the same file. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Defaults mirror packages/shared/src/brand.json; app/layout.tsx and ThemeSync override at runtime from the same file. */
 @theme {
   --color-agri-50: #ECF0DE;
   --color-agri-100: #ECF0DE;
@@ -9,12 +11,19 @@
   --color-agri-600: #5A6E25;
   --color-agri-700: #3F4A22;
   --color-agri-900: #2E3718;
+  --color-primary-button: #5A6E25;
+  --color-on-primary: #FFFFFF;
   --color-cream: #F8F4EA;
   --color-cream-dark: #EFECE2;
+  --color-surface: #FFFFFF;
+  --color-surface-tint: #FCFBF6;
   --color-ink: #2F381B;
   --color-ink-soft: #4F5938;
   --color-ink-muted: #939A78;
   --color-line: #E5E8D8;
+  --color-line-strong: #D2D8BE;
+  --color-skeleton: #E9ECE7;
+  --color-overlay: rgba(47, 56, 27, 0.5);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -43,7 +52,7 @@
     height: 8px;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: #cfd6ce;
+    background: var(--color-line-strong);
     border-radius: 999px;
   }
   .scrollbar-thin::-webkit-scrollbar-track {
@@ -57,7 +66,7 @@
   100% { opacity: 0.55; }
 }
 .skeleton {
-  background-color: #e9ece7;
+  background-color: var(--color-skeleton);
   border-radius: 8px;
   animation: agri-shimmer 1.4s ease-in-out infinite;
 }

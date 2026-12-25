@@ -123,7 +123,7 @@ export function SolutionDialog({
           <img
             src={chosen.images[0] ?? ''}
             alt=""
-            className="size-12 shrink-0 rounded-lg border border-line bg-white object-cover"
+            className="size-12 shrink-0 rounded-lg border border-line bg-surface object-cover"
           />
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-bold text-ink">{chosen.name}</div>

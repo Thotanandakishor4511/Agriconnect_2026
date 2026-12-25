@@ -181,7 +181,7 @@ function FarmerOrderDetailsScreen() {
         <>
           <SectionTitle title="Need to cancel?" icon="close-circle-outline" />
           {!showCancel ? (
-            <Button title="Cancel this order" variant="outline" icon="close-circle-outline" onPress={() => setShowCancel(true)} style={{ borderColor: colors.danger }} />
+            <Button title="Cancel this order" variant="dangerOutline" icon="close-circle-outline" onPress={() => setShowCancel(true)} />
           ) : (
             <Card tone="danger">
               <Text style={[typography.h3, { marginBottom: 8 }]}>Cancel order {o.order_no}</Text>

@@ -24,6 +24,7 @@ import {
   TextField,
   colors,
   errorMessage,
+  shadowSoft,
   spacing,
   typography,
   useAuthStore,
@@ -155,7 +156,7 @@ export default function RegisterScreen() {
   return (
     <Screen>
       <View style={styles.head}>
-        <Pressable onPress={() => router.replace('/Login' as Href)} hitSlop={10} style={styles.back} accessibilityLabel="Back to sign in">
+        <Pressable onPress={() => router.replace('/Login' as Href)} hitSlop={10} style={({ pressed }) => [styles.back, pressed && { opacity: 0.82 }]} accessibilityLabel="Back to sign in">
           <Ionicons name="chevron-back" size={22} color={colors.text} />
         </Pressable>
         <View style={{ flex: 1 }}>
@@ -177,6 +178,7 @@ export default function RegisterScreen() {
       <Card>
         <SelectField
           label="Register as"
+          icon="person-outline"
           required
           value={role}
           options={roleOptions}
@@ -240,6 +242,7 @@ export default function RegisterScreen() {
           <Card>
             <SelectField
               label="Village"
+              icon="location-outline"
               required
               value={villageId}
               options={villageOptions}
@@ -340,7 +343,7 @@ export default function RegisterScreen() {
 
 const makeStyles = defineStyles((c) => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: spacing.sm, marginBottom: spacing.sm },
-  back: { width: 42, height: 42, borderRadius: 21, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' },
+  back: { width: 42, height: 42, borderRadius: 21, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', ...shadowSoft },
   verifiedRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
   verifiedText: { fontSize: 12.5, fontWeight: '700', color: c.primaryDark },
   changeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },

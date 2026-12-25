@@ -131,6 +131,6 @@ export default function CartScreen() {
 
 const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  progressTrack: { height: 7, borderRadius: 999, backgroundColor: c.primaryLight, overflow: 'hidden' },
-  progressFill: { height: 7, borderRadius: 999, backgroundColor: c.primary },
+  progressTrack: { height: 7, borderRadius: radius.full, backgroundColor: c.primaryLight, overflow: 'hidden' },
+  progressFill: { height: 7, borderRadius: radius.full, backgroundColor: c.primary },
 }));

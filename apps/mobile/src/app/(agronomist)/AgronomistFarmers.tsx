@@ -1,10 +1,10 @@
-import type { ColorTokens } from '@agriconnect/shared';
 import React, { useMemo, useState } from 'react';
-import {ScrollView, Text, View} from 'react-native';
+import { Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import {
   Banner,
   Chip,
+  FilterChipRow,
   EmptyState,
   ErrorState,
   FarmerListCard,
@@ -12,7 +12,6 @@ import {
   SearchBar,
   SkeletonList,
   TopBar,
-  colors,
   typography,
   useAgronomistDashboard,
   useDebounced,
@@ -72,20 +71,20 @@ export default function AgronomistFarmersScreen() {
       <TopBar title="Farmers in my villages" subtitle={`${all.length} farmer${all.length === 1 ? '' : 's'} · monitor Channel Partner performance & farmer activity`} profileId={profile.id} showCart={false} />
       <SearchBar value={search} onChange={setSearch} placeholder="Search name, phone, village…" />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingVertical: 10, gap: 8 }}>
+      <FilterChipRow>
         <Chip label={`All (${counts.all})`} selected={filter === 'all'} onPress={() => setFilter('all')} />
         <Chip label={`Active buyers (${counts.active})`} selected={filter === 'active'} onPress={() => setFilter('active')} />
         <Chip label={`Idle this season (${counts.idle})`} selected={filter === 'idle'} onPress={() => setFilter('idle')} />
         <Chip label={`Never purchased (${counts.never})`} selected={filter === 'never'} onPress={() => setFilter('never')} />
-      </ScrollView>
+      </FilterChipRow>
 
       {cps.length > 1 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 10, gap: 8 }}>
+        <FilterChipRow style={{ paddingTop: 0 }}>
           <Chip label="All Channel Partners" icon="people-outline" selected={!cpFilter} onPress={() => setCpFilter('')} />
           {cps.map((cp) => (
             <Chip key={cp.id} label={cp.name} icon="person-outline" selected={cpFilter === cp.id} onPress={() => setCpFilter(cpFilter === cp.id ? '' : cp.id)} />
           ))}
-        </ScrollView>
+        </FilterChipRow>
       ) : null}
 
       {noVillages ? (

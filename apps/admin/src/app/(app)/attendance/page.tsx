@@ -137,7 +137,7 @@ export default function AttendancePage() {
           <div className="mb-2 text-xs font-extrabold uppercase tracking-wider text-ink-muted">Follow up today · {formatDate(today)}</div>
           <div className="flex flex-wrap gap-2">
             {notCheckedIn.map((u) => (
-              <div key={u.id} className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5">
+              <div key={u.id} className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 dark:border-amber-800/60 dark:bg-amber-950/40">
                 <Avatar name={u.full_name} size="sm" />
                 <div>
                   <div className="text-xs font-bold text-ink">{u.full_name}</div>

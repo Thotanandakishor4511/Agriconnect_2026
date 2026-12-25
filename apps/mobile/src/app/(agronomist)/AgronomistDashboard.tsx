@@ -91,22 +91,22 @@ export default function AgronomistDashboard() {
                 ? `${d.today_schedule.village?.taluka}, ${d.today_schedule.village?.district} · 1 village per day across your ${d.villages.length} villages`
                 : 'Use the Visits tab to generate your next 14-day timetable.'}
             </Text>
-            <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
               {d.today_schedule ? (
                 <Pressable
-                  style={styles.heroBtn}
+                  style={({ pressed }) => [styles.heroBtn, pressed && { opacity: 0.88 }]}
                   onPress={() => router.push((d.today_schedule?.status === 'completed' ? '/AgronomistVisits' : `/VisitDetails?id=${d.today_schedule?.id}`) as Href)}
                 >
                   <Ionicons name="document-text-outline" size={15} color={colors.primaryDeep} />
                   <Text style={styles.heroBtnText}>{d.today_schedule.status === 'completed' ? 'View visits' : 'Complete visit & report'}</Text>
                 </Pressable>
               ) : (
-                <Pressable style={styles.heroBtn} onPress={() => router.push('/AgronomistVisits' as Href)}>
+                <Pressable style={({ pressed }) => [styles.heroBtn, pressed && { opacity: 0.88 }]} onPress={() => router.push('/AgronomistVisits' as Href)}>
                   <Ionicons name="calendar-outline" size={15} color={colors.primaryDeep} />
                   <Text style={styles.heroBtnText}>Open timetable</Text>
                 </Pressable>
               )}
-              <Pressable style={[styles.heroBtn, { backgroundColor: 'rgba(255,255,255,0.16)' }]} onPress={() => router.push('/AgronomistQueries' as Href)}>
+              <Pressable style={({ pressed }) => [styles.heroBtn, { backgroundColor: 'rgba(255,255,255,0.16)' }, pressed && { opacity: 0.88 }]} onPress={() => router.push('/AgronomistQueries' as Href)}>
                 <Ionicons name="help-buoy-outline" size={15} color={colors.white} />
                 <Text style={[styles.heroBtnText, { color: colors.white }]}>{d.open_queries} open queries</Text>
               </Pressable>

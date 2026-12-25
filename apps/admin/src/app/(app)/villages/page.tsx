@@ -100,11 +100,11 @@ export default function VillagesPage() {
         accessorFn: (v) => v.agronomists.map((a) => a.full_name).join(', '),
         cell: ({ row }) =>
           row.original.agronomists.length === 0 ? (
-            <span className="text-[11px] font-semibold text-amber-700">No agronomist</span>
+            <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">No agronomist</span>
           ) : (
             <div className="flex max-w-[220px] flex-wrap gap-1">
               {row.original.agronomists.map((a) => (
-                <span key={a.id} className="rounded-md bg-violet-50 px-1.5 py-0.5 text-[10.5px] font-semibold text-violet-700">
+                <span key={a.id} className="rounded-md bg-violet-50 px-1.5 py-0.5 text-[10.5px] font-semibold text-violet-700 dark:bg-violet-950/50 dark:text-violet-300">
                   {a.full_name}
                 </span>
               ))}

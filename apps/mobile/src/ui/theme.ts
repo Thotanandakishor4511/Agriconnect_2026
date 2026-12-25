@@ -115,7 +115,7 @@ export const toneColors: Record<Tone, { bg: string; fg: string; border: string }
         case 'neutral': return { bg: colors.neutralLight, fg: colors.neutral, border: colors.borderStrong };
         case 'info': return { bg: colors.infoLight, fg: colors.info, border: colors.infoBorder };
         case 'warning': return { bg: colors.warningLight, fg: colors.warning, border: colors.warningBorder };
-        case 'success': return { bg: colors.successLight, fg: colors.success, border: colors.primaryMid };
+        case 'success': return { bg: colors.successLight, fg: colors.success, border: colors.successBorder };
         case 'danger': return { bg: colors.dangerLight, fg: colors.danger, border: colors.dangerBorder };
         case 'purple': return { bg: colors.purpleLight, fg: colors.purple, border: colors.purpleBorder };
         default: return { bg: colors.primaryLight, fg: colors.primaryDark, border: colors.primaryMid };
@@ -138,12 +138,23 @@ export const shadow: ViewStyle = proxyStyle(() => ({ shadowColor: colors.shadow,
 export const shadowSoft: ViewStyle = proxyStyle(() => ({ shadowColor: colors.shadow, shadowOpacity: 0.055, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 1 }));
 export const shadowFloating: ViewStyle = proxyStyle(() => ({ shadowColor: colors.shadow, shadowOpacity: 0.14, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 8 }));
 
+/** Consistent type scale shared by every screen and shared component. */
 export const typography = {
+  get display(): TextStyle { return { fontSize: 30, fontWeight: '800', color: colors.deepGreen, letterSpacing: -0.7 }; },
   get h1(): TextStyle { return { fontSize: 27, fontWeight: '800', color: colors.deepGreen, letterSpacing: -0.6 }; },
   get h2(): TextStyle { return { fontSize: 21, fontWeight: '800', color: colors.text, letterSpacing: -0.35 }; },
   get h3(): TextStyle { return { fontSize: 16.5, fontWeight: '800', color: colors.text, letterSpacing: -0.15 }; },
+  get cardTitle(): TextStyle { return { fontSize: 15, fontWeight: '700', color: colors.text, letterSpacing: -0.1 }; },
   get body(): TextStyle { return { fontSize: 14, color: colors.text, lineHeight: 21 }; },
+  get bodyStrong(): TextStyle { return { fontSize: 14.5, fontWeight: '700', color: colors.text, lineHeight: 21 }; },
   get small(): TextStyle { return { fontSize: 12.5, color: colors.muted, lineHeight: 18 }; },
+  get caption(): TextStyle { return { fontSize: 11.5, color: colors.muted, lineHeight: 16 }; },
   get label(): TextStyle { return { fontSize: 11.5, fontWeight: '800', color: colors.muted, letterSpacing: 0.7, textTransform: 'uppercase' }; },
   get button(): TextStyle { return { fontSize: 15, fontWeight: '800', letterSpacing: 0.1 }; },
 };
+
+/** Shared icon & control geometry tokens (dp). */
+export const iconSize = { xs: 10, sm: 12, md: 16, lg: 20, xl: 24, hero: 28 } as const;
+export const controlHeight = { sm: 40, md: 50, lg: 54, input: 50, touch: 44 } as const;
+/** Maximum centered content width on tablets / landscape. */
+export const contentMaxWidth = 760;

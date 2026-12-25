@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Check, IndianRupee, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Check, IndianRupee, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import {
   COMMISSION_ROLES,
   COMMISSION_STATUSES,
@@ -310,7 +310,7 @@ export default function CommissionsPage() {
             <div className="w-44">
               <Field label="Status" className="mb-0">
                 <Select value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
-                  <option value="">All statuses</option>
+                  <option value="all">All statuses</option>
                   {COMMISSION_STATUSES.map((s) => (
                     <option key={s} value={s}>
                       {COMMISSION_STATUS_LABELS[s]}
@@ -322,7 +322,7 @@ export default function CommissionsPage() {
             <div className="w-48">
               <Field label="Role" className="mb-0">
                 <Select value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
-                  <option value="">All roles</option>
+                  <option value="all">All roles</option>
                   {COMMISSION_ROLES.map((r) => (
                     <option key={r} value={r}>
                       {ROLE_LABELS[r]}
@@ -331,6 +331,18 @@ export default function CommissionsPage() {
                 </Select>
               </Field>
             </div>
+            {status !== 'all' || role !== 'all' ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setStatus('all');
+                  setRole('all');
+                }}
+              >
+                <RotateCcw className="size-3.5" /> Clear filters
+              </Button>
+            ) : null}
             <span className="pb-2.5 text-[11px] font-semibold text-ink-muted">
               Showing {filtered.length} of {all.length} entries for {REPORT_RANGE_LABELS[range].toLowerCase()}
             </span>

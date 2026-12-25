@@ -1,11 +1,7 @@
 import React from 'react';
 import {Alert, Platform, Text, View} from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import {
-  ROLE_LABELS,
-  type ColorTokens
-} from '@agriconnect/shared';
+import { ROLE_LABELS } from '@agriconnect/shared';
 import {
   Avatar,
   Badge,
@@ -13,19 +9,16 @@ import {
   ListRow,
   Screen,
   SectionTitle,
+  SignOutButton,
   TopBar,
-  colors,
   spacing,
   typography,
   useAuthStore,
   useProfile,
-  useToast,
-  useThemeStyles,
-  defineStyles
+  useToast
 } from '@/ui';
 
 export default function AgronomistMoreScreen() {
-  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
@@ -80,13 +73,7 @@ export default function AgronomistMoreScreen() {
         <ListRow icon="person-circle-outline" title="My profile" onPress={() => router.push('/Profile' as Href)} last />
       </Card>
 
-      <Text onPress={confirmSignOut} style={styles.signOut}>
-        <Ionicons name="log-out-outline" size={16} color={colors.danger} /> Sign out
-      </Text>
+      <SignOutButton onPress={confirmSignOut} />
     </Screen>
   );
 }
-
-const makeStyles = defineStyles((c) => ({
-  signOut: { textAlign: 'center', color: c.danger, fontWeight: '800', fontSize: 15, paddingVertical: 18 },
-}));

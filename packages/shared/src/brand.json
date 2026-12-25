@@ -68,7 +68,15 @@
     "stripBg": "#F3EFE5",
     "purpleBorder": "#D5C8F2",
     "unreadRow": "#F1F5E6",
-    "heroBadgeFg": "#3F4A22"
+    "heroBadgeFg": "#3F4A22",
+    "primaryButton": "#5A6E25",
+    "onPrimary": "#FFFFFF",
+    "successBorder": "#D5DFC0",
+    "disabledFg": "#69705C",
+    "outOverlay": "rgba(255, 255, 255, 0.66)",
+    "packTagBg": "rgba(14, 38, 26, 0.78)",
+    "activePillBg": "rgba(255, 255, 255, 0.92)",
+    "inactivePillBg": "rgba(255, 225, 216, 0.95)"
   },
   "dark": {
     "cream": "#141A11",
@@ -137,7 +145,15 @@
     "stripBg": "#1E271A",
     "purpleBorder": "#3E3454",
     "unreadRow": "#23301B",
-    "heroBadgeFg": "#F2C14D"
+    "heroBadgeFg": "#F2C14D",
+    "primaryButton": "#5A6E25",
+    "onPrimary": "#FFFFFF",
+    "successBorder": "#3B4D2C",
+    "disabledFg": "#C7D2BA",
+    "outOverlay": "rgba(20, 26, 17, 0.72)",
+    "packTagBg": "rgba(11, 15, 9, 0.82)",
+    "activePillBg": "rgba(28, 36, 24, 0.92)",
+    "inactivePillBg": "rgba(58, 38, 34, 0.92)"
   },
   "spacing": { "xs": 4, "sm": 8, "md": 12, "lg": 16, "xl": 20, "xxl": 28 },
   "radius": { "sm": 10, "md": 14, "lg": 20, "xl": 26, "full": 999 }

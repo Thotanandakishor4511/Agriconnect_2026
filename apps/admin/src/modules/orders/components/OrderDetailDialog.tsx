@@ -56,7 +56,7 @@ export function OrderDetailDialog({ orderId, onClose }: { orderId: string | null
           </div>
 
           {order.status === 'payment_pending' ? (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-semibold text-amber-800">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-semibold text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300">
               This order was delivered with cash pending. Collect {formatCurrency(order.total)} from the farmer and confirm payment — commission is already generated on delivery.
             </div>
           ) : null}

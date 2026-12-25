@@ -32,6 +32,7 @@ import { APP_NAME, ROLE_LABELS, TAGLINE, currentSeasonLabel } from '@agriconnect
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { Avatar, Button } from './ui';
+import { ThemeSwitcher } from './theme-switcher';
 
 interface NavItem {
   href: string;
@@ -126,11 +127,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       href={item.href}
                       className={cn(
                         'flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold transition-colors',
-                        active ? 'bg-agri-600 text-white shadow-sm' : 'text-ink-soft hover:bg-agri-100/70 hover:text-ink',
+                        active ? 'bg-primary-button text-on-primary shadow-sm' : 'text-ink-soft hover:bg-agri-100/70 hover:text-ink',
                       )}
                       aria-current={active ? 'page' : undefined}
                     >
-                      <Icon className={cn('size-4', active ? 'text-white' : 'text-ink-muted')} />
+                      <Icon className={cn('size-4', active ? 'text-on-primary' : 'text-ink-muted')} />
                       {item.label}
                     </Link>
                   );
@@ -140,14 +141,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           );
         })}
       </nav>
-      <div className="border-t border-line p-3">
+      <div className="space-y-2.5 border-t border-line p-3">
+        <div className="flex items-center justify-between px-1">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Appearance</span>
+          <ThemeSwitcher compact />
+        </div>
         <div className="flex items-center gap-2.5 rounded-xl bg-cream/70 px-3 py-2">
           <Avatar name={profile.full_name} size="sm" />
           <div className="min-w-0 flex-1">
             <div className="truncate text-xs font-bold text-ink">{profile.full_name}</div>
             <div className="truncate text-[11px] text-ink-muted">{ROLE_LABELS[profile.role]}</div>
           </div>
-          <button type="button" onClick={() => void doSignOut()} className="cursor-pointer rounded-lg p-1.5 text-ink-muted hover:bg-white hover:text-red-600" aria-label="Sign out" title="Sign out">
+          <button type="button" onClick={() => void doSignOut()} className="cursor-pointer rounded-lg p-1.5 text-ink-muted hover:bg-surface hover:text-red-600 dark:hover:text-red-400" aria-label="Sign out" title="Sign out">
             <LogOut className="size-4" />
           </button>
         </div>
@@ -158,14 +163,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-cream">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-line bg-white lg:block">{sidebar}</aside>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-line bg-surface lg:block">{sidebar}</aside>
 
       {/* Mobile drawer */}
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-[#0E261A]/45 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-64 border-r border-line bg-white shadow-2xl">
-            <button type="button" onClick={() => setMobileOpen(false)} className="absolute right-3 top-4 z-10 rounded-lg p-1.5 text-ink-muted hover:bg-cream-dark" aria-label="Close navigation">
+          <div className="absolute inset-0 bg-overlay backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-64 border-r border-line bg-surface shadow-2xl">
+            <button type="button" onClick={() => setMobileOpen(false)} className="absolute right-3 top-4 z-10 cursor-pointer rounded-lg p-1.5 text-ink-muted hover:bg-cream-dark" aria-label="Close navigation">
               <X className="size-4" />
             </button>
             {sidebar}
@@ -176,23 +181,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col lg:pl-60">
         <header className="sticky top-0 z-20 border-b border-line bg-cream/85 backdrop-blur">
           <div className="flex items-center gap-3 px-4 py-3 sm:px-6">
-            <button type="button" onClick={() => setMobileOpen(true)} className="cursor-pointer rounded-xl border border-line bg-white p-2 text-ink-soft lg:hidden" aria-label="Open navigation">
+            <button type="button" onClick={() => setMobileOpen(true)} className="cursor-pointer rounded-xl border border-line bg-surface p-2 text-ink-soft lg:hidden" aria-label="Open navigation">
               <Menu className="size-4" />
             </button>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <h1 className="truncate text-lg font-extrabold tracking-tight text-ink">{meta.title}</h1>
-                <span className="hidden rounded-full border border-agri-200 bg-agri-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-agri-700 sm:inline-flex">
-                  Production
-                </span>
               </div>
               <p className="hidden truncate text-xs text-ink-muted sm:block">{meta.subtitle}</p>
             </div>
             <div className="hidden items-center gap-2 md:flex">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[11px] font-bold text-ink-soft">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-bold text-ink-soft">
                 <CalendarDays className="size-3.5 text-agri-600" /> {currentSeasonLabel()}
               </span>
-              <Link href="/queries" className="inline-flex size-9 items-center justify-center rounded-xl border border-line bg-white text-ink-soft hover:bg-cream-dark" aria-label="Open farmer queries" title="Farmer queries">
+              <ThemeSwitcher compact />
+              <Link href="/queries" className="inline-flex size-9 items-center justify-center rounded-xl border border-line bg-surface text-ink-soft hover:bg-cream-dark" aria-label="Open farmer queries" title="Farmer queries">
                 <Bell className="size-4" />
               </Link>
             </div>
@@ -205,7 +208,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 sm:py-6">{children}</main>
 
         <footer className="border-t border-line px-6 py-4 text-center text-[11px] text-ink-muted">
-          {APP_NAME} · {TAGLINE} · Connected to Supabase
+          {APP_NAME} · {TAGLINE}
         </footer>
       </div>
     </div>

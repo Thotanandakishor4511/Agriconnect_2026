@@ -5,15 +5,12 @@ import { useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNotifications } from './hooks';
 import { cartCount, useCartStore } from './store';
-import { colors, useAppTheme } from './theme';
+import { useAppTheme } from './theme';
 import { Header, IconButton, type IconName } from './ui';
 
 const baseTabBarStyle = {
-  backgroundColor: colors.card,
-  borderTopColor: colors.border,
   borderTopWidth: 1,
   paddingTop: 7,
-  shadowColor: colors.shadow,
   shadowOpacity: 0.07,
   shadowRadius: 18,
   shadowOffset: { width: 0, height: -5 },
@@ -37,6 +34,7 @@ export function useRoleTabBarOptions() {
       ...baseTabBarStyle,
       backgroundColor: themeColors.card,
       borderTopColor: themeColors.border,
+      shadowColor: themeColors.shadow,
       height: 58 + bottom,
       paddingBottom: bottom,
     },
@@ -83,14 +81,16 @@ export function TopBar({
       onBack={onBack}
       tone={tone}
       right={
-        <>
-          {showCart ? (
-            <IconButton icon="cart-outline" badge={count} onPress={() => router.push('/Cart' as Href)} accessibilityLabel="Open cart" tone={tone === 'green' ? 'dark' : 'light'} />
-          ) : null}
-          {showBell ? (
-            <IconButton icon="notifications-outline" badge={unread} onPress={() => router.push('/Notifications' as Href)} accessibilityLabel="Notifications" tone={tone === 'green' ? 'dark' : 'light'} />
-          ) : null}
-        </>
+        showCart || showBell ? (
+          <>
+            {showCart ? (
+              <IconButton icon="cart-outline" badge={count} onPress={() => router.push('/Cart' as Href)} accessibilityLabel="Open cart" tone={tone === 'green' ? 'dark' : 'light'} />
+            ) : null}
+            {showBell ? (
+              <IconButton icon="notifications-outline" badge={unread} onPress={() => router.push('/Notifications' as Href)} accessibilityLabel="Notifications" tone={tone === 'green' ? 'dark' : 'light'} />
+            ) : null}
+          </>
+        ) : undefined
       }
     />
   );

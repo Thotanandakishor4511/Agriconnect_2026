@@ -11,7 +11,7 @@ import {
   type ColumnDef,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ArrowUpDown, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { EmptyState, TableSkeleton } from './ui';
 
@@ -87,7 +87,7 @@ export function DataTable<T>({
         message={error}
         action={
           onRetry ? (
-            <button type="button" onClick={onRetry} className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-bold text-ink hover:bg-cream-dark">
+            <button type="button" onClick={onRetry} className="cursor-pointer rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-bold text-ink hover:bg-cream-dark">
               Try again
             </button>
           ) : undefined
@@ -110,8 +110,18 @@ export function DataTable<T>({
                 onChange={(e) => setGlobalFilter(e.target.value)}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="h-9 w-full rounded-xl border border-line bg-cream/50 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted/70 focus:border-agri-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-agri-500/20"
+                className="h-9 w-full rounded-xl border border-line bg-cream/50 pl-9 pr-8 text-sm text-ink placeholder:text-ink-muted/70 focus:border-agri-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-agri-500/20"
               />
+              {globalFilter ? (
+                <button
+                  type="button"
+                  onClick={() => setGlobalFilter('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-ink-muted hover:text-ink"
+                  aria-label="Clear search"
+                >
+                  <X className="size-3.5" />
+                </button>
+              ) : null}
             </div>
           ) : (
             <div />
@@ -123,7 +133,7 @@ export function DataTable<T>({
       {total === 0 ? (
         <EmptyState title={emptyTitle} message={emptyMessage} action={emptyAction} />
       ) : rows.length === 0 ? (
-        <EmptyState icon={<Search className="size-6" />} title="No matching rows" message="Try a different search term." action={<button type="button" onClick={() => setGlobalFilter('')} className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-bold text-ink hover:bg-cream-dark">Clear search</button>} />
+        <EmptyState icon={<Search className="size-6" />} title="No matching rows" message="Try a different search term." action={<button type="button" onClick={() => setGlobalFilter('')} className="cursor-pointer rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-bold text-ink hover:bg-cream-dark">Clear search</button>} />
       ) : (
         <div className="overflow-x-auto scrollbar-thin">
           <table className="w-full border-collapse text-left text-sm" style={minWidth ? { minWidth } : { minWidth: 720 }}>
@@ -178,7 +188,7 @@ export function DataTable<T>({
             <select
               value={pageSize}
               onChange={(e) => table.setPageSize(Number(e.target.value))}
-              className="h-8 cursor-pointer rounded-lg border border-line bg-white px-2 text-xs font-semibold text-ink-soft focus:outline-none"
+              className="h-8 cursor-pointer rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-ink-soft focus:outline-none"
               aria-label="Rows per page"
             >
               {[10, 20, 50].map((n) => (
@@ -187,13 +197,13 @@ export function DataTable<T>({
                 </option>
               ))}
             </select>
-            <button type="button" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-white text-ink-soft hover:bg-cream-dark disabled:cursor-not-allowed disabled:opacity-40" aria-label="Previous page">
+            <button type="button" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-soft hover:bg-cream-dark disabled:cursor-not-allowed disabled:opacity-40" aria-label="Previous page">
               <ChevronLeft className="size-4" />
             </button>
             <span className="min-w-[64px] text-center font-semibold text-ink-soft">
               {pageIndex + 1} / {pageCount}
             </span>
-            <button type="button" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-white text-ink-soft hover:bg-cream-dark disabled:cursor-not-allowed disabled:opacity-40" aria-label="Next page">
+            <button type="button" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-soft hover:bg-cream-dark disabled:cursor-not-allowed disabled:opacity-40" aria-label="Next page">
               <ChevronRight className="size-4" />
             </button>
           </div>

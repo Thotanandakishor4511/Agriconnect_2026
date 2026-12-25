@@ -67,7 +67,7 @@ export function OrderStatusActions({ order }: { order: OrderWithRelations }) {
         </p>
       ) : cancelMode ? (
         <div className="space-y-3">
-          <div className={`rounded-xl border px-3 py-2 text-xs font-semibold ${cancelMode === 'rejected' ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
+          <div className={`rounded-xl border px-3 py-2 text-xs font-semibold ${cancelMode === 'rejected' ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300' : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300'}`}>
             {cancelMode === 'rejected' ? 'Rejecting' : 'Cancelling'} this order releases the reserved stock back to available inventory. The farmer is notified.
           </div>
           <Field label="Reason (required, shown in the timeline)" required className="mb-0">
@@ -75,8 +75,7 @@ export function OrderStatusActions({ order }: { order: OrderWithRelations }) {
           </Field>
           <div className="flex flex-wrap gap-2">
             <Button
-              variant={cancelMode === 'rejected' ? 'destructive' : 'outline'}
-              className={cancelMode === 'cancelled' ? 'border-red-200 text-red-600 hover:bg-red-50' : ''}
+              variant={cancelMode === 'rejected' ? 'destructive' : 'dangerOutline'}
               loading={busy === cancelMode}
               onClick={() => {
                 if (reason.trim().length < 5) {
