@@ -23,7 +23,9 @@ next-env.d.ts
 .expo-shared
 web-build
 expo-env.d.ts
+apps/mobile/android
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
@@ -33,6 +35,7 @@ expo-env.d.ts
 # supabase
 supabase/.temp
 supabase/.branches
+packages/supabase/src/database.generated.ts
 
 # editor
 .idea

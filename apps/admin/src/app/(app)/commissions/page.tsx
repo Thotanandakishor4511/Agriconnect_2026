@@ -40,11 +40,11 @@ export default function CommissionsPage() {
 
   const entries = useQuery({
     queryKey: ['commissions', 'admin', range],
-    queryFn: () => api.commissions.listAll({ range }),
+    queryFn: () => api.commissions.listCommissionEntries({ range }),
   });
-  const rules = useQuery({ queryKey: ['commissions', 'rules'], queryFn: () => api.commissions.listRules() });
-  const products = useQuery({ queryKey: ['products', 'admin'], queryFn: () => api.catalog.listProducts({ includeInactive: true }) });
-  const categories = useQuery({ queryKey: ['categories', 'admin'], queryFn: () => api.catalog.listCategories() });
+  const rules = useQuery({ queryKey: ['commissions', 'rules'], queryFn: () => api.commissions.listCommissionRules() });
+  const products = useQuery({ queryKey: ['products', 'admin'], queryFn: () => api.catalog.listProductCatalog({ includeInactive: true }) });
+  const categories = useQuery({ queryKey: ['categories', 'admin'], queryFn: () => api.catalog.listProductCategories() });
   const villages = useQuery({ queryKey: ['villages', 'admin'], queryFn: () => api.locations.listVillages() });
 
   const all = entries.data ?? [];
@@ -74,7 +74,7 @@ export default function CommissionsPage() {
   const setEntryStatus = async (e: CommissionEntryView, next: CommissionStatus) => {
     setBusyId(e.id);
     try {
-      await api.commissions.setStatus(e.id, next);
+      await api.commissions.updateCommissionEntryStatusById(e.id, next);
       toast.success(`${e.profile_name} · ${formatCurrency(e.amount)} marked ${COMMISSION_STATUS_LABELS[next].toLowerCase()}`);
       await refresh();
     } catch (err) {
@@ -87,7 +87,7 @@ export default function CommissionsPage() {
   const toggleRule = async (r: CommissionRule) => {
     setBusyId(r.id);
     try {
-      await api.commissions.saveRule({
+      await api.commissions.saveCommissionRule({
         id: r.id,
         role: r.role,
         product_id: r.product_id,
@@ -109,7 +109,7 @@ export default function CommissionsPage() {
     if (!deletingRule) return;
     setBusyId(deletingRule.id);
     try {
-      await api.commissions.deleteRule(deletingRule.id);
+      await api.commissions.deleteCommissionRuleById(deletingRule.id);
       toast.success('Commission rule deleted');
       setDeletingRule(null);
       await refresh();
@@ -267,7 +267,7 @@ export default function CommissionsPage() {
     <div>
       <PageHeader
         title="Commissions"
-        description="Commission entries are generated once per delivered order item for the farmer's channel partner and village agronomist, using product → category → global rule priority."
+        description="Commission entries are generated once per delivered order item for the farmer's Channel Partner and village agronomist, using product → category → global rule priority."
         actions={
           tab === 'rules' ? (
             <Button onClick={() => setRuleFormOpen(true)}>
@@ -291,7 +291,7 @@ export default function CommissionsPage() {
         <StatCard label={`Earned · ${REPORT_RANGE_LABELS[range]}`} value={formatCurrency(totals.earned)} hint={`${all.length} entries`} icon={<IndianRupee className="size-4" />} tone="green" />
         <StatCard label="Pending" value={formatCurrency(totals.pending)} hint="Generated on delivery, not yet approved" tone="amber" />
         <StatCard label="Approved" value={formatCurrency(totals.approved)} hint="Ready to pay out" tone="blue" />
-        <StatCard label="Received / settled" value={formatCurrency(totals.received)} hint="Paid to channel partners & agronomists" tone="purple" />
+        <StatCard label="Received / settled" value={formatCurrency(totals.received)} hint="Paid to Channel Partners & agronomists" tone="purple" />
       </div>
 
       <Tabs
@@ -471,7 +471,7 @@ function RuleFormDialog({
     setBanner(null);
     setBusy(true);
     try {
-      await api.commissions.saveRule({
+      await api.commissions.saveCommissionRule({
         id: rule?.id,
         role: parsed.data.role,
         product_id: parsed.data.product_id ?? null,

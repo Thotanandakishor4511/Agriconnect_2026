@@ -1,11 +1,10 @@
-export { getApi, createSupabaseApi } from './supabase-api';
-export { createDemoApi, configureDemoPersistence, DEMO_MOCK_OTP } from './demo-api';
-export type { DemoPersistence } from './demo-api';
-export { ApiError } from './demo-core';
-export { getSupabase, isDemoMode, apiMode, hasSupabaseConfig } from './supabase-client';
-export type { AgriSupabaseClient } from './supabase-client';
+export { getApi, createSupabaseApi } from './SupabaseApi';
+export type { AgriApi } from './SupabaseApi';
+
+export { getSupabase, hasSupabaseConfig, setSupabaseAuthStorage } from './SupabaseClient';
+export type { AgriSupabaseClient, AuthStorageAdapter } from './SupabaseClient';
+
 export type {
-  AgriApi,
   AdminCropInput,
   AdminProblemInput,
   AdminSolutionInput,
@@ -25,5 +24,6 @@ export type {
   VisitCompleteInput,
   VisitReportParams,
   VisitScheduleParams,
-} from './api-contract';
-export type { Database, Json } from './database.types';
+} from './modules';
+
+export type { Database, Json } from './DatabaseTypes';

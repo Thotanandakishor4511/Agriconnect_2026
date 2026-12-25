@@ -22,7 +22,7 @@ export default function QueriesPage() {
 
   const queries = useQuery({
     queryKey: ['queries', 'admin'],
-    queryFn: () => api.queries.list({ profile: profile! }),
+    queryFn: () => api.queries.listFarmerQueries({ profile: profile! }),
     enabled: !!profile,
   });
 
@@ -52,7 +52,7 @@ export default function QueriesPage() {
     if (!profile) return;
     setBusy('start');
     try {
-      await api.queries.start(q.id, profile);
+      await api.queries.markQueryInProgressById(q.id, profile);
       toast.success('Query marked in progress · farmer notified');
       await refresh();
     } catch (e) {
@@ -71,7 +71,7 @@ export default function QueriesPage() {
     setError(null);
     setBusy('resolve');
     try {
-      await api.queries.resolve(q.id, note.trim(), profile);
+      await api.queries.resolveQueryById(q.id, note.trim(), profile);
       toast.success('Query resolved · farmer notified');
       setNote('');
       await refresh();
@@ -133,7 +133,7 @@ export default function QueriesPage() {
 
   return (
     <div>
-      <PageHeader title="Farmer queries" description="Questions raised from the farmer app. Channel partners and agronomists covering the farmer's village can respond; admins can resolve any query." />
+      <PageHeader title="Farmer queries" description="Questions raised from the Agri Connect mobile app. Channel partners and agronomists covering the farmer's village can respond; admins can resolve any query." />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <StatCard label="Open" value={counts.open} hint="Waiting for a first response" icon={<HelpCircle className="size-4" />} tone="red" />

@@ -31,10 +31,10 @@ export default function ConsultationsPage() {
 
   const consultations = useQuery({
     queryKey: ['consultations', 'admin'],
-    queryFn: () => api.consultations.list(profile!),
+    queryFn: () => api.consultations.listConsultationRequests(profile!),
     enabled: !!profile,
   });
-  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUsers(), enabled: !!profile });
+  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUserProfiles(), enabled: !!profile });
   const agronomists = useMemo(() => (users.data ?? []).filter((u) => u.role === 'agronomist' && u.is_active), [users.data]);
 
   const all = consultations.data ?? [];
@@ -232,7 +232,7 @@ function ConsultationDialog({
     setBanner(null);
     setBusy(true);
     try {
-      await api.consultations.update(
+      await api.consultations.updateConsultationById(
         consultation.id,
         {
           status,

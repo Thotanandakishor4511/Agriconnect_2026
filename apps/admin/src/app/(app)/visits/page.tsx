@@ -28,9 +28,9 @@ export default function VisitsPage() {
   const [generating, setGenerating] = useState(false);
   const [reportDetail, setReportDetail] = useState<VisitReportRow | null>(null);
 
-  const schedules = useQuery({ queryKey: ['visits', 'admin', 'schedules'], queryFn: () => api.visits.listSchedules({ limit: 500 }) });
-  const reports = useQuery({ queryKey: ['visits', 'admin', 'reports'], queryFn: () => api.visits.listReports({ limit: 200 }) });
-  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUsers() });
+  const schedules = useQuery({ queryKey: ['visits', 'admin', 'schedules'], queryFn: () => api.visits.listVisitSchedules({ limit: 500 }) });
+  const reports = useQuery({ queryKey: ['visits', 'admin', 'reports'], queryFn: () => api.visits.listVisitReports({ limit: 200 }) });
+  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUserProfiles() });
 
   const agronomists = useMemo(() => (users.data ?? []).filter((u) => u.role === 'agronomist'), [users.data]);
   const today = toDateKey();
@@ -55,7 +55,7 @@ export default function VisitsPage() {
     }
     setGenerating(true);
     try {
-      const count = await api.visits.generateTimetable(genFor, 14);
+      const count = await api.visits.generateVisitTimetableByAgronomistId(genFor, 14);
       toast.success(count > 0 ? `${count} village visits scheduled for the next 14 days (1 village per day)` : 'The timetable is already up to date');
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['visits'] }),
@@ -301,7 +301,7 @@ export default function VisitsPage() {
             getRowId={(r) => r.id}
             initialPageSize={10}
             emptyTitle="No visit reports yet"
-            emptyMessage="Reports appear when agronomists or channel partners complete a scheduled visit in their app."
+            emptyMessage="Reports appear when agronomists or Channel Partners complete a scheduled visit in their app."
           />
         </Card>
       )}

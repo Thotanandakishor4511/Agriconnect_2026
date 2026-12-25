@@ -16,7 +16,7 @@ export default function VillagesPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const villages = useQuery({ queryKey: ['villages', 'admin'], queryFn: () => api.locations.listVillages() });
-  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUsers() });
+  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUserProfiles() });
   const cps = useMemo(() => (users.data ?? []).filter((u) => u.role === 'channel_partner'), [users.data]);
   const all = villages.data ?? [];
 
@@ -29,14 +29,14 @@ export default function VillagesPage() {
     ]);
   };
 
-  const assignCp = async (v: VillageRow, cpId: string) => {
+  const assignCp = async (v: VillageRow, channelPartnerId: string) => {
     setBusyId(v.id);
     try {
-      await api.admin.assignVillageCp(v.id, cpId || null);
-      toast.success(cpId ? `${v.name} assigned to ${cps.find((c) => c.id === cpId)?.full_name ?? 'channel partner'}` : `${v.name} is now unassigned`);
+      await api.admin.assignChannelPartnerToVillageById(v.id, channelPartnerId || null);
+      toast.success(channelPartnerId ? `${v.name} assigned to ${cps.find((c) => c.id === channelPartnerId)?.full_name ?? 'Channel Partner'}` : `${v.name} is now unassigned`);
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Could not assign the channel partner');
+      toast.error(e instanceof Error ? e.message : 'Could not assign the Channel Partner');
     } finally {
       setBusyId(null);
     }
@@ -45,7 +45,7 @@ export default function VillagesPage() {
   const toggleActive = async (v: VillageRow) => {
     setBusyId(v.id);
     try {
-      await api.admin.setVillageActive(v.id, !v.is_active);
+      await api.admin.updateVillageActiveStatusById(v.id, !v.is_active);
       toast.success(v.is_active ? `${v.name} deactivated` : `${v.name} activated`);
       await refresh();
     } catch (e) {
@@ -160,7 +160,7 @@ export default function VillagesPage() {
     <div>
       <PageHeader
         title="Villages"
-        description="A farmer's channel partner is decided by their village. Assign CPs here and control which villages are accepting registrations."
+        description="A farmer's Channel Partner is decided by their village. Assign Channel Partners here and control which villages are accepting registrations."
         actions={
           <Button onClick={() => setFormOpen(true)}>
             <Plus className="size-4" /> Add village
@@ -171,7 +171,7 @@ export default function VillagesPage() {
       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Villages" value={all.length} hint={`${all.filter((v) => v.is_active).length} active`} tone="green" />
         <StatCard label="Districts / talukas" value={`${districts} / ${talukas}`} hint="Maharashtra coverage" tone="blue" />
-        <StatCard label="Villages without a CP" value={unassigned} hint="Farmers there will have no channel partner" tone={unassigned > 0 ? 'amber' : 'green'} />
+        <StatCard label="Villages without a Channel Partner" value={unassigned} hint="Farmers there will have no Channel Partner" tone={unassigned > 0 ? 'amber' : 'green'} />
         <StatCard label="Villages without an agronomist" value={uncovered} hint="No advisory coverage yet" tone={uncovered > 0 ? 'amber' : 'green'} />
       </div>
 
@@ -182,7 +182,7 @@ export default function VillagesPage() {
           loading={villages.isLoading}
           error={villages.isError ? (villages.error instanceof Error ? villages.error.message : 'Could not load villages') : null}
           onRetry={() => void villages.refetch()}
-          searchPlaceholder="Search village, taluka, district, CP…"
+          searchPlaceholder="Search village, taluka, district, Channel Partner…"
           getRowId={(v) => v.id}
           initialPageSize={12}
           emptyTitle="No villages yet"
@@ -227,7 +227,7 @@ function VillageFormDialog({
   const [district, setDistrict] = useState(village?.district ?? 'Nashik');
   const [state, setState] = useState(village?.state ?? 'Maharashtra');
   const [pincode, setPincode] = useState(village?.pincode ?? '');
-  const [cpId, setCpId] = useState(village?.assigned_channel_partner_id ?? '');
+  const [channelPartnerId, setChannelPartnerId] = useState(village?.assigned_channel_partner_id ?? '');
   const [isActive, setIsActive] = useState(village?.is_active ?? true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
@@ -240,7 +240,7 @@ function VillageFormDialog({
       district,
       state,
       pincode,
-      assigned_channel_partner_id: cpId || null,
+      assigned_channel_partner_id: channelPartnerId || null,
       is_active: isActive,
     });
     if (!parsed.success) {
@@ -253,7 +253,7 @@ function VillageFormDialog({
     setBanner(null);
     setBusy(true);
     try {
-      const saved = await api.admin.saveVillage({ ...parsed.data, id: village?.id });
+      const saved = await api.admin.saveVillageRecord({ ...parsed.data, id: village?.id });
       toast.success(editing ? `${saved.name} updated` : `${saved.name} added`);
       onSaved();
     } catch (e) {
@@ -270,7 +270,7 @@ function VillageFormDialog({
         if (!o) onClose();
       }}
       title={editing ? `Edit ${village?.name}` : 'Add village'}
-      description="Farmers registering in this village are auto-mapped to its channel partner and the agronomists covering it."
+      description="Farmers registering in this village are auto-mapped to its Channel Partner and the agronomists covering it."
       size="lg"
       footer={
         <>
@@ -300,8 +300,8 @@ function VillageFormDialog({
         <Field label="Pincode" required error={errors.pincode}>
           <Input value={pincode} onChange={(e) => setPincode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))} placeholder="6-digit pincode" error={errors.pincode} inputMode="numeric" />
         </Field>
-        <Field label="Channel partner" hint="Farmers in this village are mapped to this CP. Changing it re-maps existing farmers." className="sm:col-span-2">
-          <Select value={cpId} onChange={(e) => setCpId(e.target.value)}>
+        <Field label="Channel Partner" hint="Farmers in this village are mapped to this Channel Partner. Changing it re-maps existing farmers." className="sm:col-span-2">
+          <Select value={channelPartnerId} onChange={(e) => setChannelPartnerId(e.target.value)}>
             <option value="">Unassigned</option>
             {cps.map((cp) => (
               <option key={cp.id} value={cp.id}>

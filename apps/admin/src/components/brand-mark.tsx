@@ -1,0 +1,27 @@
+import React from 'react';
+import { brand } from '@agriconnect/shared';
+
+/** Canonical botanical tree + sun mark; matches assets/brand/tree-sun-mark.template.svg. */
+export function BrandMark({ size = 44, className = '' }: { size?: number; className?: string }) {
+  const c = brand.colors;
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      className={className}
+      role="img"
+      aria-label={`${brand.name} botanical tree and sun`}
+    >
+      <rect width="100" height="100" rx="22" fill={c.mintTile} />
+      <circle cx="73" cy="25" r="14" fill={c.sun} />
+      <path d="M47 81 C48 69 48 59 46 51 L34 40 L37 37 L49 48 L60 35 L63 38 L52 52 C52 62 53 71 54 81Z" fill={c.trunk} />
+      <path d="M48 12 C39 12 33 18 31 26 C23 24 16 32 18 41 C12 49 18 59 28 61 C31 69 41 71 49 66 C57 71 67 68 71 60 C81 61 87 52 82 43 C87 33 78 25 68 26 C65 17 57 12 48 12Z" fill={c.tree} />
+      <path d="M25 39 C26 31 34 28 41 31 C44 24 52 22 58 27 C66 23 74 29 74 37 C81 48 72 59 61 57 C54 65 42 62 39 55 C28 58 22 49 25 39Z" fill={c.treeHighlight} />
+      <path d="M29 39 C34 32 42 33 46 38 C51 31 60 31 64 38 C71 36 77 43 74 50 C70 57 61 57 57 53 C51 60 42 57 39 52 C32 55 26 48 29 39Z" fill={c.treeLight} />
+      <path d="M34 36 Q39 31 44 34" fill="none" stroke={c.treeStroke} strokeWidth="1.2" strokeLinecap="round" opacity=".8" />
+      <path d="M15 82 Q50 75 85 82" fill="none" stroke={c.fieldLine} strokeWidth="2" strokeLinecap="round" />
+      <path d="M24 86 Q50 81 76 86" fill="none" stroke={c.fieldLineSoft} strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}

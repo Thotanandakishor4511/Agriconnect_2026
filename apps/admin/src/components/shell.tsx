@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { BrandMark } from '@/components/brand-mark';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -21,7 +22,6 @@ import {
   Menu,
   MessageSquare,
   Package,
-  RotateCcw,
   ShieldCheck,
   ShoppingCart,
   Sprout,
@@ -29,10 +29,9 @@ import {
   X,
 } from 'lucide-react';
 import { APP_NAME, ROLE_LABELS, TAGLINE, currentSeasonLabel } from '@agriconnect/shared';
-import { api, isDemoMode } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
-import { Avatar, Button, Dialog } from './ui';
+import { Avatar, Button } from './ui';
 
 interface NavItem {
   href: string;
@@ -66,9 +65,9 @@ const PAGE_META: Record<string, { title: string; subtitle: string }> = {
   '/inventory': { title: 'Inventory', subtitle: 'Available vs reserved stock, ledger and adjustments' },
   '/farmers': { title: 'Farmers', subtitle: 'Directory of farmers with crops, spend and mapping' },
   '/commissions': { title: 'Commissions', subtitle: 'Rules engine, ledger and settlement' },
-  '/users': { title: 'Team & Users', subtitle: 'Admins, channel partners, agronomists and farmers' },
-  '/villages': { title: 'Villages', subtitle: 'Village master, CP assignment and agronomist coverage' },
-  '/attendance': { title: 'Attendance', subtitle: 'Daily check-ins of channel partners and agronomists' },
+  '/users': { title: 'Team & Users', subtitle: 'Admins, Channel Partners, agronomists and farmers' },
+  '/villages': { title: 'Villages', subtitle: 'Village master, Channel Partner assignment and agronomist coverage' },
+  '/attendance': { title: 'Attendance', subtitle: 'Daily check-ins of Channel Partners and agronomists' },
   '/visits': { title: 'Field Visits', subtitle: 'One-village-per-day timetable and visit reports' },
   '/queries': { title: 'Farmer Queries', subtitle: 'Agronomy questions raised by farmers' },
   '/consultations': { title: 'Consultations', subtitle: 'Call and field-visit requests from farmers' },
@@ -83,10 +82,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const profile = useAuth((s) => s.profile);
   const signOut = useAuth((s) => s.signOut);
-  const clearProfile = useAuth.setState;
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [resetOpen, setResetOpen] = useState(false);
-  const [resetting, setResetting] = useState(false);
 
   const meta = PAGE_META[Object.keys(PAGE_META).find((k) => pathname.startsWith(k)) ?? '/dashboard'] ?? PAGE_META['/dashboard'];
 
@@ -103,28 +99,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     router.replace('/login');
   };
 
-  const doReset = async () => {
-    setResetting(true);
-    try {
-      await api.admin.resetDemo();
-      queryClient.clear();
-      clearProfile({ profile: null, ready: true });
-      setResetOpen(false);
-      toast.success('Demo data reset to the seeded snapshot');
-      router.replace('/login');
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Could not reset demo data');
-    } finally {
-      setResetting(false);
-    }
-  };
-
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-2.5 px-5 py-5">
-        <div className="flex size-10 items-center justify-center rounded-xl bg-agri-600 text-white shadow-sm">
-          <Leaf className="size-5" />
-        </div>
+        <BrandMark size={40} />
         <div className="min-w-0">
           <div className="truncate text-base font-extrabold tracking-tight text-ink">{APP_NAME}</div>
           <div className="flex items-center gap-1 text-[11px] font-semibold text-agri-700">
@@ -205,7 +183,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="flex items-center gap-2">
                 <h1 className="truncate text-lg font-extrabold tracking-tight text-ink">{meta.title}</h1>
                 <span className="hidden rounded-full border border-agri-200 bg-agri-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-agri-700 sm:inline-flex">
-                  {isDemoMode ? 'Demo mode' : 'Supabase live'}
+                  Production
                 </span>
               </div>
               <p className="hidden truncate text-xs text-ink-muted sm:block">{meta.subtitle}</p>
@@ -217,11 +195,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link href="/queries" className="inline-flex size-9 items-center justify-center rounded-xl border border-line bg-white text-ink-soft hover:bg-cream-dark" aria-label="Open farmer queries" title="Farmer queries">
                 <Bell className="size-4" />
               </Link>
-              {isDemoMode ? (
-                <Button variant="outline" size="sm" onClick={() => setResetOpen(true)} title="Reset demo data">
-                  <RotateCcw className="size-3.5" /> Reset demo
-                </Button>
-              ) : null}
             </div>
             <Button variant="ghost" size="icon" onClick={() => void doSignOut()} className="md:hidden" aria-label="Sign out">
               <LogOut />
@@ -232,31 +205,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 sm:py-6">{children}</main>
 
         <footer className="border-t border-line px-6 py-4 text-center text-[11px] text-ink-muted">
-          {APP_NAME} · {TAGLINE} · {isDemoMode ? 'Demo engine persisted in this browser' : 'Connected to Supabase'}
+          {APP_NAME} · {TAGLINE} · Connected to Supabase
         </footer>
       </div>
-
-      <Dialog
-        open={resetOpen}
-        onOpenChange={setResetOpen}
-        title="Reset demo data?"
-        description="Restores the seeded snapshot and signs you out."
-        size="sm"
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setResetOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" loading={resetting} onClick={() => void doReset()}>
-              <RotateCcw /> Reset everything
-            </Button>
-          </>
-        }
-      >
-        <p className="text-sm leading-relaxed text-ink-soft">
-          Any users, villages, products, stock movements, orders, commissions and status changes you made in demo mode will be discarded. This only affects the demo data stored in this browser.
-        </p>
-      </Dialog>
     </div>
   );
 }

@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
+/* Defaults mirror packages/shared/src/brand.json; app/layout.tsx overrides at runtime from the same file. */
 @theme {
-  --color-agri-50: #f2f9f5;
-  --color-agri-100: #e7f4ec;
-  --color-agri-200: #cde7d6;
-  --color-agri-500: #2e9a62;
-  --color-agri-600: #1b7f4b;
-  --color-agri-700: #14603a;
-  --color-agri-900: #0e4429;
-  --color-cream: #faf7f0;
-  --color-cream-dark: #f3efe5;
-  --color-ink: #15271d;
-  --color-ink-soft: #3e5147;
-  --color-ink-muted: #73827a;
-  --color-line: #e5e8e2;
+  --color-agri-50: #ECF0DE;
+  --color-agri-100: #ECF0DE;
+  --color-agri-200: #D5DFC0;
+  --color-agri-500: #7A8B2F;
+  --color-agri-600: #5A6E25;
+  --color-agri-700: #3F4A22;
+  --color-agri-900: #2E3718;
+  --color-cream: #F8F4EA;
+  --color-cream-dark: #EFECE2;
+  --color-ink: #2F381B;
+  --color-ink-soft: #4F5938;
+  --color-ink-muted: #939A78;
+  --color-line: #E5E8D8;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 

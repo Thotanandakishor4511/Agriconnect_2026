@@ -24,7 +24,7 @@ import {
   type ReportId,
   type ReportRange,
 } from '@agriconnect/shared';
-import { api, isDemoMode } from '@/lib/api';
+import { api } from '@/lib/api';
 import { Badge, Button, Card, EmptyState, PageHeader, Select, Spinner } from '@/components/ui';
 import { downloadCsv } from '@/lib/utils';
 
@@ -32,7 +32,7 @@ const REPORTS: { id: ReportId; title: string; blurb: string; icon: LucideIcon; t
   { id: 'farmers', title: 'Farmer report', blurb: 'Registered farmers, mapping, crops and lifetime spend.', icon: Users, tint: 'bg-agri-100 text-agri-700' },
   { id: 'orders', title: 'Order report', blurb: 'Every order in the period with status and payment state.', icon: ShoppingCart, tint: 'bg-sky-50 text-sky-700' },
   { id: 'sales_by_product', title: 'Sales by product', blurb: 'Units sold, revenue and orders per product & pack.', icon: Sprout, tint: 'bg-lime-50 text-lime-700' },
-  { id: 'cp_performance', title: 'Channel partner performance', blurb: 'Farmers, orders, sales and commission per CP.', icon: Wallet, tint: 'bg-violet-50 text-violet-700' },
+  { id: 'channel_partner_performance', title: 'Channel Partner performance', blurb: 'Farmers, orders, sales and commission per Channel Partner.', icon: Wallet, tint: 'bg-violet-50 text-violet-700' },
   { id: 'agronomist_performance', title: 'Agronomist performance', blurb: 'Visits, queries, consultations and commission per agronomist.', icon: ClipboardList, tint: 'bg-amber-50 text-amber-700' },
   { id: 'field_activity', title: 'Field activity', blurb: 'Attendance, check-ins and visits by field staff.', icon: CalendarCheck, tint: 'bg-teal-50 text-teal-700' },
   { id: 'inventory', title: 'Inventory report', blurb: 'Available, reserved and stock value by pack with status.', icon: Boxes, tint: 'bg-orange-50 text-orange-700' },
@@ -51,7 +51,7 @@ export default function ReportsPage() {
 
   const report = useQuery({
     queryKey: ['reports', reportId, range],
-    queryFn: () => api.reports.get(reportId, range),
+    queryFn: () => api.reports.getReportResultById(reportId, range),
   });
 
   const meta = REPORTS.find((r) => r.id === reportId) ?? REPORTS[0];
@@ -123,7 +123,6 @@ export default function ReportsPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-extrabold text-ink">{data?.title ?? meta.title}</h2>
                 <Badge tone="green">{REPORT_RANGE_LABELS[range]}</Badge>
-                {isDemoMode ? <Badge tone="neutral">Demo data</Badge> : null}
               </div>
               <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-muted">{data?.description ?? meta.blurb}</p>
             </div>

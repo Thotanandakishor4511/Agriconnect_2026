@@ -14,7 +14,7 @@ import {
   type UserRow,
   type VillageRow,
 } from '@agriconnect/shared';
-import { api, isDemoMode } from '@/lib/api';
+import { api } from '@/lib/api';
 import { DataTable, type AdminColumn } from '@/components/data-table';
 import { Avatar, Badge, Button, Card, Checkbox, Dialog, Field, Input, PageHeader, Select, Tabs } from '@/components/ui';
 import { RolePill } from '@/components/badges';
@@ -29,7 +29,7 @@ export default function UsersPage() {
   const [villagesUser, setVillagesUser] = useState<UserRow | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
-  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUsers() });
+  const users = useQuery({ queryKey: ['users', 'admin'], queryFn: () => api.admin.listUserProfiles() });
   const villages = useQuery({ queryKey: ['villages', 'admin'], queryFn: () => api.locations.listVillages() });
 
   const all = users.data ?? [];
@@ -53,7 +53,7 @@ export default function UsersPage() {
   const toggleActive = async (u: UserRow) => {
     setTogglingId(u.id);
     try {
-      await api.admin.setUserActive(u.id, !u.is_active);
+      await api.admin.updateUserActiveStatusById(u.id, !u.is_active);
       toast.success(u.is_active ? `${u.full_name} deactivated` : `${u.full_name} reactivated`);
       await refresh();
     } catch (e) {
@@ -172,7 +172,7 @@ export default function UsersPage() {
     <div>
       <PageHeader
         title="Team & users"
-        description="Admins, channel partners, agronomists and farmers. Farmers self-register from the app; staff accounts are created here."
+        description="Admins, Channel Partners, agronomists and farmers. Farmers self-register from the app; staff accounts are created here."
         actions={
           <Button onClick={() => setCreateOpen(true)}>
             <UserPlus className="size-4" /> Add staff user
@@ -194,9 +194,7 @@ export default function UsersPage() {
             ]}
           />
           <span className="text-[11px] font-semibold text-ink-muted">
-            {isDemoMode
-              ? 'Demo password for new staff: Demo@123'
-              : 'New staff sign in with the email and initial password you set'}
+            New staff sign in with the email and initial password you set
           </span>
         </div>
         <DataTable
@@ -266,7 +264,7 @@ function UserFormDialog({
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [role, setRole] = useState<'channel_partner' | 'agronomist'>(user?.role === 'agronomist' ? 'agronomist' : 'channel_partner');
-  const [password, setPassword] = useState(isDemoMode ? 'Demo@123' : '');
+  const [password, setPassword] = useState('');
   const [villageIds, setVillageIds] = useState<string[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
@@ -303,7 +301,7 @@ function UserFormDialog({
       setErrors({});
       setBusy(true);
       try {
-        await api.admin.updateUser(user.id, { full_name: fullName.trim(), email: email.trim() || undefined, phone: phone.trim() });
+        await api.admin.updateUserProfileById(user.id, { full_name: fullName.trim(), email: email.trim() || undefined, phone: phone.trim() });
         toast.success('User updated');
         onSaved();
       } catch (e) {
@@ -324,7 +322,7 @@ function UserFormDialog({
     setErrors({});
     setBusy(true);
     try {
-      const created = await api.admin.createUser({
+      const created = await api.admin.createStaffUser({
         full_name: parsed.data.full_name,
         email: parsed.data.email,
         phone: parsed.data.phone,
@@ -353,7 +351,7 @@ function UserFormDialog({
       description={
         editing
           ? 'Update basic profile details. Villages for agronomists are managed separately.'
-          : 'Channel partners and agronomists can log in immediately with the email and password you set in Supabase Auth.'
+          : 'Channel Partners and agronomists can log in immediately with the email and password you set in Supabase Auth.'
       }
       size="lg"
       footer={
@@ -373,7 +371,7 @@ function UserFormDialog({
           <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Kavita Deshmukh" error={errors.full_name} autoFocus />
         </Field>
         <Field label="Work email" required error={errors.email}>
-          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isDemoMode ? 'name@agriconnect.demo' : 'name@example.com'} error={errors.email} />
+          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" error={errors.email} />
         </Field>
         <Field label="Mobile number" required error={errors.phone}>
           <Input value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))} placeholder="10-digit mobile" error={errors.phone} inputMode="numeric" />
@@ -420,7 +418,7 @@ function UserFormDialog({
                       <span className="font-bold text-ink">{v.name}</span>
                       <span className="block text-[11px] text-ink-muted">
                         {v.taluka}, {v.district}
-                        {v.channel_partner ? ` · CP: ${v.channel_partner.full_name}` : ''}
+                        {v.channel_partner ? ` · Channel Partner: ${v.channel_partner.full_name}` : ''}
                       </span>
                     </span>
                   }
@@ -434,7 +432,7 @@ function UserFormDialog({
       {!editing ? (
         <div className="mt-4 flex items-start gap-2 rounded-xl border border-line bg-cream/60 px-3 py-2.5 text-[12px] leading-relaxed text-ink-muted">
           <KeyRound className="mt-0.5 size-3.5 shrink-0 text-agri-600" />
-          New staff sign in on their mobile app with this email and password. Channel partners are auto-linked to farmers registering in their assigned villages.
+          New staff sign in on their mobile app with this email and password. Channel Partners are auto-linked to farmers registering in their assigned villages.
         </div>
       ) : null}
     </Dialog>
@@ -472,7 +470,7 @@ function AgronomistVillagesDialog({
     if (!user) return;
     setBusy(true);
     try {
-      await api.admin.setAgronomistVillages(user.id, selected);
+      await api.admin.assignVillagesToAgronomistById(user.id, selected);
       toast.success(`Villages updated for ${user.full_name}. Visit timetable regenerated.`);
       onSaved();
     } catch (e) {
@@ -521,7 +519,7 @@ function AgronomistVillagesDialog({
                   {!v.is_active ? <span className="ml-1.5 text-[10px] font-bold uppercase text-red-600">Inactive</span> : null}
                   <span className="block text-[11px] text-ink-muted">
                     {v.taluka}, {v.district} · {v.farmers_count} farmer{v.farmers_count === 1 ? '' : 's'}
-                    {v.channel_partner ? ` · CP: ${v.channel_partner.full_name}` : ''}
+                    {v.channel_partner ? ` · Channel Partner: ${v.channel_partner.full_name}` : ''}
                   </span>
                 </span>
               }
