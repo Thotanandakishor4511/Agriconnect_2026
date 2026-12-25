@@ -187,16 +187,76 @@ export function invalidateReferenceCache(
   }
 }
 
-/** Reads all profiles (short-lived cached shared reference data). */
+/**
+ * Runs an `.in(...)` query in bounded ID chunks so PostgREST URL query strings
+ * never exceed proxy/HTTP length limits at 100k+ scale.
+ */
+export async function fetchInChunks<T>(
+  ids: (string | null | undefined)[],
+  loader: (chunk: string[]) => Promise<T[]>,
+  chunkSize = 100,
+): Promise<T[]> {
+  const unique = Array.from(new Set(ids.filter((id): id is string => typeof id === 'string' && id.length > 0)));
+  if (!unique.length) return [];
+  if (unique.length <= chunkSize) return loader(unique);
+  const batches: string[][] = [];
+  for (let i = 0; i < unique.length; i += chunkSize) {
+    batches.push(unique.slice(i, i + chunkSize));
+  }
+  const results = await Promise.all(batches.map(loader));
+  return results.flat();
+}
+
+/**
+ * Fetches every page of a deterministic query using `.range()`, avoiding
+ * PostgREST's default 1,000-row cap on unpaginated reads.
+ */
+export async function fetchAllRows<T>(
+  buildPage: (from: number, to: number) => PromiseLike<Result<T[]>>,
+  pageSize = 1000,
+): Promise<T[]> {
+  const out: T[] = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const batch = await unwrap<T[]>(buildPage(offset, offset + pageSize - 1));
+    out.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+  return out;
+}
+
+/**
+ * Fetches only the requested profiles by id (chunked `.in('id', ...)`),
+ * avoiding full-table `profiles` scans during enrichment at 100k+ scale.
+ * Checks the short-lived full-profiles cache first if already populated.
+ */
+export async function fetchProfilesByIds(
+  sb: AgriSupabaseClient,
+  ids: (string | null | undefined)[],
+): Promise<Profile[]> {
+  const unique = Array.from(new Set(ids.filter((id): id is string => typeof id === 'string' && id.length > 0)));
+  if (!unique.length) return [];
+  const bag = cacheFor(sb);
+  const cached = bag.profiles as ReferenceCacheEntry<Profile[]> | undefined;
+  if (cached && cached.expiresAt > Date.now()) {
+    const all = await cached.promise;
+    const needed = new Set(unique);
+    return all.filter((p) => needed.has(p.id));
+  }
+  return fetchInChunks(unique, (chunk) =>
+    unwrap<Profile[]>(sb.from('profiles').select('*').in('id', chunk)),
+  );
+}
+
+/** Reads all profiles (short-lived cached shared reference data, auto-paged past 1,000 rows). */
 export async function fetchProfiles(sb: AgriSupabaseClient): Promise<Profile[]> {
   return cachedReference(sb, 'profiles', () =>
-    unwrap<Profile[]>(sb.from('profiles').select('*')),
+    fetchAllRows<Profile>((from, to) => sb.from('profiles').select('*').order('id').range(from, to)),
   );
 }
 
 /** Reads all villages ordered by name (short-lived cached shared reference data). */
 export async function fetchVillages(sb: AgriSupabaseClient): Promise<Village[]> {
   return cachedReference(sb, 'villages', () =>
-    unwrap<Village[]>(sb.from('villages').select('*').order('name')),
+    fetchAllRows<Village>((from, to) => sb.from('villages').select('*').order('name').range(from, to)),
   );
 }

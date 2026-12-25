@@ -14,7 +14,7 @@ import type {
   VisitSummaryView,
 } from '../../DatabaseTypes';
 import type { AgriSupabaseClient } from '../../SupabaseClient';
-import { fetchProfiles, fetchVillages, unwrap } from '../../SupabaseHelpers';
+import { fetchAllRows, fetchInChunks, fetchProfiles, fetchVillages, unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for report queries. Each method fetches only the rows (or SQL
@@ -25,7 +25,7 @@ export function createReportsRepository(sb: AgriSupabaseClient) {
   return {
     /** Reads all farmers. */
     async listFarmerRows(): Promise<Farmer[]> {
-      return unwrap<Farmer[]>(sb.from('farmers').select('*'));
+      return fetchAllRows<Farmer>((from, to) => sb.from('farmers').select('*').order('id').range(from, to));
     },
 
     /**
@@ -39,24 +39,27 @@ export function createReportsRepository(sb: AgriSupabaseClient) {
       let q = sb.from('orders').select('*').gte('created_at', startIso);
       if (options.statuses?.length) q = q.in('status', options.statuses);
       if (options.order) q = q.order('created_at', { ascending: options.order === 'asc' });
-      return unwrap<Order[]>(q);
+      else q = q.order('id');
+      return fetchAllRows<Order>((from, to) => q.range(from, to));
     },
 
     /** Reads the denormalised order report rows from the `order_summary` SQL view. */
     async listOrderSummaryViewRowsSince(startIso: string): Promise<OrderSummaryView[]> {
-      return unwrap<OrderSummaryView[]>(
+      return fetchAllRows<OrderSummaryView>((from, to) =>
         sb
           .from('order_summary')
           .select('*')
           .gte('created_at', startIso)
-          .order('created_at', { ascending: false }),
+          .order('created_at', { ascending: false })
+          .range(from, to),
       );
     },
 
     /** Reads order line items for the given order ids (empty list when no ids). */
     async listOrderItemRowsByOrderIds(orderIds: string[]): Promise<OrderItem[]> {
-      if (!orderIds.length) return [];
-      return unwrap<OrderItem[]>(sb.from('order_items').select('*').in('order_id', orderIds));
+      return fetchInChunks(orderIds, (chunk) =>
+        unwrap<OrderItem[]>(sb.from('order_items').select('*').in('order_id', chunk)),
+      );
     },
 
     /** Reads all product variants. */
@@ -101,13 +104,14 @@ export function createReportsRepository(sb: AgriSupabaseClient) {
     ): Promise<CommissionLedgerEntry[]> {
       let q = sb.from('commission_ledger').select('*').gte('created_at', startIso);
       if (options.order) q = q.order('created_at', { ascending: options.order === 'asc' });
-      return unwrap<CommissionLedgerEntry[]>(q);
+      else q = q.order('id');
+      return fetchAllRows<CommissionLedgerEntry>((from, to) => q.range(from, to));
     },
 
     /** Reads all agronomist-village assignment rows. */
     async listAgronomistVillageLinkRows(): Promise<{ agronomist_id: string; village_id: string }[]> {
-      return unwrap<{ agronomist_id: string; village_id: string }[]>(
-        sb.from('agronomist_villages').select('agronomist_id, village_id'),
+      return fetchAllRows<{ agronomist_id: string; village_id: string }>((from, to) =>
+        sb.from('agronomist_villages').select('agronomist_id, village_id').range(from, to),
       );
     },
 
@@ -116,21 +120,22 @@ export function createReportsRepository(sb: AgriSupabaseClient) {
      * view since a date key. Used by field activity and agronomist reports.
      */
     async listVisitSummaryViewRowsSince(startKey: string): Promise<VisitSummaryView[]> {
-      return unwrap<VisitSummaryView[]>(
+      return fetchAllRows<VisitSummaryView>((from, to) =>
         sb
           .from('visit_summary')
           .select(
             'report_id, profile_id, full_name, role, village_id, village_name, visit_date, farmers_contacted, new_registrations, orders_generated, product_discussions, feedback, issues, created_at',
           )
           .gte('visit_date', startKey)
-          .order('visit_date', { ascending: false }),
+          .order('visit_date', { ascending: false })
+          .range(from, to),
       );
     },
 
     /** Reads minimal query columns created since an ISO timestamp (for resolution counts). */
     async listQueryStatRowsCreatedSince(startIso: string): Promise<Pick<QueryRow, 'id' | 'status' | 'resolved_by' | 'created_at'>[]> {
-      return unwrap<Pick<QueryRow, 'id' | 'status' | 'resolved_by' | 'created_at'>[]>(
-        sb.from('queries').select('id, status, resolved_by, created_at').gte('created_at', startIso),
+      return fetchAllRows<Pick<QueryRow, 'id' | 'status' | 'resolved_by' | 'created_at'>>((from, to) =>
+        sb.from('queries').select('id, status, resolved_by, created_at').gte('created_at', startIso).order('id').range(from, to),
       );
     },
   };

@@ -5,7 +5,7 @@ import {
   type StockStatus,
 } from '@agriconnect/shared';
 import type { AgriSupabaseClient } from '../../SupabaseClient';
-import { applyRange, fetchProfiles, hasValidLimit, indexById, maybe, unwrap } from '../../SupabaseHelpers';
+import { applyRange, fetchInChunks, fetchProfilesByIds, hasValidLimit, indexById, maybe, unwrap } from '../../SupabaseHelpers';
 
 /** Ledger entry types that a manual stock adjustment can write. */
 export type StockAdjustType = 'received' | 'damaged' | 'adjustment';
@@ -84,26 +84,22 @@ export function createInventoryRepository(sb: AgriSupabaseClient) {
       );
       if (!rows.length) return [];
       const [profiles, variants, orders] = await Promise.all([
-        fetchProfiles(sb),
-        unwrap<{ id: string; product_id: string; pack_size: string }[]>(
-          sb
-            .from('product_variants')
-            .select('id, product_id, pack_size')
-            .in('id', Array.from(new Set(rows.map((r) => r.variant_id)))),
+        fetchProfilesByIds(sb, rows.map((r) => r.created_by)),
+        fetchInChunks(rows.map((r) => r.variant_id), (chunk) =>
+          unwrap<{ id: string; product_id: string; pack_size: string }[]>(
+            sb.from('product_variants').select('id, product_id, pack_size').in('id', chunk),
+          ),
         ),
-        rows.some((r) => r.order_id)
-          ? unwrap<Pick<Order, 'id' | 'order_no'>[]>(
-              sb
-                .from('orders')
-                .select('id, order_no')
-                .in('id', Array.from(new Set(rows.map((r) => r.order_id).filter((x): x is string => !!x)))),
-            )
-          : Promise.resolve([]),
+        fetchInChunks(rows.map((r) => r.order_id), (chunk) =>
+          unwrap<Pick<Order, 'id' | 'order_no'>[]>(
+            sb.from('orders').select('id, order_no').in('id', chunk),
+          ),
+        ),
       ]);
       const productIds = Array.from(new Set(variants.map((v) => v.product_id)));
-      const products = productIds.length
-        ? await unwrap<{ id: string; name: string }[]>(sb.from('products').select('id, name').in('id', productIds))
-        : [];
+      const products = await fetchInChunks(productIds, (chunk) =>
+        unwrap<{ id: string; name: string }[]>(sb.from('products').select('id, name').in('id', chunk)),
+      );
       const productMap = new Map(products.map((p) => [p.id, p.name]));
       const variantMap = indexById(variants);
       const orderMap = indexById(orders);

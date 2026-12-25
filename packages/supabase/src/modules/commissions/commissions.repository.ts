@@ -12,7 +12,7 @@ import {
   type ReportRange,
 } from '@agriconnect/shared';
 import type { AgriSupabaseClient } from '../../SupabaseClient';
-import { applyRange, fetchProfiles, indexById, unwrap } from '../../SupabaseHelpers';
+import { applyRange, fetchAllRows, fetchInChunks, fetchProfilesByIds, hasValidLimit, indexById, unwrap } from '../../SupabaseHelpers';
 
 /** Columns written when a commission rule is created or updated. */
 export type CommissionRuleWriteRow = Pick<
@@ -43,31 +43,31 @@ export function createCommissionsRepository(sb: AgriSupabaseClient) {
   /** Attaches order, item, partner and farmer names to commission ledger entries. */
   async function enrichCommissionLedgerEntries(entries: CommissionLedgerEntry[]): Promise<CommissionEntryView[]> {
     if (!entries.length) return [];
-    const [profiles, orders, items] = await Promise.all([
-      fetchProfiles(sb),
-      unwrap<Pick<Order, 'id' | 'order_no' | 'farmer_id' | 'created_at'>[]>(
-        sb
-          .from('orders')
-          .select('id, order_no, farmer_id, created_at')
-          .in('id', Array.from(new Set(entries.map((e) => e.order_id)))),
+    const [orders, items] = await Promise.all([
+      fetchInChunks(entries.map((e) => e.order_id), (chunk) =>
+        unwrap<Pick<Order, 'id' | 'order_no' | 'farmer_id' | 'created_at'>[]>(
+          sb.from('orders').select('id, order_no, farmer_id, created_at').in('id', chunk),
+        ),
       ),
-      unwrap<Pick<OrderItem, 'id' | 'product_name' | 'pack_size' | 'qty' | 'line_total'>[]>(
-        sb
-          .from('order_items')
-          .select('id, product_name, pack_size, qty, line_total')
-          .in('id', Array.from(new Set(entries.map((e) => e.order_item_id)))),
+      fetchInChunks(entries.map((e) => e.order_item_id), (chunk) =>
+        unwrap<Pick<OrderItem, 'id' | 'product_name' | 'pack_size' | 'qty' | 'line_total'>[]>(
+          sb.from('order_items').select('id, product_name, pack_size, qty, line_total').in('id', chunk),
+        ),
       ),
     ]);
     const orderMap = indexById(orders);
     const itemMap = indexById(items);
-    const profileMap = indexById(profiles);
-    const farmerIds = Array.from(new Set(orders.map((o) => o.farmer_id)));
-    const farmers = farmerIds.length
-      ? await unwrap<Pick<Farmer, 'id' | 'profile_id'>[]>(
-          sb.from('farmers').select('id, profile_id').in('id', farmerIds),
-        )
-      : [];
+    const farmers = await fetchInChunks(orders.map((o) => o.farmer_id), (chunk) =>
+      unwrap<Pick<Farmer, 'id' | 'profile_id'>[]>(
+        sb.from('farmers').select('id, profile_id').in('id', chunk),
+      ),
+    );
     const farmerProfile = new Map(farmers.map((f) => [f.id, f.profile_id]));
+    const profiles = await fetchProfilesByIds(sb, [
+      ...entries.map((e) => e.profile_id),
+      ...farmers.map((f) => f.profile_id),
+    ]);
+    const profileMap = indexById(profiles);
 
     return entries.map((e) => {
       const order = orderMap.get(e.order_id);
@@ -96,14 +96,13 @@ export function createCommissionsRepository(sb: AgriSupabaseClient) {
       profileId: string,
       range: ReportRange = 'yearly',
     ): Promise<CommissionSummary> {
-      const entries = await unwrap<CommissionLedgerEntry[]>(
-        sb
-          .from('commission_ledger')
-          .select('*')
-          .eq('profile_id', profileId)
-          .gte('created_at', rangeStart(range).toISOString())
-          .order('created_at', { ascending: false }),
-      );
+      const q = sb
+        .from('commission_ledger')
+        .select('*')
+        .eq('profile_id', profileId)
+        .gte('created_at', rangeStart(range).toISOString())
+        .order('created_at', { ascending: false });
+      const entries = await fetchAllRows<CommissionLedgerEntry>((from, to) => q.range(from, to));
       return summariseCommission(await enrichCommissionLedgerEntries(entries));
     },
 
@@ -124,8 +123,11 @@ export function createCommissionsRepository(sb: AgriSupabaseClient) {
       if (params.role) q = q.eq('role', params.role);
       if (params.fromIso) q = q.gte('created_at', params.fromIso);
       const ordered = q.order('created_at', { ascending: false });
-      if (!params.search?.trim()) return unwrap<CommissionLedgerEntry[]>(applyRange(ordered, params));
-      return unwrap<CommissionLedgerEntry[]>(ordered);
+      if (!params.search?.trim()) {
+        if (hasValidLimit(params.limit)) return unwrap<CommissionLedgerEntry[]>(applyRange(ordered, params));
+        return fetchAllRows<CommissionLedgerEntry>((from, to) => ordered.range(from, to));
+      }
+      return fetchAllRows<CommissionLedgerEntry>((from, to) => ordered.range(from, to));
     },
 
     /** Calls the SQL RPC that marks a commission ledger entry paid/pending. */

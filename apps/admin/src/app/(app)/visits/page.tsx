@@ -58,8 +58,8 @@ export default function VisitsPage() {
       const count = await api.visits.generateVisitTimetableByAgronomistId(genFor, 14);
       toast.success(count > 0 ? `${count} village visits scheduled for the next 14 days (1 village per day)` : 'The timetable is already up to date');
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['visits'] }),
-        queryClient.invalidateQueries({ queryKey: ['admin'] }),
+        queryClient.invalidateQueries({ queryKey: ['visits'], refetchType: 'active' }),
+        queryClient.invalidateQueries({ queryKey: ['admin'], refetchType: 'active' }),
       ]);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Could not generate the timetable');

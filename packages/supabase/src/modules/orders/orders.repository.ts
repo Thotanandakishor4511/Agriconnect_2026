@@ -7,7 +7,7 @@ import type {
   PlaceOrderInput,
 } from '@agriconnect/shared';
 import type { AgriSupabaseClient } from '../../SupabaseClient';
-import { applyRange, fetchProfiles, fetchVillages, indexById, maybe, unwrap } from '../../SupabaseHelpers';
+import { applyRange, fetchAllRows, fetchInChunks, fetchProfilesByIds, fetchVillages, hasValidLimit, indexById, maybe, unwrap } from '../../SupabaseHelpers';
 import type { OrderListParams, UpdateOrderStatusInput } from './orders.contract';
 
 /**
@@ -37,8 +37,11 @@ export function createOrdersRepository(sb: AgriSupabaseClient) {
       const ordered = q.order('created_at', { ascending: false });
       // Paginate in SQL when no joined-field text search is requested; searches
       // are filtered after enrichment so matching stays identical.
-      if (!params.search?.trim()) return unwrap<Order[]>(applyRange(ordered, params));
-      return unwrap<Order[]>(ordered);
+      if (!params.search?.trim()) {
+        if (hasValidLimit(params.limit)) return unwrap<Order[]>(applyRange(ordered, params));
+        return fetchAllRows<Order>((from, to) => ordered.range(from, to));
+      }
+      return fetchAllRows<Order>((from, to) => ordered.range(from, to));
     },
 
     /** Loads one raw order row by id (before names/items/history are attached). Returns null if missing. */
@@ -104,29 +107,48 @@ export function createOrdersRepository(sb: AgriSupabaseClient) {
     async enrichOrderRows(orders: Order[]): Promise<OrderWithRelations[]> {
       if (!orders.length) return [];
       const ids = orders.map((o) => o.id);
-      const [profiles, villages, items, history] = await Promise.all([
-        fetchProfiles(sb),
+      const farmerIds = Array.from(new Set(orders.map((o) => o.farmer_id)));
+      const [villages, items, history, farmers] = await Promise.all([
         fetchVillages(sb),
-        unwrap<OrderItem[]>(sb.from('order_items').select('*').in('order_id', ids)),
-        unwrap<OrderStatusHistory[]>(
-          sb.from('order_status_history').select('*').in('order_id', ids).order('created_at', { ascending: true }),
+        fetchInChunks(ids, (chunk) =>
+          unwrap<OrderItem[]>(sb.from('order_items').select('*').in('order_id', chunk)),
+        ),
+        fetchInChunks(ids, (chunk) =>
+          unwrap<OrderStatusHistory[]>(
+            sb.from('order_status_history').select('*').in('order_id', chunk).order('created_at', { ascending: true }),
+          ),
+        ),
+        fetchInChunks(farmerIds, (chunk) =>
+          unwrap<Pick<Farmer, 'id' | 'profile_id'>[]>(
+            sb.from('farmers').select('id, profile_id').in('id', chunk),
+          ),
+        ),
+      ]);
+      const farmerProfile = new Map(farmers.map((f) => [f.id, f.profile_id]));
+      const profileIds = [
+        ...farmers.map((f) => f.profile_id),
+        ...orders.map((o) => o.placed_by_profile_id),
+        ...orders.map((o) => o.channel_partner_id),
+        ...orders.map((o) => o.agronomist_id),
+      ];
+      const variantIds = Array.from(new Set(items.map((i) => i.variant_id)));
+      const [profiles, variants] = await Promise.all([
+        fetchProfilesByIds(sb, profileIds),
+        fetchInChunks(variantIds, (chunk) =>
+          unwrap<{ id: string; product_id: string }[]>(
+            sb.from('product_variants').select('id, product_id').in('id', chunk),
+          ),
         ),
       ]);
       const profileMap = indexById(profiles);
       const villageMap = indexById(villages);
 
-      const variantIds = Array.from(new Set(items.map((i) => i.variant_id)));
-      const variants = variantIds.length
-        ? await unwrap<{ id: string; product_id: string }[]>(
-            sb.from('product_variants').select('id, product_id').in('id', variantIds),
-          )
-        : [];
       const productIds = Array.from(new Set(variants.map((v) => v.product_id)));
-      const products = productIds.length
-        ? await unwrap<{ id: string; images: string[] }[]>(
-            sb.from('products').select('id, images').in('id', productIds),
-          )
-        : [];
+      const products = await fetchInChunks(productIds, (chunk) =>
+        unwrap<{ id: string; images: string[] }[]>(
+          sb.from('products').select('id, images').in('id', chunk),
+        ),
+      );
       const productMap = new Map(products.map((p) => [p.id, p]));
       const variantProduct = new Map(variants.map((v) => [v.id, v.product_id]));
 
@@ -145,11 +167,6 @@ export function createOrdersRepository(sb: AgriSupabaseClient) {
         list.push(h);
         historyByOrder.set(h.order_id, list);
       }
-
-      const farmers = await unwrap<Pick<Farmer, 'id' | 'profile_id'>[]>(
-        sb.from('farmers').select('id, profile_id').in('id', Array.from(new Set(orders.map((o) => o.farmer_id)))),
-      );
-      const farmerProfile = new Map(farmers.map((f) => [f.id, f.profile_id]));
 
       return orders.map((o) => {
         const fp = profileMap.get(farmerProfile.get(o.farmer_id) ?? '');

@@ -7,10 +7,15 @@ import { unwrap } from '../../SupabaseHelpers';
  */
 export function createNotificationsRepository(sb: AgriSupabaseClient) {
   return {
-    /** Reads a profile's notifications newest first. */
-    async listNotificationRowsByProfileId(profileId: string): Promise<AppNotification[]> {
+    /** Reads a profile's newest notifications (bounded for fast inbox & badge loading). */
+    async listNotificationRowsByProfileId(profileId: string, limit = 100): Promise<AppNotification[]> {
       return unwrap<AppNotification[]>(
-        sb.from('notifications').select('*').eq('profile_id', profileId).order('created_at', { ascending: false }),
+        sb
+          .from('notifications')
+          .select('*')
+          .eq('profile_id', profileId)
+          .order('created_at', { ascending: false })
+          .limit(limit),
       );
     },
 

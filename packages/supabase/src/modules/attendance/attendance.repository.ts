@@ -1,6 +1,6 @@
 import type { Attendance, AttendanceRow, Role } from '@agriconnect/shared';
 import type { AgriSupabaseClient } from '../../SupabaseClient';
-import { applyRange, fetchProfiles, indexById, maybe, unwrap } from '../../SupabaseHelpers';
+import { applyRange, fetchAllRows, fetchProfilesByIds, hasValidLimit, indexById, maybe, unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for attendance: daily rows plus the check-in / check-out RPCs.
@@ -57,13 +57,14 @@ export function createAttendanceRepository(sb: AgriSupabaseClient) {
       if (params.from) q = q.gte('date', params.from);
       if (params.to) q = q.lte('date', params.to);
       const ordered = q.order('date', { ascending: false }).order('check_in_at', { ascending: false });
-      return unwrap<Attendance[]>(applyRange(ordered, params));
+      if (hasValidLimit(params.limit)) return unwrap<Attendance[]>(applyRange(ordered, params));
+      return fetchAllRows<Attendance>((from, to) => ordered.range(from, to));
     },
 
     /** Attaches staff name and role to raw attendance rows for display. */
     async enrichAttendanceRowsWithProfile(rows: Attendance[]): Promise<AttendanceRow[]> {
       if (!rows.length) return [];
-      const profiles = await fetchProfiles(sb);
+      const profiles = await fetchProfilesByIds(sb, rows.map((r) => r.profile_id));
       const profileMap = indexById(profiles);
       return rows.map((a) => {
         const p = profileMap.get(a.profile_id);

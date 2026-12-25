@@ -26,8 +26,8 @@ export function useRefreshCropQueries() {
   return useCallback(
     () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['crops'] }),
-        queryClient.invalidateQueries({ queryKey: ['admin'] }),
+        queryClient.invalidateQueries({ queryKey: ['crops'], refetchType: 'active' }),
+        queryClient.invalidateQueries({ queryKey: ['admin'], refetchType: 'active' }),
       ]).then(() => undefined),
     [queryClient],
   );

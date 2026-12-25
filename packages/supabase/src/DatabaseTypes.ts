@@ -233,6 +233,10 @@ export interface Database {
         };
         Returns: Json;
       };
+      get_admin_dashboard_summary: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
     };
     // Postgres enum types mirroring the values used by tables above
     Enums: {

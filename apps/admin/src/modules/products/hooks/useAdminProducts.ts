@@ -10,12 +10,12 @@ import { api } from '@/lib/api';
  */
 function refreshProductQueries(queryClient: QueryClient) {
   return Promise.all([
-    queryClient.invalidateQueries({ queryKey: ['products'] }),
-    queryClient.invalidateQueries({ queryKey: ['categories'] }),
-    queryClient.invalidateQueries({ queryKey: ['brands'] }),
-    queryClient.invalidateQueries({ queryKey: ['inventory'] }),
-    queryClient.invalidateQueries({ queryKey: ['crops'] }),
-    queryClient.invalidateQueries({ queryKey: ['admin'] }),
+    queryClient.invalidateQueries({ queryKey: ['products'], refetchType: 'active' }),
+    queryClient.invalidateQueries({ queryKey: ['categories'], refetchType: 'active' }),
+    queryClient.invalidateQueries({ queryKey: ['brands'], refetchType: 'active' }),
+    queryClient.invalidateQueries({ queryKey: ['inventory'], refetchType: 'active' }),
+    queryClient.invalidateQueries({ queryKey: ['crops'], refetchType: 'active' }),
+    queryClient.invalidateQueries({ queryKey: ['admin'], refetchType: 'active' }),
   ]);
 }
 

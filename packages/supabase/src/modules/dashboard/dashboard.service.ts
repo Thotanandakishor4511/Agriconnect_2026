@@ -119,26 +119,30 @@ export function createDashboardService(
 
   /** Builds the channel partner dashboard with village, crop, idle-farmer and visit insights. */
   async function getChannelPartnerDashboardByProfileId(profileId: string): Promise<ChannelPartnerDashboardData> {
-    const [villages, rawFarmers, orders, profiles, crops, allFarmerCrops, commission, attendance, notifications] = await Promise.all([
+    const season = currentSeasonInfo();
+    const [villages, rawFarmers, orders, crops, commission, attendance, notifications] = await Promise.all([
       repo.listVillageRows(),
       repo.listFarmersByChannelPartnerId(profileId),
       repo.listOrdersByChannelPartnerId(profileId),
-      repo.listProfileRows(),
       repo.listCropIdNameRows(),
-      repo.listFarmerCropRows(),
       deps.commissions.getCommissionSummaryForProfileById(profileId, 'yearly'),
       repo.findAttendanceByProfileIdAndDate(profileId, toDateKey()),
       repo.listUnreadNotificationIdsByProfileId(profileId),
     ]);
     const myVillages = villages.filter((v) => v.assigned_channel_partner_id === profileId);
     const villageIds = myVillages.map((v) => v.id);
-    const farmers = await deps.farmers.enrichFarmerRows(rawFarmers);
+    const [farmers, seasonFarmerCrops] = await Promise.all([
+      deps.farmers.enrichFarmerRows(rawFarmers),
+      repo.listFarmerCropRowsForFarmersAndSeason(
+        rawFarmers.map((f) => f.id),
+        season.season,
+        season.year,
+      ),
+    ]);
     const activeFarmers = farmers.filter((f) => f.is_active && f.profile.is_active);
-    const profileMap = indexById(profiles);
     const cropMap = new Map(crops.map((c) => [c.id, c.name]));
     // Season start must match shared seasonStart(): getCurrentSeason() already
     // rolls the Rabi year back for Jan-Mar, so no extra year shift is needed here.
-    const season = currentSeasonInfo();
     const seasonStartDate = seasonStart();
 
     const idle: ChannelPartnerFarmerInsight[] = [];
@@ -174,8 +178,8 @@ export function createDashboardService(
     const cropCounts = new Map<string, number>();
     for (const f of activeFarmers) {
       const names = new Set(
-        allFarmerCrops
-          .filter((fc) => fc.farmer_id === f.id && fc.season === season.season && fc.year === season.year)
+        seasonFarmerCrops
+          .filter((fc) => fc.farmer_id === f.id)
           .map((fc) => cropMap.get(fc.crop_id))
           .filter((n): n is string => !!n),
       );
@@ -212,27 +216,28 @@ export function createDashboardService(
   /** Builds the agronomist dashboard with supervised villages, Channel Partners, visits and queries. */
   async function getAgronomistDashboardByProfileId(profileId: string): Promise<AgronomistDashboardData> {
     const today = toDateKey();
-    const [links, villages, profiles, farmers, orders, schedules, rawQueries, commission, attendance, notifications] = await Promise.all([
+    const [links, villages, schedules, rawQueries, commission, attendance, notifications] = await Promise.all([
       repo.listVillageIdsByAgronomistId(profileId),
       repo.listVillageRows(),
-      repo.listProfileRows(),
-      repo.listFarmerRows(),
-      repo.listOrderRows(),
       repo.listVisitSchedulesByProfileId(profileId),
-      repo.listOpenQueryRows(),
+      repo.listOpenQueryRows(10),
       deps.commissions.getCommissionSummaryForProfileById(profileId, 'yearly'),
       repo.findAttendanceByProfileIdAndDate(profileId, today),
       repo.listUnreadNotificationIdsByProfileId(profileId),
     ]);
     const villageIds = links;
-    const profileMap = indexById(profiles);
-    const villageRows = villages
-      .filter((v) => villageIds.includes(v.id))
-      .map((v) => ({
-        ...v,
-        channel_partner: v.assigned_channel_partner_id ? profileMap.get(v.assigned_channel_partner_id) ?? null : null,
-        farmers: farmers.filter((f) => f.village_id === v.id && f.is_active).length,
-      }));
+    const assignedVillages = villages.filter((v) => villageIds.includes(v.id));
+    const [farmers, villageOrders, cpProfiles] = await Promise.all([
+      repo.listFarmersByVillageIds(villageIds),
+      repo.listOrdersByVillageIds(villageIds),
+      repo.listProfileRowsByIds(assignedVillages.map((v) => v.assigned_channel_partner_id)),
+    ]);
+    const profileMap = indexById(cpProfiles);
+    const villageRows = assignedVillages.map((v) => ({
+      ...v,
+      channel_partner: v.assigned_channel_partner_id ? profileMap.get(v.assigned_channel_partner_id) ?? null : null,
+      farmers: farmers.filter((f) => f.village_id === v.id && f.is_active).length,
+    }));
 
     const cpMap = new Map<string, { profile: Profile; villages: string[]; farmers: number; orders: number }>();
     for (const v of villageRows) {
@@ -242,11 +247,10 @@ export function createDashboardService(
       const entry = cpMap.get(channelPartnerId) ?? { profile: cpProfile, villages: [], farmers: 0, orders: 0 };
       entry.villages.push(v.name);
       entry.farmers += v.farmers;
-      entry.orders += orders.filter((o) => o.village_id === v.id).length;
+      entry.orders += villageOrders.filter((o) => o.village_id === v.id).length;
       cpMap.set(channelPartnerId, entry);
     }
 
-    const villageOrders = orders.filter((o) => (o.village_id ? villageIds.includes(o.village_id) : false));
     const todayScheduleRaw = schedules.find((s) => s.scheduled_date === today) ?? null;
     const [todaySchedule] = todayScheduleRaw ? await deps.visits.enrichVisitScheduleRows([todayScheduleRaw]) : [null];
     const openQueries = await deps.queries.enrichQueryRows(rawQueries);
@@ -270,6 +274,34 @@ export function createDashboardService(
 
   /** Builds the branch admin dashboard: KPIs, sales charts, stock alerts, pending work. */
   async function getAdminDashboard(): Promise<AdminDashboardData> {
+    const rpcSummary = await repo.getAdminDashboardSummaryViaRpc();
+    if (rpcSummary) {
+      const [inventory, recentOrderRows, rawQueries, rawConsultations] = await Promise.all([
+        deps.inventory.listInventoryStatusRows(),
+        repo.listOrderRows(6),
+        repo.listOpenQueryRows(5),
+        repo.listPendingConsultationRows(5),
+      ]);
+      const [recentOrders, pendingQueries, upcomingConsultations] = await Promise.all([
+        deps.orders.enrichOrderRows(recentOrderRows),
+        deps.queries.enrichQueryRows(rawQueries),
+        deps.consultations.enrichConsultationRows(rawConsultations),
+      ]);
+      return {
+        kpis: rpcSummary.kpis,
+        orders_by_status: rpcSummary.orders_by_status ?? [],
+        sales_by_month: rpcSummary.sales_by_month ?? [],
+        sales_by_category: rpcSummary.sales_by_category ?? [],
+        sales_by_source: rpcSummary.sales_by_source ?? [],
+        top_products: rpcSummary.top_products ?? [],
+        low_stock: inventory.filter((i) => i.stock_status !== 'in_stock' && i.is_active).slice(0, 6),
+        recent_orders: recentOrders,
+        pending_queries: pendingQueries,
+        upcoming_consultations: upcomingConsultations,
+        today_attendance: rpcSummary.today_attendance,
+      };
+    }
+
     const today = toDateKey();
     const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
     const [

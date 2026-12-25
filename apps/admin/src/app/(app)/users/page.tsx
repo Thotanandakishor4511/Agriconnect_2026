@@ -43,10 +43,10 @@ export default function UsersPage() {
 
   const refresh = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['users'] }),
-      queryClient.invalidateQueries({ queryKey: ['villages'] }),
-      queryClient.invalidateQueries({ queryKey: ['admin'] }),
-      queryClient.invalidateQueries({ queryKey: ['reports'] }),
+      queryClient.invalidateQueries({ queryKey: ['users'], refetchType: 'active' }),
+      queryClient.invalidateQueries({ queryKey: ['villages'], refetchType: 'active' }),
+      queryClient.invalidateQueries({ queryKey: ['admin'], refetchType: 'active' }),
+      queryClient.invalidateQueries({ queryKey: ['reports'], refetchType: 'active' }),
     ]);
   };
 

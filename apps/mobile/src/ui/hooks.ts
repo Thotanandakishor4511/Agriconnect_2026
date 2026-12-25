@@ -117,18 +117,31 @@ export const useUsers = (role?: Role) => useAuthedQuery(['users', role ?? 'all']
 /* ─────────────────────────── Mutations ─────────────────────────── */
 
 /**
- * Runs an API mutation and invalidates every cached query on success so all
- * dashboards/lists reflect stock, commission and order changes immediately.
+ * Runs an API mutation and invalidates active cached queries on success so
+ * visible dashboards/lists reflect stock, commission and order changes immediately
+ * while marking inactive queries stale until their next mount.
  */
 export function useApiMutation<TVars, TData = void>(
   fn: (vars: TVars) => Promise<TData>,
-  options?: { onSuccess?: (data: TData, vars: TVars) => void | Promise<void>; invalidate?: boolean },
+  options?: {
+    onSuccess?: (data: TData, vars: TVars) => void | Promise<void>;
+    invalidate?: boolean;
+    invalidateKeys?: QueryKey[];
+  },
 ) {
   const qc = useQueryClient();
   return useMutation<TData, Error, TVars>({
     mutationFn: fn,
     onSuccess: async (data, vars) => {
-      if (options?.invalidate !== false) await qc.invalidateQueries();
+      if (options?.invalidate !== false) {
+        if (options?.invalidateKeys?.length) {
+          await Promise.all(
+            options.invalidateKeys.map((queryKey) => qc.invalidateQueries({ queryKey, refetchType: 'active' })),
+          );
+        } else {
+          await qc.invalidateQueries({ refetchType: 'active' });
+        }
+      }
       await options?.onSuccess?.(data, vars);
     },
   });
@@ -139,7 +152,16 @@ export function useMarkAllNotificationsRead(profileId: string | undefined) {
   return useMutation<void, Error, void>({
     mutationFn: () => getApi().notifications.markNotificationsReadByProfileId(profileId as string),
     onSuccess: async () => {
-      await qc.invalidateQueries();
+      if (profileId) {
+        await Promise.all([
+          qc.invalidateQueries({ queryKey: ['notifications', profileId], refetchType: 'active' }),
+          qc.invalidateQueries({ queryKey: ['farmer-dashboard', profileId], refetchType: 'active' }),
+          qc.invalidateQueries({ queryKey: ['channel-partner-dashboard', profileId], refetchType: 'active' }),
+          qc.invalidateQueries({ queryKey: ['agronomist-dashboard', profileId], refetchType: 'active' }),
+        ]);
+      } else {
+        await qc.invalidateQueries({ queryKey: ['notifications'], refetchType: 'active' });
+      }
     },
   });
 }
@@ -159,13 +181,13 @@ export function useDebounced<T>(value: T, delay = 300): T {
   return debounced;
 }
 
-/** Triggers a callback on pull-to-refresh by awaiting all active refetches. */
+/** Triggers a callback on pull-to-refresh by awaiting active refetches. */
 export function useRefresh(): { refreshing: boolean; onRefresh: () => void } {
   const qc = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   const onRefresh = () => {
     setRefreshing(true);
-    qc.invalidateQueries()
+    qc.invalidateQueries({ refetchType: 'active' })
       .catch(() => undefined)
       .finally(() => setRefreshing(false));
   };

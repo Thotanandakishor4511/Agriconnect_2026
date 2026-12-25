@@ -61,9 +61,9 @@ export default function ConsultationsPage() {
 
   const refresh = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['consultations'] }),
-      queryClient.invalidateQueries({ queryKey: ['admin'] }),
-      queryClient.invalidateQueries({ queryKey: ['reports'] }),
+      queryClient.invalidateQueries({ queryKey: ['consultations'], refetchType: 'active' }),
+      queryClient.invalidateQueries({ queryKey: ['admin'], refetchType: 'active' }),
+      queryClient.invalidateQueries({ queryKey: ['reports'], refetchType: 'active' }),
     ]);
   };
 

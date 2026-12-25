@@ -6,7 +6,7 @@ import type {
   VisitScheduleRow,
 } from '@agriconnect/shared';
 import type { AgriSupabaseClient } from '../../SupabaseClient';
-import { applyRange, fetchProfiles, fetchVillages, indexById, maybe, unwrap } from '../../SupabaseHelpers';
+import { applyRange, fetchAllRows, fetchInChunks, fetchProfilesByIds, fetchVillages, hasValidLimit, indexById, maybe, unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for field visits: visit schedules, completed visit reports and
@@ -18,10 +18,14 @@ export function createVisitsRepository(sb: AgriSupabaseClient) {
     async listVisitScheduleRows(params: { profileId?: string; villageIds?: string[]; from?: string; to?: string }): Promise<VisitSchedule[]> {
       let q = sb.from('visit_schedules').select('*');
       if (params.profileId) q = q.eq('profile_id', params.profileId);
-      if (params.villageIds) q = q.in('village_id', params.villageIds);
+      if (params.villageIds) {
+        if (!params.villageIds.length) return [];
+        q = q.in('village_id', params.villageIds);
+      }
       if (params.from) q = q.gte('scheduled_date', params.from);
       if (params.to) q = q.lte('scheduled_date', params.to);
-      return unwrap<VisitSchedule[]>(q.order('scheduled_date', { ascending: true }));
+      const ordered = q.order('scheduled_date', { ascending: true });
+      return fetchAllRows<VisitSchedule>((from, to) => ordered.range(from, to));
     },
 
     /** Loads one visit schedule by id; returns null when missing. */
@@ -52,7 +56,8 @@ export function createVisitsRepository(sb: AgriSupabaseClient) {
       if (params.villageIds) q = q.in('village_id', params.villageIds);
       if (params.fromDate) q = q.gte('visit_date', params.fromDate);
       const ordered = q.order('visit_date', { ascending: false }).order('created_at', { ascending: false });
-      return unwrap<VisitReport[]>(applyRange(ordered, params));
+      if (hasValidLimit(params.limit)) return unwrap<VisitReport[]>(applyRange(ordered, params));
+      return fetchAllRows<VisitReport>((from, to) => ordered.range(from, to));
     },
 
     /** Calls the SQL RPC that generates a visit timetable for an agronomist. */
@@ -66,7 +71,10 @@ export function createVisitsRepository(sb: AgriSupabaseClient) {
     /** Attaches village and staff names/roles to raw visit report rows for display. */
     async enrichVisitReportRows(reports: VisitReport[]): Promise<VisitReportRow[]> {
       if (!reports.length) return [];
-      const [profiles, villages] = await Promise.all([fetchProfiles(sb), fetchVillages(sb)]);
+      const [profiles, villages] = await Promise.all([
+        fetchProfilesByIds(sb, reports.map((r) => r.profile_id)),
+        fetchVillages(sb),
+      ]);
       const profileMap = indexById(profiles);
       const villageMap = indexById(villages);
       return reports.map((r) => {
@@ -83,15 +91,26 @@ export function createVisitsRepository(sb: AgriSupabaseClient) {
     /** Attaches village, staff role and whether a report exists to raw visit schedule rows. */
     async enrichVisitScheduleRows(schedules: VisitSchedule[]): Promise<VisitScheduleRow[]> {
       if (!schedules.length) return [];
+      const dates = schedules.map((s) => s.scheduled_date).sort();
+      const minDate = dates[0];
+      const maxDate = dates[dates.length - 1];
       const [profiles, villages, reports] = await Promise.all([
-        fetchProfiles(sb),
+        fetchProfilesByIds(sb, schedules.map((s) => s.profile_id)),
         fetchVillages(sb),
-        unwrap<Pick<VisitReport, 'profile_id' | 'village_id' | 'visit_date'>[]>(
-          sb.from('visit_reports').select('profile_id, village_id, visit_date'),
+        fetchInChunks(schedules.map((s) => s.profile_id), (chunk) =>
+          unwrap<Pick<VisitReport, 'profile_id' | 'village_id' | 'visit_date'>[]>(
+            sb
+              .from('visit_reports')
+              .select('profile_id, village_id, visit_date')
+              .in('profile_id', chunk)
+              .gte('visit_date', minDate)
+              .lte('visit_date', maxDate),
+          ),
         ),
       ]);
       const profileMap = indexById(profiles);
       const villageMap = indexById(villages);
+      const reportKeys = new Set(reports.map((r) => `${r.profile_id}|${r.village_id}|${r.visit_date}`));
       return schedules.map((s) => {
         const profile = profileMap.get(s.profile_id);
         return {
@@ -99,9 +118,7 @@ export function createVisitsRepository(sb: AgriSupabaseClient) {
           village: s.village_id ? villageMap.get(s.village_id) ?? null : null,
           profile_name: profile?.full_name ?? 'Unknown',
           role: (profile?.role ?? 'agronomist') as Role,
-          has_report: reports.some(
-            (r) => r.profile_id === s.profile_id && r.village_id === s.village_id && r.visit_date === s.scheduled_date,
-          ),
+          has_report: reportKeys.has(`${s.profile_id}|${s.village_id}|${s.scheduled_date}`),
         };
       });
     },

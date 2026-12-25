@@ -1,6 +1,6 @@
 import type { Consultation, ConsultationRow, Farmer } from '@agriconnect/shared';
 import type { AgriSupabaseClient } from '../../SupabaseClient';
-import { applyRange, fetchProfiles, fetchVillages, indexById, maybe, unwrap } from '../../SupabaseHelpers';
+import { applyRange, fetchAllRows, fetchInChunks, fetchProfilesByIds, fetchVillages, hasValidLimit, indexById, maybe, unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for consultation requests: listing, farmer/agronomist lookups,
@@ -11,8 +11,11 @@ export function createConsultationsRepository(sb: AgriSupabaseClient) {
     /** Reads consultations newest first; applies SQL pagination when no search is present. */
     async listConsultationRows(params: { search?: string; limit?: number; offset?: number } = {}): Promise<Consultation[]> {
       const ordered = sb.from('consultations').select('*').order('created_at', { ascending: false });
-      if (!params.search?.trim()) return unwrap<Consultation[]>(applyRange(ordered, params));
-      return unwrap<Consultation[]>(ordered);
+      if (!params.search?.trim()) {
+        if (hasValidLimit(params.limit)) return unwrap<Consultation[]>(applyRange(ordered, params));
+        return fetchAllRows<Consultation>((from, to) => ordered.range(from, to));
+      }
+      return fetchAllRows<Consultation>((from, to) => ordered.range(from, to));
     },
 
     /** Loads the farmer id + profile id needed to validate a new consultation request. */
@@ -52,15 +55,17 @@ export function createConsultationsRepository(sb: AgriSupabaseClient) {
     /** Attaches farmer, village and assigned-agronomist names to raw consultation rows. */
     async enrichConsultationRows(consultations: Consultation[]): Promise<ConsultationRow[]> {
       if (!consultations.length) return [];
-      const [profiles, villages, farmers] = await Promise.all([
-        fetchProfiles(sb),
+      const [villages, farmers] = await Promise.all([
         fetchVillages(sb),
-        unwrap<Pick<Farmer, 'id' | 'profile_id' | 'village_id'>[]>(
-          sb
-            .from('farmers')
-            .select('id, profile_id, village_id')
-            .in('id', Array.from(new Set(consultations.map((c) => c.farmer_id)))),
+        fetchInChunks(consultations.map((c) => c.farmer_id), (chunk) =>
+          unwrap<Pick<Farmer, 'id' | 'profile_id' | 'village_id'>[]>(
+            sb.from('farmers').select('id, profile_id, village_id').in('id', chunk),
+          ),
         ),
+      ]);
+      const profiles = await fetchProfilesByIds(sb, [
+        ...farmers.map((f) => f.profile_id),
+        ...consultations.map((c) => c.assigned_agronomist_id),
       ]);
       const profileMap = indexById(profiles);
       const villageMap = indexById(villages);

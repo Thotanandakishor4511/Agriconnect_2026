@@ -6,7 +6,10 @@ import {
 } from '@agriconnect/shared';
 import {
   applyRange,
+  fetchAllRows,
+  fetchInChunks,
   fetchProfiles,
+  fetchProfilesByIds,
   fetchVillages,
   hasValidLimit,
   invalidateReferenceCache,
@@ -23,6 +26,7 @@ type QueryCall = {
   table: string;
   range?: [number, number];
   limit?: number;
+  inFilter?: { column: string; values: unknown[] };
   searchSkippedRange?: boolean;
 };
 
@@ -61,6 +65,7 @@ function createFakeClient(tables: TableData) {
         },
         /** Filters rows to a set of column values. */
         in(column: string, values: unknown[]) {
+          call.inFilter = { column, values: [...values] };
           rows = rows.filter((row) => values.includes(row[column]));
           return chain;
         },
@@ -171,7 +176,7 @@ test('queries repository pushes pagination to SQL only without a text search', a
   assert.deepEqual(calls[0].range, [1, 2]);
 
   await repo.listQueryRows({ search: 'alpha', limit: 2, offset: 1 });
-  assert.equal(calls[1].range, undefined);
+  assert.deepEqual(calls[1].range, [0, 999]);
 });
 
 test('queries service paginates both SQL-paginated and joined-search results', async () => {
@@ -206,7 +211,7 @@ test('queries service paginates both SQL-paginated and joined-search results', a
   assert.deepEqual(offsetOnly.map((q) => q.id), ['q2', 'q3']);
 
   const lastSearchCall = calls.filter((c) => c.table === 'queries').at(-1);
-  assert.equal(lastSearchCall?.range, undefined);
+  assert.deepEqual(lastSearchCall?.range, [0, 999]);
 });
 
 test('reports service maps view-backed order, inventory and field activity rows', async () => {
@@ -291,4 +296,59 @@ test('reports service maps view-backed order, inventory and field activity rows'
   assert.equal(visits.rows[0].village, 'Rampur');
   assert.equal(visits.rows[0].issues, 'None');
   assert.ok(calls.some((c) => c.table === 'visit_summary'));
+});
+
+test('fetchInChunks splits large ID lists into <=100-item chunks and skips empty lists', async () => {
+  const { client, calls } = createFakeClient({
+    order_items: Array.from({ length: 235 }, (_, i) => ({
+      id: `item-${i}`,
+      order_id: `ord-${i}`,
+    })),
+  });
+
+  const empty = await fetchInChunks([], async () => []);
+  assert.deepEqual(empty, []);
+  assert.equal(calls.length, 0);
+
+  const ids = Array.from({ length: 235 }, (_, i) => `ord-${i}`);
+  const rows = await fetchInChunks(ids, async (chunk) => {
+    const res = await client.from('order_items').select('*').in('order_id', chunk);
+    return res.data ?? [];
+  });
+
+  assert.equal(rows.length, 235);
+  assert.equal(calls.length, 3);
+  assert.equal(calls[0].inFilter?.values.length, 100);
+  assert.equal(calls[1].inFilter?.values.length, 100);
+  assert.equal(calls[2].inFilter?.values.length, 35);
+});
+
+test('fetchAllRows pages past the 1,000-row PostgREST cap automatically', async () => {
+  const { client, calls } = createFakeClient({
+    orders: Array.from({ length: 1250 }, (_, i) => ({ id: `ord-${i}` })),
+  });
+
+  const rows = await fetchAllRows((from, to) =>
+    client.from('orders').select('*').range(from, to),
+  );
+
+  assert.equal(rows.length, 1250);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0].range, [0, 999]);
+  assert.deepEqual(calls[1].range, [1000, 1999]);
+});
+
+test('fetchProfilesByIds fetches only referenced profile IDs in deduplicated chunks', async () => {
+  const { client, calls } = createFakeClient({
+    profiles: [
+      { id: 'p1', full_name: 'Asha', phone: '111', role: 'farmer', is_active: true },
+      { id: 'p2', full_name: 'Bala', phone: '222', role: 'farmer', is_active: true },
+      { id: 'p3', full_name: 'Chitra', phone: '333', role: 'agronomist', is_active: true },
+    ],
+  });
+
+  const rows = await fetchProfilesByIds(client, ['p1', 'p3', 'p1', null, undefined]);
+  assert.deepEqual(rows.map((p) => p.id).sort(), ['p1', 'p3']);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].inFilter?.values, ['p1', 'p3']);
 });

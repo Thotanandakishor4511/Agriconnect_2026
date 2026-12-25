@@ -13,7 +13,7 @@ import {
   type Season,
 } from '@agriconnect/shared';
 import type { AgriSupabaseClient } from '../../SupabaseClient';
-import { fetchProfiles, fetchVillages, indexById, invokeEdge, invalidateReferenceCache, maybe, unwrap } from '../../SupabaseHelpers';
+import { fetchAllRows, fetchInChunks, fetchProfilesByIds, fetchVillages, indexById, invokeEdge, invalidateReferenceCache, maybe, unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for farmers.
@@ -49,7 +49,7 @@ export function createFarmersRepository(sb: AgriSupabaseClient) {
         q = q.in('village_id', villageIds);
       }
       if (!params.includeInactive) q = q.eq('is_active', true);
-      return unwrap<Farmer[]>(q);
+      return fetchAllRows<Farmer>((from, to) => q.order('created_at', { ascending: false }).range(from, to));
     },
 
     /** Returns the village ids assigned to one agronomist (from `agronomist_villages`). */
@@ -193,23 +193,36 @@ export function createFarmersRepository(sb: AgriSupabaseClient) {
     async enrichFarmerRows(farmers: Farmer[]): Promise<FarmerListItem[]> {
       if (!farmers.length) return [];
       const farmerIds = farmers.map((f) => f.id);
-      const [profiles, villages, orders, crops, agroLinks, allCrops] = await Promise.all([
-        fetchProfiles(sb),
+      const farmerVillageIds = Array.from(new Set(farmers.map((f) => f.village_id)));
+      const [villages, orders, crops, agroLinks, allCrops] = await Promise.all([
         fetchVillages(sb),
-        unwrap<Pick<Order, 'id' | 'farmer_id' | 'channel_partner_id' | 'status' | 'total' | 'created_at'>[]>(
-          sb
-            .from('orders')
-            .select('id, farmer_id, channel_partner_id, status, total, created_at')
-            .in('farmer_id', farmerIds),
+        fetchInChunks(farmerIds, (chunk) =>
+          unwrap<Pick<Order, 'id' | 'farmer_id' | 'channel_partner_id' | 'status' | 'total' | 'created_at'>[]>(
+            sb
+              .from('orders')
+              .select('id, farmer_id, channel_partner_id, status, total, created_at')
+              .in('farmer_id', chunk),
+          ),
         ),
-        unwrap<FarmerCrop[]>(sb.from('farmer_crops').select('*').in('farmer_id', farmerIds)),
-        unwrap<{ agronomist_id: string; village_id: string }[]>(
-          sb.from('agronomist_villages').select('agronomist_id, village_id'),
+        fetchInChunks(farmerIds, (chunk) =>
+          unwrap<FarmerCrop[]>(sb.from('farmer_crops').select('*').in('farmer_id', chunk)),
+        ),
+        fetchInChunks(farmerVillageIds, (chunk) =>
+          unwrap<{ agronomist_id: string; village_id: string }[]>(
+            sb.from('agronomist_villages').select('agronomist_id, village_id').in('village_id', chunk),
+          ),
         ),
         unwrap<{ id: string; name: string }[]>(sb.from('crops').select('id, name')),
       ]);
-      const profileMap = indexById(profiles);
       const villageMap = indexById(villages);
+      const profileIds: (string | null | undefined)[] = [
+        ...farmers.map((f) => f.profile_id),
+        ...farmers.map((f) => f.channel_partner_id),
+        ...farmers.map((f) => villageMap.get(f.village_id)?.assigned_channel_partner_id),
+        ...agroLinks.map((av) => av.agronomist_id),
+      ];
+      const profiles = await fetchProfilesByIds(sb, profileIds);
+      const profileMap = indexById(profiles);
       const cropMap = new Map(allCrops.map((c) => [c.id, c.name]));
       const start = seasonStart();
 

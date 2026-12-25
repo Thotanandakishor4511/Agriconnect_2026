@@ -65,9 +65,9 @@ export default function CommissionsPage() {
 
   const refresh = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['commissions'] }),
-      queryClient.invalidateQueries({ queryKey: ['admin'] }),
-      queryClient.invalidateQueries({ queryKey: ['reports'] }),
+      queryClient.invalidateQueries({ queryKey: ['commissions'], refetchType: 'active' }),
+      queryClient.invalidateQueries({ queryKey: ['admin'], refetchType: 'active' }),
+      queryClient.invalidateQueries({ queryKey: ['reports'], refetchType: 'active' }),
     ]);
   };
 

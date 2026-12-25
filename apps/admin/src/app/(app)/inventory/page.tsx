@@ -53,10 +53,10 @@ export default function InventoryPage() {
 
   const refresh = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['inventory'] }),
-      queryClient.invalidateQueries({ queryKey: ['admin'] }),
-      queryClient.invalidateQueries({ queryKey: ['reports'] }),
-      queryClient.invalidateQueries({ queryKey: ['products'] }),
+      queryClient.invalidateQueries({ queryKey: ['inventory'], refetchType: 'active' }),
+      queryClient.invalidateQueries({ queryKey: ['admin'], refetchType: 'active' }),
+      queryClient.invalidateQueries({ queryKey: ['reports'], refetchType: 'active' }),
+      queryClient.invalidateQueries({ queryKey: ['products'], refetchType: 'active' }),
     ]);
   };
 

@@ -1,6 +1,6 @@
 import type { AdminUserInput, Farmer, Profile } from '@agriconnect/shared';
 import type { AgriSupabaseClient } from '../../SupabaseClient';
-import { fetchProfiles, fetchVillages, invokeEdge, invalidateReferenceCache, maybe, unwrap } from '../../SupabaseHelpers';
+import { fetchAllRows, fetchProfiles, fetchVillages, invokeEdge, invalidateReferenceCache, maybe, unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for admin user management: profile/village/farmer reads, the
@@ -20,14 +20,14 @@ export function createUsersRepository(sb: AgriSupabaseClient) {
 
     /** Reads agronomist-village assignment rows. */
     async listAgronomistVillageLinkRows(): Promise<{ agronomist_id: string; village_id: string }[]> {
-      return unwrap<{ agronomist_id: string; village_id: string }[]>(
-        sb.from('agronomist_villages').select('agronomist_id, village_id'),
+      return fetchAllRows<{ agronomist_id: string; village_id: string }>((from, to) =>
+        sb.from('agronomist_villages').select('agronomist_id, village_id').range(from, to),
       );
     },
 
     /** Reads every farmer row (used for farmer-specific user metadata). */
     async listFarmerRows(): Promise<Farmer[]> {
-      return unwrap<Farmer[]>(sb.from('farmers').select('*'));
+      return fetchAllRows<Farmer>((from, to) => sb.from('farmers').select('*').order('id').range(from, to));
     },
 
     /** Creates a staff/farmer login + profile through the `admin-users` Edge Function. */

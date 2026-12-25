@@ -11,10 +11,10 @@ import { api } from '@/lib/api';
  */
 function refreshFarmerQueries(queryClient: QueryClient) {
   return Promise.all([
-    queryClient.invalidateQueries({ queryKey: ['farmers'] }),
-    queryClient.invalidateQueries({ queryKey: ['admin'] }),
-    queryClient.invalidateQueries({ queryKey: ['villages'] }),
-    queryClient.invalidateQueries({ queryKey: ['reports'] }),
+    queryClient.invalidateQueries({ queryKey: ['farmers'], refetchType: 'active' }),
+    queryClient.invalidateQueries({ queryKey: ['admin'], refetchType: 'active' }),
+    queryClient.invalidateQueries({ queryKey: ['villages'], refetchType: 'active' }),
+    queryClient.invalidateQueries({ queryKey: ['reports'], refetchType: 'active' }),
   ]);
 }
 

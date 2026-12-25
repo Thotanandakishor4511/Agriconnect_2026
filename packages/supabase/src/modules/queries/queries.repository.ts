@@ -1,6 +1,6 @@
 import type { Farmer, FarmerQuery, QueryRow } from '@agriconnect/shared';
 import type { AgriSupabaseClient } from '../../SupabaseClient';
-import { applyRange, fetchProfiles, fetchVillages, indexById, maybe, unwrap } from '../../SupabaseHelpers';
+import { applyRange, fetchAllRows, fetchInChunks, fetchProfilesByIds, fetchVillages, hasValidLimit, indexById, maybe, unwrap } from '../../SupabaseHelpers';
 
 /**
  * Data access for farmer queries: query list, farmer lookup, creation, status
@@ -11,8 +11,11 @@ export function createQueriesRepository(sb: AgriSupabaseClient) {
     /** Reads queries newest first; applies SQL pagination unless a joined-field search is requested. */
     async listQueryRows(params: { search?: string; limit?: number; offset?: number } = {}): Promise<FarmerQuery[]> {
       const ordered = sb.from('queries').select('*').order('created_at', { ascending: false });
-      if (!params.search?.trim()) return unwrap<FarmerQuery[]>(applyRange(ordered, params));
-      return unwrap<FarmerQuery[]>(ordered);
+      if (!params.search?.trim()) {
+        if (hasValidLimit(params.limit)) return unwrap<FarmerQuery[]>(applyRange(ordered, params));
+        return fetchAllRows<FarmerQuery>((from, to) => ordered.range(from, to));
+      }
+      return fetchAllRows<FarmerQuery>((from, to) => ordered.range(from, to));
     },
 
     /** Loads a farmer's ids needed to validate and create a query. */
@@ -51,15 +54,17 @@ export function createQueriesRepository(sb: AgriSupabaseClient) {
     /** Attaches farmer, village and resolver names to raw query rows for display. */
     async enrichQueryRows(queries: FarmerQuery[]): Promise<QueryRow[]> {
       if (!queries.length) return [];
-      const [profiles, villages, farmers] = await Promise.all([
-        fetchProfiles(sb),
+      const [villages, farmers] = await Promise.all([
         fetchVillages(sb),
-        unwrap<Pick<Farmer, 'id' | 'profile_id' | 'village_id'>[]>(
-          sb
-            .from('farmers')
-            .select('id, profile_id, village_id')
-            .in('id', Array.from(new Set(queries.map((q) => q.farmer_id)))),
+        fetchInChunks(queries.map((q) => q.farmer_id), (chunk) =>
+          unwrap<Pick<Farmer, 'id' | 'profile_id' | 'village_id'>[]>(
+            sb.from('farmers').select('id, profile_id, village_id').in('id', chunk),
+          ),
         ),
+      ]);
+      const profiles = await fetchProfilesByIds(sb, [
+        ...farmers.map((f) => f.profile_id),
+        ...queries.map((q) => q.resolved_by),
       ]);
       const profileMap = indexById(profiles);
       const villageMap = indexById(villages);

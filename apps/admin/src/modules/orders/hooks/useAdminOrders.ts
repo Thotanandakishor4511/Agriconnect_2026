@@ -29,11 +29,11 @@ export function useUpdateOrderStatus() {
     onSuccess: async (_order, input) => {
       toast.success(`Order moved to "${ORDER_STATUS_LABELS[input.status]}"`);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['orders'] }),
-        queryClient.invalidateQueries({ queryKey: ['admin'] }),
-        queryClient.invalidateQueries({ queryKey: ['inventory'] }),
-        queryClient.invalidateQueries({ queryKey: ['commissions'] }),
-        queryClient.invalidateQueries({ queryKey: ['reports'] }),
+        queryClient.invalidateQueries({ queryKey: ['orders'], refetchType: 'active' }),
+        queryClient.invalidateQueries({ queryKey: ['admin'], refetchType: 'active' }),
+        queryClient.invalidateQueries({ queryKey: ['inventory'], refetchType: 'active' }),
+        queryClient.invalidateQueries({ queryKey: ['commissions'], refetchType: 'active' }),
+        queryClient.invalidateQueries({ queryKey: ['reports'], refetchType: 'active' }),
       ]);
     },
     onError: (error) => {
