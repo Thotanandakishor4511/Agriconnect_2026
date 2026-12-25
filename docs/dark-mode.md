@@ -34,6 +34,8 @@ Colors stay in **`packages/shared/src/brand.json`**:
 - `apps/mobile/src/app/_layout.tsx`: `StatusBar` and `NavigationBar.setStyle` follow the resolved
   theme; `Appearance.setColorScheme(mode === 'system' ? 'auto' : mode)` syncs the native appearance;
   `<Stack>` is keyed by `${mode}:${system}` so the UI re-renders when the theme changes.
+  Note: MIUI can keep its own 3-button color when switching the system theme live while the app is
+  open; restarting the app or switching Profile → Appearance re-applies the correct button color.
 - `apps/mobile/src/ui/appearance.tsx`: the Profile selector, used in Farmer Profile and Staff Profile.
 - `apps/mobile/app.json`: `userInterfaceStyle: "automatic"`, plus light/dark splash config.
 - `scripts/generate-brand-assets.ps1` (`pnpm brand:generate`) regenerates light/dark splash

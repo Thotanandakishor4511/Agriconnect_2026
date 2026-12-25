@@ -76,8 +76,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     // JS-only Android system button color: 'dark' = dark buttons on light bar,
-    // 'light' = light buttons on dark bar (matches expo-navigation-bar native source
-    // and real Expo apps such as bna-ui templates).
+    // 'light' = light buttons on dark bar (matches expo-navigation-bar native source:
+    // `hasLightBackground = style == "dark"`).
     if (Platform.OS === 'android') NavigationBar.setStyle(dark ? 'light' : 'dark');
   }, [dark]);
   return (

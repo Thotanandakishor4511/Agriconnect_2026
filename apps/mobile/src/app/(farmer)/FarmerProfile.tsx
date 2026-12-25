@@ -117,14 +117,6 @@ export default function FarmerProfileScreen() {
         <ListRow icon="notifications-outline" tone="purple" title="Notifications" onPress={() => router.push('/Notifications' as Href)} last />
       </Card>
 
-      <View style={styles.dataSource}>
-        <Ionicons name="cloud-done-outline" size={16} color={colors.muted} />
-        <Text style={typography.small}>
-          <Text style={{ fontWeight: '800', color: colors.textSoft }}>Data source: </Text>
-          Supabase cloud project
-        </Text>
-      </View>
-
       <Pressable onPress={() => void confirmSignOut()} style={({ pressed }) => [styles.signOutBtn, pressed && { opacity: 0.85 }]}>
         <Ionicons name="log-out-outline" size={18} color={colors.danger} />
         <Text style={styles.signOutText}>Sign out</Text>
@@ -164,7 +156,6 @@ const makeStyles = defineStyles((c) => ({
   detailRow: { paddingVertical: 10 },
   detailRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
   detailValue: { fontSize: 14.5, color: c.text, fontWeight: '600', marginTop: 3, lineHeight: 20 },
-  dataSource: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: spacing.lg, paddingVertical: 4 },
   signOutBtn: {
     flexDirection: 'row',
     alignItems: 'center',

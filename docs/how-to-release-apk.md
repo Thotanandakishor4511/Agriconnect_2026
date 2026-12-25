@@ -139,6 +139,13 @@ native library changes the native shell too, which is why Steps 2 and 3 exist.
 > existing `CN=AgriConnect` install. For Windows CMake 3.22.1 + pnpm long paths, install
 > CMake 3.31.6 (`sdkmanager "cmake;3.31.6"`) and add `android.cmakeVersion=3.31.6` to
 > `%USERPROFILE%\.gradle\gradle.properties`.
+>
+> APK size: `apps/mobile/app.json` uses the official `expo-build-properties` plugin with
+> `android.buildArchs: ["arm64-v8a", "armeabi-v7a"]` (all real Android phones; drops 48 MB of
+> x86/x86_64 emulator libraries), `enableMinifyInReleaseBuilds: true`,
+> `enableShrinkResourcesInReleaseBuilds: true` and `cmakeVersion: "3.31.6"`. Result: ~50 MB
+> instead of ~100 MB. To run on an x86/x86_64 emulator, override at build time:
+> `./gradlew assembleDebug -PreactNativeArchitectures=x86_64`.
 
 ---
 

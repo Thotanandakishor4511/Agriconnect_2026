@@ -1303,10 +1303,6 @@ export function StaffProfileScreen({ children }: { children?: React.ReactNode })
       <AppearanceSection />
       <Card tone="flat" style={{ marginTop: spacing.lg }}>
         <Text style={typography.small}>
-          <Text style={{ fontWeight: '800' }}>Data source: </Text>
-          Supabase cloud project
-        </Text>
-        <Text style={[typography.small, { marginTop: 4 }]}>
           <Text style={{ fontWeight: '800' }}>Season: </Text>
           {currentSeasonLabel()}
         </Text>

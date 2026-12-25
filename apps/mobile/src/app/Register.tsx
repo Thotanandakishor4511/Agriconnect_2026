@@ -70,8 +70,15 @@ export default function RegisterScreen() {
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
 
+  // BRD: public self-registration is for farmers only. Agronomist and Channel Partner
+  // accounts are provisioned by the branch admin. To restore all three roles, use:
+  // MOBILE_ROLES.map((value) => ({ label: ROLE_LABELS[value], value, hint: ROLE_HINTS[value] }))
   const roleOptions = useMemo(
-    () => MOBILE_ROLES.map((value) => ({ label: ROLE_LABELS[value], value, hint: ROLE_HINTS[value] })),
+    () => [
+      { label: ROLE_LABELS.farmer, value: 'farmer' as MobileRole, hint: ROLE_HINTS.farmer },
+      // { label: ROLE_LABELS.agronomist, value: 'agronomist' as MobileRole, hint: ROLE_HINTS.agronomist },
+      // { label: ROLE_LABELS.channel_partner, value: 'channel_partner' as MobileRole, hint: ROLE_HINTS.channel_partner },
+    ],
     [],
   );
   const villageOptions = useMemo(
@@ -159,7 +166,7 @@ export default function RegisterScreen() {
               <Text style={styles.verifiedText}>Mobile +91 {phone} verified</Text>
             </View>
           ) : (
-            <Text style={[typography.small, { marginTop: 4 }]}>Choose your role and fill in your details.</Text>
+            <Text style={[typography.small, { marginTop: 4 }]}>Fill in your farmer details to get started.</Text>
           )}
         </View>
       </View>
@@ -318,7 +325,7 @@ export default function RegisterScreen() {
       <View style={styles.secureNote}>
         <Ionicons name="shield-checkmark-outline" size={14} color={colors.muted} />
         <Text style={[typography.small, { flex: 1 }]}>
-          Your details are stored securely in Supabase and used for orders, advisory support and role-based access.
+          Your details are stored securely and used for orders, advisory support and account access.
         </Text>
       </View>
       <View style={styles.footerRow}>

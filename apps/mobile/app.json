@@ -45,13 +45,24 @@
       [
         "expo-navigation-bar",
         {
-          "enforceContrast": false
+          "enforceContrast": true
         }
       ],
       [
         "expo-image-picker",
         {
           "photosPermission": "Agri Connect uses your photos to attach field visit pictures and profile images."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": ["arm64-v8a", "armeabi-v7a"],
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "cmakeVersion": "3.31.6"
+          }
         }
       ]
     ],

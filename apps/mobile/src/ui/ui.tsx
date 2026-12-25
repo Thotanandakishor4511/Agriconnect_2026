@@ -16,7 +16,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Image } from 'expo-image';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import {
   FALLBACK_PRODUCT_IMAGE,
@@ -54,10 +54,15 @@ export interface ScreenProps {
 
 export function Screen({ children, scroll = true, refreshing = false, onRefresh, padded = true, footer, edges = ['top'], style }: ScreenProps) {
   const styles = useThemeStyles(makeStyles);
+  // Edge-to-edge Android leaves the 3-button navigation bar transparent; add its
+  // bottom inset to scrollable content so buttons/cards never slide under the buttons.
+  const insets = useSafeAreaInsets();
+  const bottomInset = edges.includes('bottom') ? 0 : insets.bottom;
+  const bottomPad = footer ? 110 : Math.max(34, bottomInset + 24);
   const content = scroll ? (
     <ScrollView
       style={styles.flex}
-      contentContainerStyle={[padded && styles.screenPadded, footer ? { paddingBottom: 110 } : null]}
+      contentContainerStyle={[padded && styles.screenPadded, { paddingBottom: bottomPad }]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       refreshControl={
@@ -69,7 +74,7 @@ export function Screen({ children, scroll = true, refreshing = false, onRefresh,
       {children}
     </ScrollView>
   ) : (
-    <View style={[styles.flex, padded && styles.screenPadded, style]}>{children}</View>
+    <View style={[styles.flex, padded && styles.screenPadded, { paddingBottom: bottomPad }, style]}>{children}</View>
   );
   return (
     <SafeAreaView edges={edges} style={[styles.safe, style]}>
