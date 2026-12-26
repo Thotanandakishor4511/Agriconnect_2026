@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {Pressable, Text, View} from 'react-native';
+import {Pressable, ScrollView, Text, View} from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -44,9 +44,11 @@ function FarmerProductDetailsScreen() {
   const profile = useProfile();
   const product = useProduct(id || undefined);
   const p = product.data;
+  const cartItems = useCartStore((s) => s.items);
 
   const [variantId, setVariantId] = useState<string>('');
   const [qty, setQty] = useState(1);
+  const [imageIndex, setImageIndex] = useState(0);
 
   const selected: VariantWithStock | undefined = useMemo(() => {
     if (!p) return undefined;
@@ -56,6 +58,10 @@ function FarmerProductDetailsScreen() {
   useEffect(() => {
     setQty(1);
   }, [variantId]);
+
+  useEffect(() => {
+    setImageIndex(0);
+  }, [id]);
 
   if (product.isLoading) {
     return (
@@ -79,7 +85,11 @@ function FarmerProductDetailsScreen() {
   }
 
   const inStock = !!selected && selected.in_stock;
+  const safeImageIndex = Math.min(imageIndex, Math.max(0, p.images.length - 1));
   const maxQty = selected?.available_qty ?? 0;
+  const cartQty = cartItems.find((i) => i.variantId === selected?.id)?.qty ?? 0;
+  const remaining = Math.max(0, maxQty - cartQty);
+  const canAdd = inStock && remaining > 0;
 
   const addToCart = (goToCart: boolean) => {
     if (!selected) return;
@@ -87,6 +97,11 @@ function FarmerProductDetailsScreen() {
       toast('This pack is out of stock', 'error');
       return;
     }
+    if (remaining < 1) {
+      toast(`No more available for ${selected.pack_size}`, 'error');
+      return;
+    }
+    const safeQty = Math.min(qty, remaining);
     useCartStore.getState().addItem({
       variantId: selected.id,
       productId: p.id,
@@ -95,9 +110,10 @@ function FarmerProductDetailsScreen() {
       price: selected.price,
       imageUrl: p.images[0] ?? null,
       maxQty: selected.available_qty,
-      qty,
+      qty: safeQty,
     });
-    toast(`${qty} × ${p.name} (${selected.pack_size}) added to cart`, 'success');
+    setQty(1);
+    toast(`${safeQty} × ${p.name} (${selected.pack_size}) added to cart`, 'success');
     if (goToCart) router.push('/Cart' as Href);
   };
 
@@ -106,8 +122,8 @@ function FarmerProductDetailsScreen() {
       footer={
         <BottomBar>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button title="Add to cart" icon="cart-outline" variant="secondary" onPress={() => addToCart(false)} disabled={!inStock} style={{ flex: 1 }} />
-            <Button title="Buy now" icon="flash-outline" onPress={() => addToCart(true)} disabled={!inStock} style={{ flex: 1 }} />
+            <Button title={remaining === 0 && inStock ? 'Max in cart' : 'Add to cart'} icon="cart-outline" variant="secondary" onPress={() => addToCart(false)} disabled={!canAdd} style={{ flex: 1 }} />
+            <Button title="Buy now" icon="flash-outline" onPress={() => addToCart(true)} disabled={!canAdd} style={{ flex: 1 }} />
           </View>
         </BottomBar>
       }
@@ -115,16 +131,46 @@ function FarmerProductDetailsScreen() {
       <TopBar title={p.name} subtitle={p.brand?.name ?? p.category?.name ?? undefined} onBack={() => router.back()} profileId={profile.id} />
 
       <View style={styles.heroImage}>
-        <RemoteImage uri={p.images[0]} height={242} radius={radius.lg} />
+        <RemoteImage uri={p.images[safeImageIndex] ?? p.images[0]} height={242} radius={radius.lg} />
+        {p.images.length > 1 ? (
+          <>
+            <Pressable
+              onPress={() => setImageIndex((i) => (i - 1 + p.images.length) % p.images.length)}
+              accessibilityLabel="Previous image"
+              accessibilityRole="button"
+              style={[styles.galleryArrow, { left: 10 }]}
+            >
+              <Ionicons name="chevron-back" size={20} color={colors.text} />
+            </Pressable>
+            <Pressable
+              onPress={() => setImageIndex((i) => (i + 1) % p.images.length)}
+              accessibilityLabel="Next image"
+              accessibilityRole="button"
+              style={[styles.galleryArrow, { right: 10 }]}
+            >
+              <Ionicons name="chevron-forward" size={20} color={colors.text} />
+            </Pressable>
+            <View style={styles.galleryCounter}>
+              <Text style={styles.galleryCounterText}>{safeImageIndex + 1} / {p.images.length}</Text>
+            </View>
+          </>
+        ) : null}
       </View>
       {p.images.length > 1 ? (
-        <View style={{ flexDirection: 'row', gap: 9, marginTop: 10 }}>
-          {p.images.slice(0, 4).map((img, i) => (
-            <View key={`${img}-${i}`} style={styles.thumbWrap}>
-              <RemoteImage uri={img} height={60} radius={12} style={{ width: 60 }} />
-            </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 9, marginTop: 10, paddingVertical: 2 }}>
+          {p.images.map((img, i) => (
+            <Pressable
+              key={`${img}-${i}`}
+              onPress={() => setImageIndex(i)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: i === safeImageIndex }}
+              accessibilityLabel={`View image ${i + 1} of ${p.images.length}`}
+              style={[styles.thumbWrap, i === safeImageIndex && styles.thumbWrapActive]}
+            >
+              <RemoteImage uri={img} height={60} radius={radius.sm} style={{ width: 60 }} />
+            </Pressable>
           ))}
-        </View>
+        </ScrollView>
       ) : null}
 
       <Card style={{ marginTop: spacing.md }}>
@@ -172,18 +218,26 @@ function FarmerProductDetailsScreen() {
       {inStock && selected ? (
         <Card style={{ marginTop: spacing.md }}>
           <View style={styles.rowBetween}>
-            <View>
-              <Text style={typography.small}>Quantity</Text>
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <Text style={typography.small}>Add quantity</Text>
               <Text style={{ fontSize: 18, fontWeight: '800', color: colors.text }}>
-                {formatCurrency(selected.price * qty)}
-                <Text style={typography.small}> · {qty} × {formatCurrency(selected.price)}</Text>
+                {remaining > 0 ? formatCurrency(selected.price * Math.min(qty, remaining)) : 'Maximum in cart'}
+                {remaining > 0 ? <Text style={typography.small}> · {Math.min(qty, remaining)} × {formatCurrency(selected.price)}</Text> : null}
               </Text>
             </View>
-            <Stepper value={qty} onChange={setQty} min={1} max={Math.max(1, maxQty)} />
+            {remaining > 0 ? <Stepper value={Math.min(qty, remaining)} onChange={setQty} min={1} max={remaining} /> : null}
           </View>
+          <Text style={[typography.small, { marginTop: 8, fontWeight: '700', color: cartQty > 0 ? colors.primaryDark : colors.muted }]}>
+            In cart: {cartQty} · You can add {remaining} more (of {maxQty} available)
+          </Text>
           <Text style={[typography.small, { marginTop: 8 }]}>
             <Ionicons name="pricetag-outline" size={12} color={colors.primary} /> Get 5% off when your cart subtotal crosses {formatCurrency(DISCOUNT_THRESHOLD)}.
           </Text>
+        </Card>
+      ) : null}
+      {!inStock && selected ? (
+        <Card tone="warning" style={{ marginTop: spacing.md }}>
+          <Text style={[typography.body, { color: colors.warning, fontWeight: '700' }]}>Out of stock — cannot add more than available quantity.</Text>
         </Card>
       ) : null}
 
@@ -244,7 +298,11 @@ function TagLine({ label, values }: { label: string; values: string[] }) {
 const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   heroImage: { borderRadius: radius.lg, shadowColor: c.shadow, shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
-  thumbWrap: { borderRadius: 12, borderWidth: 1, borderColor: c.border, padding: 2, backgroundColor: c.card },
+  thumbWrap: { borderRadius: radius.sm + 2, borderWidth: 1, borderColor: c.border, padding: 2, backgroundColor: c.card },
+  thumbWrapActive: { borderWidth: 2, borderColor: c.primary },
+  galleryArrow: { position: 'absolute', top: 103, width: 36, height: 36, borderRadius: 18, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', shadowColor: c.shadow, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
+  galleryCounter: { position: 'absolute', right: 10, bottom: 10, backgroundColor: c.packTagBg, paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.full },
+  galleryCounterText: { color: c.white, fontSize: 11, fontWeight: '800' },
   variantRow: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: c.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.border, padding: 13, minHeight: 64 },
   variantRowActive: { borderColor: c.primary, backgroundColor: c.primaryLight, shadowColor: c.shadow, shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   radio: { width: 21, height: 21, borderRadius: 11, borderWidth: 2, borderColor: c.borderStrong, alignItems: 'center', justifyContent: 'center', backgroundColor: c.card },

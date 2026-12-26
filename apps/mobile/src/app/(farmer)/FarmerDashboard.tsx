@@ -151,10 +151,8 @@ export default function FarmerDashboard() {
 
           <SectionTitle title="Quick actions" icon="flash-outline" />
           <View style={styles.quickGrid}>
-            <QuickAction icon="leaf-outline" tone="green" title="Crop calendar" subtitle="Stage-wise problems & solutions" onPress={() => router.push('/FarmerCrops' as Href)} />
             <QuickAction icon="help-buoy-outline" tone="amber" title="Ask a question" subtitle="Get answers from agronomists" onPress={() => router.push('/Queries' as Href)} />
             <QuickAction icon="chatbubbles-outline" tone="blue" title="Book a consultation" subtitle="Expert call or field visit" onPress={() => router.push('/Consultations' as Href)} />
-            <QuickAction icon="notifications-outline" tone="purple" title="Notifications" subtitle={`${data.unread_notifications} unread update${data.unread_notifications === 1 ? '' : 's'}`} onPress={() => router.push('/Notifications' as Href)} />
           </View>
         </>
       )}

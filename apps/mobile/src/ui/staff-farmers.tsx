@@ -16,6 +16,7 @@ import { useCartStore } from './store';
 import { useProfile } from './providers';
 import {
   colors,
+  controlHeight,
   radius,
   spacing,
   typography,
@@ -115,8 +116,9 @@ export function StaffFarmerDetailScreen() {
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
           <Button title="Call farmer" icon="call-outline" variant="secondary" size="sm" onPress={() => void Linking.openURL(`tel:+91${f.profile.phone}`)} style={{ flex: 1 }} />
           <Pressable
+            disabled={toggleActive.isPending}
             onPress={() => void toggleActive.mutateAsync(!active).catch((e) => toast(e instanceof Error ? e.message : 'Could not update status', 'error'))}
-            style={[styles.toggleBtn, { borderColor: active ? colors.danger : colors.primary }]}
+            style={[styles.toggleBtn, { borderColor: active ? colors.danger : colors.primary, opacity: toggleActive.isPending ? 0.5 : 1 }]}
           >
             <Ionicons name={active ? 'person-remove-outline' : 'person-add-outline'} size={15} color={active ? colors.danger : colors.primary} />
             <Text style={{ fontSize: 13.5, fontWeight: '700', color: active ? colors.danger : colors.primary, marginLeft: 5 }}>{active ? 'Deactivate' : 'Activate'}</Text>
@@ -279,7 +281,7 @@ export function StaffRegisterFarmerScreen() {
           onChange={(v) => {
             setVillageId(v);
             const found = (villages.data ?? []).find((x) => x.id === v);
-            if (found && !pincode) setPincode(found.pincode);
+            if (found) setPincode(found.pincode);
           }}
           placeholder={villages.isLoading ? 'Loading villages…' : 'Select village'}
           error={errors.village_id}
@@ -306,6 +308,6 @@ export function StaffRegisterFarmerScreen() {
 export { OrderStatusBadge, PaymentBadge };
 
 const makeStyles = defineStyles((c) => ({
-  toggleBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 14, height: 38 },
+  toggleBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 14, height: controlHeight.sm },
   cropPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.primaryLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.full },
 }));

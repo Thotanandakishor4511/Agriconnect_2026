@@ -36,6 +36,7 @@ export default function EditProfileScreen() {
   const [villageId, setVillageId] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [banner, setBanner] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
@@ -79,6 +80,7 @@ export default function EditProfileScreen() {
       }
       // Refresh derived data (e.g. the farmer-by-profile cart context) after saving.
       await qc.invalidateQueries();
+      setNotice(null);
       toast('Profile updated', 'success');
       router.back();
     } catch (e) {
@@ -95,6 +97,7 @@ export default function EditProfileScreen() {
   return (
     <Screen>
       <TopBar title="Edit profile" subtitle="Keep your contact & farm details up to date" profileId={profile.id} onBack={() => router.back()} showCart={false} />
+      {notice ? <Banner tone="info" message={notice} /> : null}
       {banner ? <Banner tone="danger" title="Could not save" message={banner} /> : null}
       <SectionTitle title="Personal details" icon="person-outline" />
       <Card>
@@ -123,7 +126,9 @@ export default function EditProfileScreen() {
             setVillageId(v);
             const next = villages.data?.find((x) => x.id === v);
             if (next && next.channel_partner?.id !== prev?.channel_partner?.id) {
-              setBanner('Changing village also changes your mapped Channel Partner for new orders.');
+              setNotice('Changing village also changes your mapped Channel Partner for new orders.');
+            } else {
+              setNotice(null);
             }
           }}
           error={errors.village_id}

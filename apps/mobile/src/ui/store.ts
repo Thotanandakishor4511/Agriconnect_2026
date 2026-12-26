@@ -31,6 +31,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       await getApi().auth.signOutCurrentSession();
     } finally {
       set({ profile: null });
+      useCartStore.getState().clear();
     }
   },
 }));
@@ -73,6 +74,7 @@ export const useCartStore = create<CartState>()(
       villageId: null,
       addItem: (item) =>
         set((state) => {
+          if (item.maxQty <= 0) return state;
           const qty = Math.max(1, item.qty ?? 1);
           const existing = state.items.find((i) => i.variantId === item.variantId);
           if (existing) {

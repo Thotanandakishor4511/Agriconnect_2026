@@ -1,4 +1,4 @@
-import React, { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
+import React, { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -60,7 +60,7 @@ export function Screen({ children, scroll = true, refreshing = false, onRefresh,
   // bottom inset to scrollable content so buttons/cards never slide under the buttons.
   const insets = useSafeAreaInsets();
   const bottomInset = edges.includes('bottom') ? 0 : insets.bottom;
-  const bottomPad = footer ? 110 : Math.max(34, bottomInset + 24);
+  const bottomPad = footer ? 130 : Math.max(34, bottomInset + 24);
   const content = scroll ? (
     <ScrollView
       style={styles.flex}
@@ -731,7 +731,7 @@ export function EmptyState({
       </View>
       <Text style={styles.emptyTitle}>{title}</Text>
       {message ? <Text style={styles.emptyText}>{message}</Text> : null}
-      {actionLabel && onAction ? <Button title={actionLabel} onPress={onAction} size="sm" fullWidth={false} style={{ marginTop: 12 }} /> : null}
+      {actionLabel && onAction ? <Button title={actionLabel} onPress={onAction} size="sm" fullWidth={false} style={{ marginTop: 12, alignSelf: 'center' }} /> : null}
     </View>
   );
 }
@@ -745,7 +745,7 @@ export function ErrorState({ title = 'Something went wrong', message, onRetry, c
       </View>
       <Text style={styles.emptyTitle}>{title}</Text>
       {message ? <Text style={styles.emptyText}>{message}</Text> : null}
-      {onRetry ? <Button title="Try again" icon="refresh" onPress={onRetry} variant="secondary" size="sm" fullWidth={false} style={{ marginTop: 12 }} /> : null}
+      {onRetry ? <Button title="Try again" icon="refresh" onPress={onRetry} variant="secondary" size="sm" fullWidth={false} style={{ marginTop: 12, alignSelf: 'center' }} /> : null}
     </View>
   );
 }
@@ -1003,9 +1003,12 @@ export function FAB({ icon = 'add', onPress, label, style }: { icon?: IconName; 
 
 export function BottomBar({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const styles = useThemeStyles(makeStyles);
+  const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bottomBar, style]}>
-      <SafeAreaView edges={['bottom']}>{children}</SafeAreaView>
+      <SafeAreaView edges={['bottom']} style={{ paddingBottom: Math.max(insets.bottom, 10) + 12 }}>
+        {children}
+      </SafeAreaView>
     </View>
   );
 }
@@ -1024,10 +1027,12 @@ export function ToastHost({ children }: { children: ReactNode }) {
   const styles = useThemeStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const [toast, setToast] = useState<ToastState | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const show = useCallback((message: string, tone: ToastState['tone'] = 'info') => {
+    if (timer.current) clearTimeout(timer.current);
     setToast({ message, tone });
-    const t = setTimeout(() => setToast(null), 3200);
-    return () => clearTimeout(t);
+    timer.current = setTimeout(() => setToast(null), 3200);
   }, []);
   const palette =
     toast?.tone === 'error'

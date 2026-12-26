@@ -86,8 +86,27 @@ export function StockBadge({ status, size = 'md' }: { status: StockStatus; size?
 
 /* ─────────────────────────── Product card ─────────────────────────── */
 
-export function ProductCard({ product, onPress, onAdd }: { product: ProductListItem; onPress: () => void; onAdd?: () => void }) {
+export function ProductCard({
+  product,
+  onPress,
+  onAdd,
+  qty = 0,
+  maxQty,
+  onIncrement,
+  onDecrement,
+}: {
+  product: ProductListItem;
+  onPress: () => void;
+  onAdd?: () => void;
+  qty?: number;
+  /** Stock limit for the variant controlled by + / − (defaults to total variant stock). */
+  maxQty?: number;
+  onIncrement?: () => void;
+  onDecrement?: () => void;
+}) {
   const styles = useThemeStyles(makeStyles);
+  const availableQty = maxQty ?? product.variants.reduce((sum, v) => sum + (v.in_stock ? v.available_qty : 0), 0);
+  const canIncrement = product.in_stock && availableQty > 0 && qty < availableQty;
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.productCard, pressed && { opacity: 0.92, transform: [{ scale: 0.99 }] }]}>
       <View>
@@ -111,13 +130,43 @@ export function ProductCard({ product, onPress, onAdd }: { product: ProductListI
           <Text style={styles.productName} numberOfLines={2}>
             {product.name}
           </Text>
+          <Text style={[styles.productPriceLabel, { marginTop: 4, color: product.in_stock ? colors.muted : colors.danger }]}>
+            {product.in_stock ? `Available: ${availableQty}` : 'Out of stock'}
+          </Text>
+          {qty > 0 ? (
+            <Text style={[styles.productPriceLabel, { marginTop: 2, color: colors.primaryDark, fontWeight: '800' }]}>
+              In cart: {qty}
+            </Text>
+          ) : null}
         </View>
         <View style={[styles.rowBetween, { marginTop: 9 }]}>
           <View style={{ flex: 1 }}>
             <Text style={styles.productPriceLabel}>{product.min_price === product.max_price ? 'Price' : 'From'}</Text>
             <Text style={styles.productPrice}>{formatCurrency(product.min_price)}</Text>
           </View>
-          {onAdd ? (
+          {onIncrement && onDecrement ? (
+            <View style={styles.qtyStepper}>
+              <Pressable
+                onPress={(e) => { e.stopPropagation(); onDecrement(); }}
+                disabled={qty <= 0}
+                hitSlop={4}
+                accessibilityLabel={`Remove one ${product.name}`}
+                style={[styles.qtyStepperBtn, qty <= 0 && { opacity: 0.4 }]}
+              >
+                <Ionicons name="remove" size={15} color={colors.onPrimary} />
+              </Pressable>
+              <Text style={styles.qtyStepperValue}>{qty}</Text>
+              <Pressable
+                onPress={(e) => { e.stopPropagation(); onIncrement(); }}
+                disabled={!canIncrement}
+                hitSlop={4}
+                accessibilityLabel={`Add one ${product.name}`}
+                style={[styles.qtyStepperBtn, !canIncrement && { opacity: 0.4 }]}
+              >
+                <Ionicons name="add" size={15} color={colors.onPrimary} />
+              </Pressable>
+            </View>
+          ) : onAdd ? (
             <Pressable
               onPress={onAdd}
               disabled={!product.in_stock}
@@ -134,9 +183,41 @@ export function ProductCard({ product, onPress, onAdd }: { product: ProductListI
   );
 }
 
+/** Order summary's first tile: thumbnails, pack/qty and line totals in a structured list. */
+export function OrderItemsCard({ items }: { items: { productName: string; packSize: string; price: number; qty: number; imageUrl?: string | null }[] }) {
+  const styles = useThemeStyles(makeStyles);
+  return (
+    <Card padded={false} style={{ overflow: 'hidden', paddingHorizontal: 0 }}>
+      {items.map((i, index) => (
+        <View
+          key={`${i.productName}-${i.packSize}-${index}`}
+          style={[styles.summaryRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}
+        >
+          <RemoteImage uri={i.imageUrl} height={48} radius={radius.sm} style={{ width: 48 }} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.summaryName} numberOfLines={2}>{i.productName}</Text>
+            <Text style={typography.small}>{i.packSize} × {i.qty}</Text>
+          </View>
+          <Text style={styles.summaryPrice}>{formatCurrency(i.price * i.qty)}</Text>
+        </View>
+      ))}
+    </Card>
+  );
+}
+
 /* ─────────────────────────── Order card & timeline ─────────────────────────── */
 
-export function OrderCard({ order, onPress, showFarmer = false }: { order: OrderWithRelations; onPress?: () => void; showFarmer?: boolean }) {
+export function OrderCard({
+  order,
+  onPress,
+  showFarmer = false,
+  onInvoice,
+}: {
+  order: OrderWithRelations;
+  onPress?: () => void;
+  showFarmer?: boolean;
+  onInvoice?: (order: OrderWithRelations) => void;
+}) {
   const styles = useThemeStyles(makeStyles);
   const qty = order.items.reduce((s, i) => s + i.qty, 0);
   const first = order.items[0];
@@ -187,6 +268,18 @@ export function OrderCard({ order, onPress, showFarmer = false }: { order: Order
         <SourceBadge source={order.source} />
         <PaymentBadge status={order.payment_status} size="sm" />
         {order.is_on_hold ? <Badge label="On Hold" tone="warning" size="sm" /> : null}
+        {onInvoice ? (
+          <Pressable
+            onPress={(e) => { e.stopPropagation(); onInvoice(order); }}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`Invoice for ${order.order_no}`}
+            style={({ pressed }) => [styles.invoiceBtn, pressed && { opacity: 0.75 }]}
+          >
+            <Ionicons name="print-outline" size={15} color={colors.primary} />
+            <Text style={styles.invoiceBtnText}>Invoice</Text>
+          </Pressable>
+        ) : null}
       </View>
     </Card>
   );
@@ -594,6 +687,11 @@ export { SectionTitle, spacing };
 const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
+  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: spacing.lg },
+  summaryName: { fontSize: 13.5, fontWeight: '700', color: c.text, lineHeight: 19 },
+  summaryPrice: { fontSize: 14, fontWeight: '800', color: c.primaryDark },
+  invoiceBtn: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.full, backgroundColor: c.primaryLight, borderWidth: 1, borderColor: c.primaryMid },
+  invoiceBtnText: { fontSize: 12, fontWeight: '700', color: c.primaryDark },
   productCard: {
     width: '48.2%',
     backgroundColor: c.card,
@@ -613,6 +711,9 @@ const makeStyles = defineStyles((c) => ({
   productPriceLabel: { fontSize: 10.5, fontWeight: '600', color: c.muted, marginBottom: 1 },
   productPrice: { fontSize: 16.5, fontWeight: '800', color: c.primaryDark, letterSpacing: -0.3 },
   addBtn: { width: 36, height: 36, borderRadius: radius.sm + 3, backgroundColor: c.primaryButton, alignItems: 'center', justifyContent: 'center', shadowColor: c.ctaShadow, shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  qtyStepper: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.full, backgroundColor: c.primaryButton, overflow: 'hidden' },
+  qtyStepperBtn: { width: 28, height: 32, alignItems: 'center', justifyContent: 'center' },
+  qtyStepperValue: { minWidth: 18, textAlign: 'center', fontSize: 13, fontWeight: '800', color: c.onPrimary },
   orderNo: { fontSize: 14.5, fontWeight: '800', color: c.primaryDark, letterSpacing: 0.1 },
   orderItemsBox: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: c.bgAlt, borderRadius: radius.md, padding: 9, borderWidth: 1, borderColor: c.border },
   orderTotal: { fontSize: 16, fontWeight: '800', color: c.text, letterSpacing: -0.3 },

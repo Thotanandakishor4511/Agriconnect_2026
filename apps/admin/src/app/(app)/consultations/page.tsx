@@ -306,7 +306,7 @@ function ConsultationDialog({
             <Field label="Preferred / scheduled date" required>
               <Input type="date" value={preferredDate} onChange={(e) => setPreferredDate(e.target.value)} />
             </Field>
-            <Field label="Assigned agronomist" hint="Required when status is Scheduled." error={banner && status === 'scheduled' && !agronomistId ? banner : undefined}>
+            <Field label="Assigned agronomist" hint="Required when status is Scheduled.">
               <Select value={agronomistId} onChange={(e) => setAgronomistId(e.target.value)}>
                 <option value="">Unassigned</option>
                 {agronomists.map((a) => (

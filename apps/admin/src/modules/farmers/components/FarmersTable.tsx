@@ -132,7 +132,7 @@ export function FarmersTable({
                 variant={active ? 'dangerOutline' : 'secondary'}
                 size="sm"
                 loading={busyId === f.id}
-                onClick={() => onToggleActive(f)}
+                onClick={(e) => { e.stopPropagation(); onToggleActive(f); }}
               >
                 <Power className="size-3.5" /> {active ? 'Deactivate' : 'Activate'}
               </Button>

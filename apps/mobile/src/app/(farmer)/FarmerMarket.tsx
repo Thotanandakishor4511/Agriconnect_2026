@@ -30,6 +30,7 @@ export default function FarmerMarketScreen() {
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
+  const cartItems = useCartStore((s) => s.items);
   const { refreshing, onRefresh } = useRefresh();
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState<string>('');
@@ -57,7 +58,7 @@ export default function FarmerMarketScreen() {
         <Text style={[typography.small, { fontWeight: '700', color: colors.textSoft }]}>
           {products.isLoading ? 'Loading products…' : `${count} product${count === 1 ? '' : 's'} found`}
         </Text>
-        <Chip label="In stock only" icon={inStockOnly ? 'checkmark-circle' : 'ellipse-outline'} selected={inStockOnly} onPress={() => setInStockOnly((v) => !v)} />
+        <Chip label="In Stock" icon={inStockOnly ? 'checkmark-circle' : 'ellipse-outline'} selected={inStockOnly} onPress={() => setInStockOnly((v) => !v)} />
       </View>
 
       {products.isLoading ? (
@@ -78,30 +79,47 @@ export default function FarmerMarketScreen() {
         />
       ) : (
         <View style={styles.grid}>
-          {(products.data ?? []).map((p) => (
-            <ProductCard
-              key={p.id}
-              product={p}
-              onPress={() => router.push(`/ProductDetails?id=${p.id}` as Href)}
-              onAdd={() => {
-                const variant = [...p.variants].filter((v) => v.in_stock).sort((a, b) => a.price - b.price)[0];
-                if (!variant) {
-                  toast('This product is out of stock', 'error');
-                  return;
-                }
-                useCartStore.getState().addItem({
-                  variantId: variant.id,
-                  productId: p.id,
-                  productName: p.name,
-                  packSize: variant.pack_size,
-                  price: variant.price,
-                  imageUrl: p.images[0] ?? null,
-                  maxQty: variant.available_qty,
-                });
-                toast(`${p.name} (${variant.pack_size}) added to cart`, 'success');
-              }}
-            />
-          ))}
+          {(products.data ?? []).map((p) => {
+            // Track one concrete variant per card: prefer a variant already in the cart,
+            // otherwise the cheapest in-stock variant, so + / − and stock limits always agree.
+            const inCart = cartItems.find((i) => i.productId === p.id);
+            const variant =
+              (inCart ? p.variants.find((v) => v.id === inCart.variantId) : undefined) ??
+              [...p.variants].filter((v) => v.in_stock).sort((a, b) => a.price - b.price)[0];
+            const cartQty = variant ? cartItems.find((i) => i.variantId === variant.id)?.qty ?? 0 : 0;
+            return (
+              <ProductCard
+                key={p.id}
+                product={p}
+                qty={cartQty}
+                maxQty={variant?.available_qty ?? 0}
+                onPress={() => router.push(`/ProductDetails?id=${p.id}` as Href)}
+                onIncrement={() => {
+                  if (!variant) {
+                    toast('This product is out of stock', 'error');
+                    return;
+                  }
+                  if (cartQty >= variant.available_qty) {
+                    toast(`Only ${variant.available_qty} available for ${variant.pack_size}`, 'error');
+                    return;
+                  }
+                  useCartStore.getState().addItem({
+                    variantId: variant.id,
+                    productId: p.id,
+                    productName: p.name,
+                    packSize: variant.pack_size,
+                    price: variant.price,
+                    imageUrl: p.images[0] ?? null,
+                    maxQty: variant.available_qty,
+                    qty: 1,
+                  });
+                }}
+                onDecrement={() => {
+                  if (variant) useCartStore.getState().setQty(variant.id, cartQty - 1);
+                }}
+              />
+            );
+          })}
         </View>
       )}
     </Screen>

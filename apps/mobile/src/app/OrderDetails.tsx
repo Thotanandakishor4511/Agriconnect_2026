@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {Text, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -27,6 +27,8 @@ import {
   TextArea,
   TopBar,
   colors,
+  errorMessage,
+  generateAndShareInvoice,
   radius,
   spacing,
   typography,
@@ -102,18 +104,40 @@ function FarmerOrderDetailsScreen() {
     <Screen>
       <TopBar title={o.order_no} subtitle={formatDateTime(o.created_at)} profileId={profile.id} onBack={() => router.back()} showCart={false} />
 
+      <Button
+        title="Invoice · Print / Save PDF"
+        icon="print-outline"
+        variant="secondary"
+        size="sm"
+        style={{ marginTop: spacing.md }}
+        onPress={async () => {
+          try {
+            await generateAndShareInvoice(o);
+          } catch (e) {
+            toast(errorMessage(e), 'error');
+          }
+        }}
+      />
+
       {placed ? <Banner tone="success" title="Order placed successfully" message="Stock has been reserved for you. Your Channel Partner will review and deliver your order. Pay cash on delivery." /> : null}
 
       <Card style={{ marginTop: spacing.md }}>
         <View style={styles.rowBetween}>
-          <OrderStatusBadge status={o.status} />
-          <PaymentBadge status={o.payment_status} />
+          <View style={{ flex: 1, paddingRight: 10 }}>
+            <Text style={typography.label}>Order status</Text>
+            <View style={{ marginTop: 6, alignSelf: 'flex-start' }}>
+              <OrderStatusBadge status={o.status} />
+            </View>
+          </View>
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text style={typography.label}>Order total (COD)</Text>
+            <Text style={[typography.h2, { marginTop: 4 }]}>{formatCurrency(o.total)}</Text>
+          </View>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
+        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: spacing.md }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <PaymentBadge status={o.payment_status} />
           <SourceBadge source={o.source} />
-          <Text style={typography.small}>
-            {o.source === 'farmer' ? 'Placed by you' : `Placed by ${o.placed_by_name ?? 'staff'} for you`}
-          </Text>
         </View>
         {o.status === 'on_hold' ? (
           <Text style={[typography.small, { marginTop: 8, color: colors.warning, fontWeight: '600' }]}>

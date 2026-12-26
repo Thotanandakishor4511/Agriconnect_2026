@@ -11,20 +11,24 @@ import {
   SkeletonList,
   TopBar,
   colors,
+  errorMessage,
+  generateAndShareInvoice,
   useFarmerByProfile,
   useOrders,
   useProfile,
   useRefresh,
+  useToast,
 } from '@/ui';
 
 type Filter = 'all' | 'active' | 'delivered' | 'cancelled';
 
 export default function FarmerOrdersScreen() {
   const router = useRouter();
+  const toast = useToast();
   const profile = useProfile();
   const { refreshing, onRefresh } = useRefresh();
   const farmer = useFarmerByProfile(profile.id);
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<Filter>('active');
 
   const farmerId = farmer.data?.id;
   const params = useMemo(() => {
@@ -40,15 +44,32 @@ export default function FarmerOrdersScreen() {
   }, [farmerId, filter]);
 
   const orders = useOrders(params, !!farmerId);
-  const all = orders.data ?? [];
+  // Newest orders first, regardless of the API's default ordering.
+  const all = useMemo(
+    () => [...(orders.data ?? [])].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()),
+    [orders.data],
+  );
   const isReady = !farmer.isLoading && !orders.isLoading && !farmer.isError && !orders.isError && !!farmer.data;
+  const showBrowse = filter === 'all' || filter === 'active';
 
   return (
     <Screen scroll={false}>
       <FlatList
         data={isReady ? all : []}
         keyExtractor={(o) => o.id}
-        renderItem={({ item }) => <OrderCard order={item} onPress={() => router.push(`/OrderDetails?id=${item.id}` as Href)} />}
+        renderItem={({ item }) => (
+          <OrderCard
+            order={item}
+            onPress={() => router.push(`/OrderDetails?id=${item.id}` as Href)}
+            onInvoice={async (o) => {
+              try {
+                await generateAndShareInvoice(o);
+              } catch (e) {
+                toast(errorMessage(e), 'error');
+              }
+            }}
+          />
+        )}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         initialNumToRender={10}
@@ -63,10 +84,10 @@ export default function FarmerOrdersScreen() {
               value={filter}
               onChange={setFilter}
               tabs={[
-                { value: 'all', label: 'All' },
                 { value: 'active', label: 'Active' },
                 { value: 'delivered', label: 'Delivered' },
                 { value: 'cancelled', label: 'Cancelled' },
+                { value: 'all', label: 'All' },
               ]}
               style={{ marginBottom: 14 }}
             />
@@ -82,14 +103,16 @@ export default function FarmerOrdersScreen() {
           ) : (
             <EmptyState
               icon="receipt-outline"
-              title={filter === 'all' ? 'No orders yet' : 'No orders in this view'}
+              title={filter === 'all' ? 'No orders yet' : filter === 'active' ? 'No active orders' : 'No orders in this view'}
               message={
                 filter === 'all'
                   ? 'Order seeds, fertilisers and crop protection from the marketplace. Your Channel Partner delivers to your village.'
-                  : 'Try a different filter to see your other orders.'
+                  : filter === 'active'
+                    ? 'You have no active orders right now. Browse the marketplace whenever you are ready to order.'
+                    : 'Try a different filter to see your other orders.'
               }
-              actionLabel={filter === 'all' ? 'Browse marketplace' : undefined}
-              onAction={filter === 'all' ? () => router.push('/FarmerMarket' as Href) : undefined}
+              actionLabel={showBrowse ? 'Browse marketplace' : undefined}
+              onAction={showBrowse ? () => router.push('/FarmerMarket' as Href) : undefined}
             />
           )
         }

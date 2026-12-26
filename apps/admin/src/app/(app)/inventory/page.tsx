@@ -143,7 +143,17 @@ export default function InventoryPage() {
         id: 'qty',
         header: 'Qty',
         accessorKey: 'qty',
-        cell: ({ row }) => <span className="font-bold tabular-nums text-ink">{row.original.type === 'damaged' ? '−' : '+'}{row.original.qty}</span>,
+        cell: ({ row }) => {
+          const sign =
+            row.original.type === 'adjustment'
+              ? row.original.qty < 0
+                ? '−'
+                : '+'
+              : row.original.type === 'received' || row.original.type === 'released'
+                ? '+'
+                : '−';
+          return <span className="font-bold tabular-nums text-ink">{sign}{Math.abs(row.original.qty)}</span>;
+        },
       },
       { id: 'order', header: 'Order', accessorFn: (r) => r.order_no ?? '', cell: ({ row }) => <span className="text-xs font-semibold text-ink-soft">{row.original.order_no ?? '—'}</span> },
       { id: 'by', header: 'By', accessorFn: (r) => r.created_by_name ?? '', cell: ({ row }) => <span className="text-xs text-ink-soft">{row.original.created_by_name ?? 'System'}</span> },

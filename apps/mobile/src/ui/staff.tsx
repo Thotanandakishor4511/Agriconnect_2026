@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -97,6 +97,7 @@ import {
   CommissionEntryRow,
   CommissionRuleRow,
   CommissionSummaryCard,
+  OrderItemsCard,
   OrderStatusBadge,
   OrderTimeline,
   PaymentBadge,
@@ -140,6 +141,7 @@ export function StaffMarketScreen() {
   const products = useProducts({ search: debounced, categoryId: categoryId || undefined, inStockOnly });
   const farmerId = useCartStore((s) => s.farmerId);
   const farmerName = useCartStore((s) => s.farmerName);
+  const cartItems = useCartStore((s) => s.items);
   const count = products.data?.length ?? 0;
 
   if (!farmerId) return <CartContextGate />;
@@ -157,7 +159,7 @@ export function StaffMarketScreen() {
       </FilterChipRow>
       <View style={[styles.rowBetween, { marginBottom: spacing.md }]}>
         <Text style={typography.small}>{products.isLoading ? 'Loading products…' : `${count} product${count === 1 ? '' : 's'}`}</Text>
-        <Chip label="In stock only" icon={inStockOnly ? 'checkmark-circle' : 'ellipse-outline'} selected={inStockOnly} onPress={() => setInStockOnly((v) => !v)} />
+        <Chip label="In Stock" icon={inStockOnly ? 'checkmark-circle' : 'ellipse-outline'} selected={inStockOnly} onPress={() => setInStockOnly((v) => !v)} />
       </View>
       {products.isLoading ? (
         <SkeletonList count={4} height={210} />
@@ -167,30 +169,47 @@ export function StaffMarketScreen() {
         <EmptyState icon="storefront-outline" title="No products found" message="Try a different search or clear the filters." actionLabel="Clear filters" onAction={() => { setSearch(''); setCategoryId(''); setInStockOnly(false); }} />
       ) : (
         <View style={styles.grid}>
-          {(products.data ?? []).map((p) => (
-            <ProductCard
-              key={p.id}
-              product={p}
-              onPress={() => router.push(`/ProductDetails?id=${p.id}` as Href)}
-              onAdd={() => {
-                const variant = [...p.variants].filter((v) => v.in_stock).sort((a, b) => a.price - b.price)[0];
-                if (!variant) {
-                  toast('This product is out of stock', 'error');
-                  return;
-                }
-                useCartStore.getState().addItem({
-                  variantId: variant.id,
-                  productId: p.id,
-                  productName: p.name,
-                  packSize: variant.pack_size,
-                  price: variant.price,
-                  imageUrl: p.images[0] ?? null,
-                  maxQty: variant.available_qty,
-                });
-                toast(`${p.name} (${variant.pack_size}) added`, 'success');
-              }}
-            />
-          ))}
+          {(products.data ?? []).map((p) => {
+            // Track one concrete variant per card: prefer a variant already in the cart,
+            // otherwise the cheapest in-stock variant, so + / − and stock limits always agree.
+            const inCart = cartItems.find((i) => i.productId === p.id);
+            const variant =
+              (inCart ? p.variants.find((v) => v.id === inCart.variantId) : undefined) ??
+              [...p.variants].filter((v) => v.in_stock).sort((a, b) => a.price - b.price)[0];
+            const cartQty = variant ? cartItems.find((i) => i.variantId === variant.id)?.qty ?? 0 : 0;
+            return (
+              <ProductCard
+                key={p.id}
+                product={p}
+                qty={cartQty}
+                maxQty={variant?.available_qty ?? 0}
+                onPress={() => router.push(`/ProductDetails?id=${p.id}` as Href)}
+                onIncrement={() => {
+                  if (!variant) {
+                    toast('This product is out of stock', 'error');
+                    return;
+                  }
+                  if (cartQty >= variant.available_qty) {
+                    toast(`Only ${variant.available_qty} available for ${variant.pack_size}`, 'error');
+                    return;
+                  }
+                  useCartStore.getState().addItem({
+                    variantId: variant.id,
+                    productId: p.id,
+                    productName: p.name,
+                    packSize: variant.pack_size,
+                    price: variant.price,
+                    imageUrl: p.images[0] ?? null,
+                    maxQty: variant.available_qty,
+                    qty: 1,
+                  });
+                }}
+                onDecrement={() => {
+                  if (variant) useCartStore.getState().setQty(variant.id, cartQty - 1);
+                }}
+              />
+            );
+          })}
         </View>
       )}
     </Screen>
@@ -208,8 +227,10 @@ export function StaffProductScreen() {
   const p = product.data;
   const [variantId, setVariantId] = useState('');
   const [qty, setQty] = useState(1);
+  const [imageIndex, setImageIndex] = useState(0);
   const farmerId = useCartStore((s) => s.farmerId);
   const farmerName = useCartStore((s) => s.farmerName);
+  const cartItems = useCartStore((s) => s.items);
 
   const selected = useMemo(() => {
     if (!p) return undefined;
@@ -217,6 +238,7 @@ export function StaffProductScreen() {
   }, [p, variantId]);
 
   useEffect(() => setQty(1), [variantId]);
+  useEffect(() => setImageIndex(0), [id]);
 
   if (product.isLoading) {
     return (
@@ -236,9 +258,15 @@ export function StaffProductScreen() {
     );
   }
   const inStock = !!selected?.in_stock;
+  const safeImageIndex = Math.min(imageIndex, Math.max(0, p.images.length - 1));
+  const maxQty = selected?.available_qty ?? 0;
+  const cartQty = cartItems.find((i) => i.variantId === selected?.id)?.qty ?? 0;
+  const remaining = Math.max(0, maxQty - cartQty);
+  const canAdd = inStock && remaining > 0;
+  const safeQty = Math.min(qty, Math.max(1, remaining));
 
   const add = () => {
-    if (!selected || !inStock) return;
+    if (!selected || !canAdd) return;
     if (!farmerId) {
       toast('Select a farmer before adding products', 'error');
       router.replace(farmersRouteForRole(profile.role) as Href);
@@ -252,9 +280,10 @@ export function StaffProductScreen() {
       price: selected.price,
       imageUrl: p.images[0] ?? null,
       maxQty: selected.available_qty,
-      qty,
+      qty: safeQty,
     });
-    toast(`${qty} × ${p.name} added for ${farmerName ?? 'farmer'}`, 'success');
+    setQty(1);
+    toast(`${safeQty} × ${p.name} added for ${farmerName ?? 'farmer'}`, 'success');
   };
 
   return (
@@ -262,14 +291,55 @@ export function StaffProductScreen() {
       footer={
         <BottomBar>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button title={farmerId ? 'Add to cart' : 'Choose farmer first'} icon="cart-outline" variant="secondary" onPress={add} disabled={!inStock} style={{ flex: 1 }} />
-            <Button title="Add & view cart" icon="flash-outline" onPress={() => { add(); if (farmerId) router.push('/Cart' as Href); }} disabled={!inStock || !farmerId} style={{ flex: 1 }} />
+            <Button title={!canAdd && inStock ? 'Max in cart' : farmerId ? 'Add to cart' : 'Choose farmer first'} icon="cart-outline" variant="secondary" onPress={add} disabled={!canAdd} style={{ flex: 1 }} />
+            <Button title="Add & view cart" icon="flash-outline" onPress={() => { add(); if (farmerId) router.push('/Cart' as Href); }} disabled={!canAdd || !farmerId} style={{ flex: 1 }} />
           </View>
         </BottomBar>
       }
     >
       <TopBar title={p.name} subtitle={p.brand?.name ?? undefined} profileId={profile.id} onBack={() => router.back()} />
-      <RemoteImage uri={p.images[0]} height={220} radius={radius.lg} />
+      <View style={styles.heroImage}>
+        <RemoteImage uri={p.images[safeImageIndex] ?? p.images[0]} height={220} radius={radius.lg} />
+        {p.images.length > 1 ? (
+          <>
+            <Pressable
+              onPress={() => setImageIndex((i) => (i - 1 + p.images.length) % p.images.length)}
+              accessibilityLabel="Previous image"
+              accessibilityRole="button"
+              style={[styles.galleryArrow, { left: 10 }]}
+            >
+              <Ionicons name="chevron-back" size={20} color={colors.text} />
+            </Pressable>
+            <Pressable
+              onPress={() => setImageIndex((i) => (i + 1) % p.images.length)}
+              accessibilityLabel="Next image"
+              accessibilityRole="button"
+              style={[styles.galleryArrow, { right: 10 }]}
+            >
+              <Ionicons name="chevron-forward" size={20} color={colors.text} />
+            </Pressable>
+            <View style={styles.galleryCounter}>
+              <Text style={styles.galleryCounterText}>{safeImageIndex + 1} / {p.images.length}</Text>
+            </View>
+          </>
+        ) : null}
+      </View>
+      {p.images.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 9, marginTop: 10, paddingVertical: 2 }}>
+          {p.images.map((img, i) => (
+            <Pressable
+              key={`${img}-${i}`}
+              onPress={() => setImageIndex(i)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: i === safeImageIndex }}
+              accessibilityLabel={`View image ${i + 1} of ${p.images.length}`}
+              style={[styles.thumbWrap, i === safeImageIndex && styles.thumbWrapActive]}
+            >
+              <RemoteImage uri={img} height={60} radius={radius.sm} style={{ width: 60 }} />
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : null}
       <Card style={{ marginTop: spacing.md }}>
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
           {p.category ? <Badge label={p.category.name} tone="green" size="sm" /> : null}
@@ -297,15 +367,18 @@ export function StaffProductScreen() {
       {inStock && selected ? (
         <Card style={{ marginTop: spacing.md }}>
           <View style={styles.rowBetween}>
-            <View>
-              <Text style={typography.small}>Quantity</Text>
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <Text style={typography.small}>Add quantity</Text>
               <Text style={{ fontSize: 18, fontWeight: '800', color: colors.text }}>
-                {formatCurrency(selected.price * qty)}
-                <Text style={typography.small}> · {qty} × {formatCurrency(selected.price)}</Text>
+                {remaining > 0 ? formatCurrency(selected.price * safeQty) : 'Maximum in cart'}
+                {remaining > 0 ? <Text style={typography.small}> · {safeQty} × {formatCurrency(selected.price)}</Text> : null}
               </Text>
             </View>
-            <Stepper value={qty} onChange={setQty} min={1} max={Math.max(1, selected.available_qty)} />
+            {remaining > 0 ? <Stepper value={safeQty} onChange={setQty} min={1} max={remaining} /> : null}
           </View>
+          <Text style={[typography.small, { marginTop: 8, fontWeight: '700', color: cartQty > 0 ? colors.primaryDark : colors.muted }]}>
+            In cart: {cartQty} · You can add {remaining} more (of {maxQty} available)
+          </Text>
           <Text style={[typography.small, { marginTop: 8 }]}>5% bulk discount applies when subtotal crosses {formatCurrency(DISCOUNT_THRESHOLD)}. Payment is cash on delivery only.</Text>
         </Card>
       ) : null}
@@ -456,16 +529,9 @@ export function StaffCheckoutScreen({ source }: { source: 'channel_partner' | 'a
         <TextField label="Note for the farmer / branch (optional)" icon="document-text-outline" value={note} onChangeText={setNote} placeholder="e.g. Advised after field visit on 12 Dec" />
       </Card>
       <SectionTitle title="Order summary" icon="receipt-outline" />
+      <OrderItemsCard items={items} />
+      <View style={{ height: spacing.md }} />
       <Card style={{ gap: 8 }}>
-        {items.map((i) => (
-          <View key={i.variantId} style={styles.rowBetween}>
-            <Text style={{ fontSize: 13.5, color: colors.textSoft, flex: 1, paddingRight: 8 }} numberOfLines={1}>
-              {i.productName} ({i.packSize}) × {i.qty}
-            </Text>
-            <Text style={{ fontSize: 13.5, fontWeight: '700', color: colors.text }}>{formatCurrency(i.price * i.qty)}</Text>
-          </View>
-        ))}
-        <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 2 }} />
         <KeyValue label="Subtotal" value={formatCurrency(totals.subtotal)} />
         {totals.discount > 0 ? <KeyValue label="Bulk discount (5%)" value={`− ${formatCurrency(totals.discount)}`} /> : null}
         <KeyValue label="Total (COD)" value={formatCurrency(totals.total)} strong />
@@ -499,22 +565,30 @@ function StaffOrderActions({ order, profile }: { order: OrderWithRelations; prof
   const styles = useThemeStyles(makeStyles);
   const toast = useToast();
   const [note, setNote] = useState('');
+  const [cashReceived, setCashReceived] = useState('');
+  const [captureConfirmed, setCaptureConfirmed] = useState(false);
   const [showCancel, setShowCancel] = useState<null | 'rejected' | 'cancelled'>(null);
   const [error, setError] = useState<string | null>(null);
 
   const mutation = useApiMutation(
-    (vars: { status: OrderStatus; note?: string }) =>
-      getApi().orders.updateOrderStatusById({
+    (vars: { status: OrderStatus; note?: string; cashReceived?: number }) => {
+      const collects = vars.status === 'payment_confirmed' || vars.status === 'delivered';
+      const cashNote = collects && vars.cashReceived != null ? `Cash received: ${formatCurrency(vars.cashReceived)}` : '';
+      const combinedNote = [vars.note, cashNote].filter(Boolean).join(' · ') || undefined;
+      return getApi().orders.updateOrderStatusById({
         orderId: order.id,
         status: vars.status,
-        note: vars.note,
+        note: combinedNote,
         actor: profile,
-        paymentCollected: vars.status === 'payment_confirmed' || vars.status === 'delivered',
-      }),
+        paymentCollected: collects,
+      });
+    },
     {
       onSuccess: (_data, vars) => {
         toast(`Order moved to "${ORDER_STATUS_LABELS[vars.status]}"`, 'success');
         setNote('');
+        setCashReceived('');
+        setCaptureConfirmed(false);
         setShowCancel(null);
         setError(null);
       },
@@ -522,6 +596,7 @@ function StaffOrderActions({ order, profile }: { order: OrderWithRelations; prof
   );
 
   const next = (ORDER_TRANSITIONS[order.status] ?? []).filter((s) => s !== 'cancelled' && s !== 'rejected');
+  const collectsPayment = next.some((s) => s === 'delivered' || s === 'payment_confirmed');
   const canCancel = (ORDER_TRANSITIONS[order.status] ?? []).includes('cancelled');
   const canReject = (ORDER_TRANSITIONS[order.status] ?? []).includes('rejected');
 
@@ -535,8 +610,19 @@ function StaffOrderActions({ order, profile }: { order: OrderWithRelations; prof
 
   const run = async (status: OrderStatus, withNote?: string) => {
     setError(null);
+    const isTerminal = status === 'cancelled' || status === 'rejected';
+    if (!isTerminal && !captureConfirmed) {
+      setError('Please tick the capture confirmation before updating the status.');
+      return;
+    }
+    const collects = status === 'payment_confirmed' || status === 'delivered';
+    const amount = Number(cashReceived.replace(/[^0-9.]/g, ''));
+    if (collects && (!Number.isFinite(amount) || amount < order.total)) {
+      setError(`Enter cash received of at least ${formatCurrency(order.total)} before marking payment collected.`);
+      return;
+    }
     try {
-      await mutation.mutateAsync({ status, note: withNote });
+      await mutation.mutateAsync({ status, note: withNote, cashReceived: collects ? amount : undefined });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not update order');
     }
@@ -555,6 +641,26 @@ function StaffOrderActions({ order, profile }: { order: OrderWithRelations; prof
                 : 'Move the order to the next stage. The farmer is notified automatically.'}
           </Text>
           <TextField label="Note (optional, visible in timeline)" icon="chatbox-ellipses-outline" value={note} onChangeText={setNote} placeholder="e.g. Packed and handed to delivery" />
+          {collectsPayment ? (
+            <TextField
+              label="Cash received from farmer (₹)"
+              required
+              icon="cash-outline"
+              value={cashReceived}
+              onChangeText={(t) => { setCashReceived(t.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 10)); setError(null); }}
+              placeholder={String(order.total)}
+              keyboardType="decimal-pad"
+            />
+          ) : null}
+          <Pressable
+            onPress={() => { setCaptureConfirmed((v) => !v); setError(null); }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: captureConfirmed }}
+            style={styles.captureRow}
+          >
+            <Ionicons name={captureConfirmed ? 'checkbox' : 'square-outline'} size={20} color={captureConfirmed ? colors.primary : colors.muted} />
+            <Text style={typography.small}>Capture &amp; confirm this status update (required)</Text>
+          </Pressable>
           <View style={{ gap: 8 }}>
             {next.map((s) => (
               <Button
@@ -1320,10 +1426,17 @@ const makeStyles = defineStyles((c) => ({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  heroImage: { borderRadius: radius.lg },
+  thumbWrap: { borderRadius: radius.sm + 2, borderWidth: 1, borderColor: c.border, padding: 2, backgroundColor: c.card },
+  thumbWrapActive: { borderWidth: 2, borderColor: c.primary },
+  galleryArrow: { position: 'absolute', top: 92, width: 36, height: 36, borderRadius: 18, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', shadowColor: c.shadow, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
+  galleryCounter: { position: 'absolute', right: 10, bottom: 10, backgroundColor: c.packTagBg, paddingHorizontal: 9, paddingVertical: 4, borderRadius: radius.full },
+  galleryCounterText: { color: c.white, fontSize: 11, fontWeight: '800' },
   variantRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.card, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.border, padding: 12 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: c.borderStrong, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.primary },
   actionError: { color: c.danger, fontSize: 12.5, fontWeight: '700', marginTop: 8 },
+  captureRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: spacing.sm, marginBottom: spacing.sm },
   callBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center' },
   todayTag: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: c.accentLight, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, marginBottom: 6 },
   photoAdd: { width: 78, height: 78, borderRadius: 10, borderWidth: 1.5, borderColor: c.primaryMid, borderStyle: 'dashed', backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center' },

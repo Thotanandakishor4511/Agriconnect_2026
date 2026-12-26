@@ -37,7 +37,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     try {
       return api.auth.subscribeToAuthStateChange((profile) => {
         // Supabase emits for sign-in / sign-out and token events.
-        if (profile) setProfile(profile);
+        setProfile(profile);
       });
     } catch {
       return undefined;

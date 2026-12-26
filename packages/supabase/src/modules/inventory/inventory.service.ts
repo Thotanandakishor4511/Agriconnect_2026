@@ -46,7 +46,8 @@ export function createInventoryService(sb: AgriSupabaseClient): InventoryService
       await repo.insertStockLedgerEntry({
         variant_id: input.variantId,
         type: input.type,
-        qty: Math.abs(qty),
+        // Preserve sign for manual adjustments so the ledger can show +/- accurately.
+        qty: input.type === 'adjustment' ? delta : Math.abs(qty),
         note: input.note.trim(),
         created_by: input.profileId,
       });

@@ -6,6 +6,7 @@ import {
   formatCurrency,
   type ColorTokens
 } from '@agriconnect/shared';
+import { getApi } from '@agriconnect/supabase';
 import {
   Badge,
   Button,
@@ -16,6 +17,7 @@ import {
   Screen,
   TopBar,
   colors,
+  errorMessage,
   radius,
   spacing,
   typography,
@@ -29,6 +31,7 @@ import {
 
 export default function CropDetailsScreen() {
   const styles = useThemeStyles(makeStyles);
+  const [addingId, setAddingId] = useState<string | null>(null);
   const params = useLocalSearchParams<{ id?: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
   const router = useRouter();
@@ -163,19 +166,35 @@ export default function CropDetailsScreen() {
                                 title={canAdd ? 'Add to cart' : product.in_stock ? 'Unavailable' : 'Out of stock'}
                                 icon="cart-outline"
                                 size="sm"
-                                disabled={!canAdd}
-                                onPress={() => {
-                                  if (!product.variant_id) return;
-                                  useCartStore.getState().addItem({
-                                    variantId: product.variant_id,
-                                    productId: product.id,
-                                    productName: product.name,
-                                    packSize: product.pack_size,
-                                    price: product.price,
-                                    imageUrl: product.image_url,
-                                    maxQty: 99,
-                                  });
-                                  toast(`${product.name} (${product.pack_size}) added to cart`, 'success');
+                                loading={addingId === product.id}
+                                disabled={!canAdd || addingId !== null}
+                                onPress={async () => {
+                                  if (!product.variant_id || addingId !== null) return;
+                                  setAddingId(product.id);
+                                  try {
+                                    const detail = await getApi().catalog.getProductById(product.id);
+                                    const variant =
+                                      detail?.variants.find((v) => v.id === product.variant_id) ??
+                                      detail?.variants.find((v) => v.in_stock);
+                                    if (!variant || !variant.in_stock) {
+                                      toast('This pack is out of stock', 'error');
+                                      return;
+                                    }
+                                    useCartStore.getState().addItem({
+                                      variantId: variant.id,
+                                      productId: product.id,
+                                      productName: product.name,
+                                      packSize: variant.pack_size,
+                                      price: variant.price,
+                                      imageUrl: product.image_url,
+                                      maxQty: variant.available_qty,
+                                    });
+                                    toast(`${product.name} (${variant.pack_size}) added to cart`, 'success');
+                                  } catch (e) {
+                                    toast(errorMessage(e), 'error');
+                                  } finally {
+                                    setAddingId(null);
+                                  }
                                 }}
                                 style={{ flex: 1 }}
                               />

@@ -3,11 +3,14 @@ import {Pressable, Text, View} from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
+  MOCK_OTP,
   MOBILE_ROLES,
   ROLE_LABELS,
   dashboardRouteForRole,
   mobileRegistrationSchema,
   normalizePhone,
+  otpSchema,
+  phoneSchema,
   type MobileRole,
   type ColorTokens
 } from '@agriconnect/shared';
@@ -24,6 +27,7 @@ import {
   TextField,
   colors,
   errorMessage,
+  radius,
   shadowSoft,
   spacing,
   typography,
@@ -60,7 +64,10 @@ export default function RegisterScreen() {
   const [role, setRole] = useState<MobileRole>('farmer');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState(verifiedPhone);
-  const [phoneLocked, setPhoneLocked] = useState(verifiedPhone.length === 10);
+  const [phoneVerified, setPhoneVerified] = useState(verifiedPhone.length === 10);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpBusy, setOtpBusy] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [villageId, setVillageId] = useState('');
@@ -70,6 +77,7 @@ export default function RegisterScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+  const [otpInfo, setOtpInfo] = useState<string | null>(null);
 
   // BRD: public self-registration is for farmers only. Agronomist and Channel Partner
   // accounts are provisioned by the branch admin. To restore all three roles, use:
@@ -98,7 +106,79 @@ export default function RegisterScreen() {
     setBanner(null);
   };
 
+  /** Direct visitors (without the Login OTP redirect) must verify their number here. */
+  const sendPhoneOtp = async () => {
+    const parsed = phoneSchema.safeParse({ phone });
+    if (!parsed.success) {
+      setErrors({ phone: parsed.error.issues[0]?.message ?? 'Enter a valid mobile number' });
+      return;
+    }
+    setErrors({});
+    setBanner(null);
+    const normalized = normalizePhone(phone);
+    setPhone(normalized);
+    setOtpBusy(true);
+    try {
+      // Lookup does NOT create a session — avoid signing into an existing account.
+      const lookup = await getApi().auth.lookupUserProfileByPhone(normalized);
+      if (lookup.exists) {
+        setOtpSent(false);
+        setOtpInfo('This mobile number already has an account. Please sign in instead.');
+        return;
+      }
+      setOtpCode('');
+      setOtpInfo(`Use verification code ${MOCK_OTP} to verify your mobile number.`);
+      setOtpSent(true);
+    } catch (e) {
+      setBanner(errorMessage(e));
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
+  const verifyPhoneOtp = async () => {
+    const parsed = otpSchema.safeParse({ code: otpCode });
+    if (!parsed.success) {
+      setErrors({ code: parsed.error.issues[0]?.message ?? 'Enter the 6-digit OTP' });
+      return;
+    }
+    setErrors({});
+    setBanner(null);
+    const normalized = normalizePhone(phone);
+    setOtpBusy(true);
+    try {
+      // Guard again before calling the OTP login endpoint.
+      const lookup = await getApi().auth.lookupUserProfileByPhone(normalized);
+      if (lookup.exists) {
+        setOtpSent(false);
+        setOtpInfo('This mobile number already has an account. Please sign in instead.');
+        return;
+      }
+      const result = await getApi().auth.verifyPhoneOtpCode(normalized, parsed.data.code);
+      if (!result.needsRegistration && result.profile) {
+        // Fallback for a race: clear any session minted by the OTP endpoint.
+        await getApi().auth.signOutCurrentSession().catch(() => undefined);
+        setOtpInfo('This mobile number already has an account. Please sign in instead.');
+        setOtpSent(false);
+        return;
+      }
+      setPhoneVerified(true);
+      setOtpSent(false);
+      setOtpCode('');
+      setOtpInfo(null);
+      toast('Mobile number verified', 'success');
+    } catch (e) {
+      setErrors({ code: errorMessage(e) });
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
   const submit = async () => {
+    if (!phoneVerified) {
+      setErrors({ phone: 'Verify your mobile number with OTP before creating an account.' });
+      return;
+    }
     const fullNameValue = fullName.trim();
     const emailValue = email.trim();
     const parsed = mobileRegistrationSchema.safeParse({
@@ -161,7 +241,7 @@ export default function RegisterScreen() {
         </Pressable>
         <View style={{ flex: 1 }}>
           <Text style={typography.h2}>Create your account</Text>
-          {phoneLocked ? (
+          {phoneVerified ? (
             <View style={styles.verifiedRow}>
               <Ionicons name="checkmark-circle" size={14} color={colors.primary} />
               <Text style={styles.verifiedText}>Mobile +91 {phone} verified</Text>
@@ -172,6 +252,7 @@ export default function RegisterScreen() {
         </View>
       </View>
 
+      {otpInfo ? <Banner tone="info" message={otpInfo} /> : null}
       {banner ? <Banner tone="danger" title="Could not register" message={banner} /> : null}
 
       <SectionTitle title="Account type" icon="people-outline" style={{ marginTop: spacing.md }} />
@@ -214,26 +295,68 @@ export default function RegisterScreen() {
           required
           icon="call-outline"
           value={phone}
-          editable={!phoneLocked}
+          editable={!phoneVerified}
           onChangeText={(t) => { setPhone(t.replace(/[^0-9]/g, '').slice(0, 10)); if (errors.phone) setErrors((e) => ({ ...e, phone: '' })); }}
           placeholder="10-digit mobile number"
           keyboardType="number-pad"
           maxLength={10}
           error={errors.phone}
-          hint={phoneLocked ? undefined : 'Use this number later for OTP or password sign in.'}
-          containerStyle={{ marginBottom: phoneLocked ? 4 : spacing.md }}
+          hint={phoneVerified ? undefined : 'We will send a one-time code to verify this number.'}
+          containerStyle={{ marginBottom: phoneVerified ? 4 : spacing.md }}
         />
-        {phoneLocked ? (
+        {phoneVerified ? (
           <View style={styles.changeRow}>
             <View style={styles.verifiedRow}>
               <Ionicons name="checkmark-circle" size={14} color={colors.primary} />
               <Text style={styles.verifiedText}>Number verified</Text>
             </View>
-            <Pressable onPress={() => setPhoneLocked(false)} hitSlop={8} accessibilityRole="button">
+            <Pressable
+              onPress={() => { setPhoneVerified(false); setOtpSent(false); setOtpCode(''); setBanner(null); setOtpInfo(null); setErrors({}); }}
+              hitSlop={8}
+              accessibilityRole="button"
+            >
               <Text style={styles.changeLink}>Change number</Text>
             </Pressable>
           </View>
-        ) : null}
+        ) : (
+          <View style={styles.otpBox}>
+            {otpSent ? (
+              <>
+                <TextField
+                  label="Verification code (OTP)"
+                  required
+                  icon="key-outline"
+                  value={otpCode}
+                  onChangeText={(t) => { setOtpCode(t.replace(/[^0-9]/g, '').slice(0, 6)); if (errors.code) setErrors((e) => ({ ...e, code: '' })); }}
+                  placeholder="6-digit code"
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  error={errors.code}
+                  containerStyle={{ marginBottom: spacing.sm }}
+                />
+                <Button title="Verify mobile number" icon="checkmark-circle-outline" size="sm" loading={otpBusy} onPress={() => void verifyPhoneOtp()} />
+                <Pressable
+                  onPress={() => { setOtpSent(false); setOtpCode(''); setBanner(null); setOtpInfo(null); }}
+                  hitSlop={8}
+                  style={{ alignSelf: 'center', marginTop: 10 }}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.changeLink}>Use a different number</Text>
+                </Pressable>
+              </>
+            ) : (
+              <Button
+                title="Send OTP"
+                icon="chatbubble-ellipses-outline"
+                variant="secondary"
+                size="sm"
+                disabled={phone.length !== 10}
+                loading={otpBusy}
+                onPress={() => void sendPhoneOtp()}
+              />
+            )}
+          </View>
+        )}
       </Card>
 
       {role === 'farmer' ? (
@@ -324,7 +447,15 @@ export default function RegisterScreen() {
         </>
       ) : null}
 
-      <Button title="Create account & continue" icon="checkmark-circle-outline" size="lg" onPress={submit} loading={busy} style={{ marginTop: spacing.xl }} />
+      <Button
+        title={phoneVerified ? 'Create account & continue' : 'Verify mobile number first'}
+        icon="checkmark-circle-outline"
+        size="lg"
+        onPress={submit}
+        loading={busy}
+        disabled={!phoneVerified}
+        style={{ marginTop: spacing.xl }}
+      />
       <View style={styles.secureNote}>
         <Ionicons name="shield-checkmark-outline" size={14} color={colors.muted} />
         <Text style={[typography.small, { flex: 1 }]}>
@@ -346,6 +477,7 @@ const makeStyles = defineStyles((c) => ({
   back: { width: 42, height: 42, borderRadius: 21, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', ...shadowSoft },
   verifiedRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
   verifiedText: { fontSize: 12.5, fontWeight: '700', color: c.primaryDark },
+  otpBox: { marginTop: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: c.bgAlt, borderWidth: 1, borderColor: c.border },
   changeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
   changeLink: { color: c.primary, fontWeight: '800', fontSize: 13 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },

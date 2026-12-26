@@ -116,7 +116,7 @@ export function Field({ label, required, error, hint, children, className }: { l
     <div className={cn('mb-3.5', className)}>
       {label ? <Label required={required}>{label}</Label> : null}
       {children}
-      {!error && hint ? <p className="mt-1 text-xs text-ink-muted">{hint}</p> : null}
+      {error ? <p className="mt-1 text-xs font-semibold text-danger">{error}</p> : hint ? <p className="mt-1 text-xs text-ink-muted">{hint}</p> : null}
     </div>
   );
 }

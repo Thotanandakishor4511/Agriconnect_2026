@@ -14,6 +14,7 @@ import {
   Button,
   Card,
   KeyValue,
+  OrderItemsCard,
   Screen,
   SectionTitle,
   SelectField,
@@ -135,17 +136,8 @@ function FarmerCheckoutScreen() {
       </Card>
 
       <SectionTitle title="Order summary" icon="receipt-outline" />
-      <Card style={{ gap: 8 }}>
-        {items.map((i) => (
-          <View key={i.variantId} style={styles.rowBetween}>
-            <Text style={{ fontSize: 13.5, color: colors.textSoft, flex: 1, paddingRight: 8 }} numberOfLines={1}>
-              {i.productName} ({i.packSize}) × {i.qty}
-            </Text>
-            <Text style={{ fontSize: 13.5, fontWeight: '700', color: colors.text }}>{formatCurrency(i.price * i.qty)}</Text>
-          </View>
-        ))}
-      </Card>
-      <View style={{ height: 10 }} />
+      <OrderItemsCard items={items} />
+      <View style={{ height: spacing.md }} />
       <CartTotalsCard items={items} />
 
       <Card tone="info" style={{ marginTop: spacing.md }}>

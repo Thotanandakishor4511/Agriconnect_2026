@@ -8,7 +8,7 @@ interface AuthState {
   profile: Profile | null;
   ready: boolean;
   bootstrap: () => Promise<void>;
-  setProfile: (profile: Profile) => void;
+  setProfile: (profile: Profile | null) => void;
   signOut: () => Promise<void>;
 }
 
