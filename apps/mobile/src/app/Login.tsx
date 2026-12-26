@@ -15,7 +15,7 @@ import {
 } from '@agriconnect/shared';
 import { getApi } from '@agriconnect/supabase';
 import {
-  BrandRow,
+  BrandMark,
   Button,
   SegmentedTabs,
   TextField,
@@ -81,7 +81,6 @@ export default function LoginScreen() {
     setOtpPhone(normalizePhone(phone));
     setCode('');
     setStep('otp');
-    setBanner(`Use verification code ${MOCK_OTP} to continue.`);
   };
 
   const verifyOtp = async () => {
@@ -176,7 +175,11 @@ export default function LoginScreen() {
     <View style={styles.root}>
       <View style={styles.shell}>
         <SafeAreaView edges={['top']} style={styles.header}>
-          <BrandRow size={44} />
+          <View style={styles.brandCenter}>
+            <BrandMark size={76} />
+            <Text style={styles.brandName}>{brand.name}</Text>
+            <Text style={styles.brandTagline}>{brand.tagline}</Text>
+          </View>
           <View style={styles.welcomeCopy}>
             <Text style={styles.welcomeTitle}>Welcome back.</Text>
             <Text style={styles.welcomeSub}>Sign in to continue to your dashboard.</Text>
@@ -194,7 +197,7 @@ export default function LoginScreen() {
               <View style={styles.card}>
                 <View style={styles.cardHead}>
                   <View style={styles.flex}>
-                    <Text style={styles.cardTitle}>Sign in to {brand.name}</Text>
+                    <Text style={styles.cardTitle}>Sign in</Text>
                     <Text style={styles.cardSub}>Use mobile OTP or email &amp; password.</Text>
                   </View>
                   <View style={styles.secureBadge}>
@@ -258,10 +261,6 @@ export default function LoginScreen() {
                       maxLength={10}
                       error={errors.phone}
                     />
-                    <View style={styles.demoNote}>
-                      <Ionicons name="information-circle-outline" size={15} color={colors.primary} />
-                      <Text style={styles.demoNoteText}>Demo verification code: {MOCK_OTP}</Text>
-                    </View>
                     <Button title="Send OTP" icon="chatbubble-ellipses-outline" onPress={sendOtp} />
                     <TrustRow />
                   </>
@@ -292,13 +291,10 @@ export default function LoginScreen() {
                       keyboardType="number-pad"
                       maxLength={6}
                       error={errors.code}
-                      hint={`Enter ${MOCK_OTP}. A new number will continue to registration.`}
+                      hint={`Demo OTP: ${MOCK_OTP}`}
                       inputStyle={styles.otpInput}
                     />
                     <Button title="Verify & continue" icon="checkmark-circle-outline" onPress={verifyOtp} loading={busy} />
-                    <Pressable onPress={() => setCode(MOCK_OTP)} style={styles.fillOtp} accessibilityRole="button">
-                      <Text style={styles.link}>Fill OTP ({MOCK_OTP})</Text>
-                    </Pressable>
                   </>
                 ) : null}
 
@@ -361,10 +357,13 @@ const makeStyles = defineStyles((c) => ({
   flex: { flex: 1 },
   root: { flex: 1, backgroundColor: c.canvas, alignItems: 'center' },
   shell: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: c.cream },
-  header: { paddingHorizontal: 24, paddingTop: 10, paddingBottom: 26 },
-  welcomeCopy: { marginTop: 32 },
-  welcomeTitle: { ...typography.display },
-  welcomeSub: { color: c.muted, fontSize: 13.5, lineHeight: 20, marginTop: 7 },
+  header: { paddingHorizontal: 24, paddingTop: 14, paddingBottom: 24, alignItems: 'center' },
+  brandCenter: { alignItems: 'center' },
+  brandName: { color: c.deepGreen, fontSize: 26, fontWeight: '800', letterSpacing: -0.6, marginTop: 10, textAlign: 'center' },
+  brandTagline: { color: c.muted, fontSize: 12.5, marginTop: 2, textAlign: 'center' },
+  welcomeCopy: { marginTop: 20, alignItems: 'center' },
+  welcomeTitle: { ...typography.h2, textAlign: 'center' },
+  welcomeSub: { color: c.muted, fontSize: 13, lineHeight: 19, marginTop: 4, textAlign: 'center' },
   surface: {
     flex: 1,
     backgroundColor: c.card,
@@ -394,18 +393,6 @@ const makeStyles = defineStyles((c) => ({
     justifyContent: 'center',
   },
   tabs: { marginBottom: 20 },
-  demoNote: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    backgroundColor: c.primaryLight,
-    borderRadius: radius.sm,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    marginTop: -4,
-    marginBottom: 14,
-  },
-  demoNoteText: { fontSize: 12.5, fontWeight: '600', color: c.primaryDark },
   trustRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -454,7 +441,6 @@ const makeStyles = defineStyles((c) => ({
   otpHeadLabel: { fontSize: 11.5, color: c.muted, fontWeight: '700' },
   otpHeadPhone: { fontSize: 16, fontWeight: '800', color: c.text, marginTop: 2 },
   otpInput: { letterSpacing: 6, fontSize: 18, fontWeight: '800' },
-  fillOtp: { marginTop: 12, alignSelf: 'center', paddingVertical: 4 },
   footerRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -51,6 +51,7 @@ export function createQueriesService(sb: AgriSupabaseClient): QueriesService {
           farmer_phone: input.profile.phone,
           village_name: null,
           resolved_by_name: null,
+          resolved_by_role: null,
         }
       );
     },

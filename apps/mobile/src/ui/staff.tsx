@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import {
@@ -52,7 +52,7 @@ import {
   useVisitReports,
   useVisitSchedules,
 } from './hooks';
-import { useAuthStore, useCartStore } from './store';
+import { addVariantToCart, useAuthStore, useCartStore } from './store';
 import { useProfile } from './providers';
 import {
   colors,
@@ -139,6 +139,7 @@ export function StaffMarketScreen() {
   const debounced = useDebounced(search, 300);
   const categories = useCategories();
   const products = useProducts({ search: debounced, categoryId: categoryId || undefined, inStockOnly });
+  useFocusEffect(useCallback(() => { void products.refetch(); }, [products.refetch]));
   const farmerId = useCartStore((s) => s.farmerId);
   const farmerName = useCartStore((s) => s.farmerName);
   const cartItems = useCartStore((s) => s.items);
@@ -189,20 +190,8 @@ export function StaffMarketScreen() {
                     toast('This product is out of stock', 'error');
                     return;
                   }
-                  if (cartQty >= variant.available_qty) {
-                    toast(`Only ${variant.available_qty} available for ${variant.pack_size}`, 'error');
-                    return;
-                  }
-                  useCartStore.getState().addItem({
-                    variantId: variant.id,
-                    productId: p.id,
-                    productName: p.name,
-                    packSize: variant.pack_size,
-                    price: variant.price,
-                    imageUrl: p.images[0] ?? null,
-                    maxQty: variant.available_qty,
-                    qty: 1,
-                  });
+                  const result = addVariantToCart(variant, p, 1);
+                  if (!result.ok) toast(result.message, 'error');
                 }}
                 onDecrement={() => {
                   if (variant) useCartStore.getState().setQty(variant.id, cartQty - 1);
@@ -226,7 +215,6 @@ export function StaffProductScreen() {
   const product = useProduct(id || undefined);
   const p = product.data;
   const [variantId, setVariantId] = useState('');
-  const [qty, setQty] = useState(1);
   const [imageIndex, setImageIndex] = useState(0);
   const farmerId = useCartStore((s) => s.farmerId);
   const farmerName = useCartStore((s) => s.farmerName);
@@ -237,8 +225,8 @@ export function StaffProductScreen() {
     return p.variants.find((v) => v.id === variantId) ?? p.variants.find((v) => v.in_stock) ?? p.variants[0];
   }, [p, variantId]);
 
-  useEffect(() => setQty(1), [variantId]);
-  useEffect(() => setImageIndex(0), [id]);
+  useEffect(() => { setImageIndex(0); setVariantId(''); }, [id]);
+  useFocusEffect(useCallback(() => { void product.refetch(); }, [product.refetch]));
 
   if (product.isLoading) {
     return (
@@ -263,16 +251,40 @@ export function StaffProductScreen() {
   const cartQty = cartItems.find((i) => i.variantId === selected?.id)?.qty ?? 0;
   const remaining = Math.max(0, maxQty - cartQty);
   const canAdd = inStock && remaining > 0;
-  const safeQty = Math.min(qty, Math.max(1, remaining));
 
-  const add = () => {
-    if (!selected || !canAdd) return;
+  // Single state = cart store. + / − and Add to cart stay on the cart;
+  // Buy now uses a transient express item and never changes the cart.
+  const add = (): boolean => {
+    if (!selected || !inStock) return false;
     if (!farmerId) {
       toast('Select a farmer before adding products', 'error');
       router.replace(farmersRouteForRole(profile.role) as Href);
+      return false;
+    }
+    if (cartQty > 0) {
+      router.push('/Cart' as Href);
+      return true;
+    }
+    const result = addVariantToCart(selected, p, 1);
+    toast(
+      result.ok ? `${result.added} × ${p.name} added for ${farmerName ?? 'farmer'}` : result.message,
+      result.ok ? 'success' : 'error',
+    );
+    return result.ok;
+  };
+
+  const buyNow = () => {
+    if (!selected || !inStock || !farmerId) {
+      toast('Select a farmer before buying', 'error');
+      router.replace(farmersRouteForRole(profile.role) as Href);
       return;
     }
-    useCartStore.getState().addItem({
+    const liveQty = useCartStore.getState().items.find((i) => i.variantId === selected.id)?.qty ?? 0;
+    if (selected.available_qty - liveQty < 1) {
+      toast(`Maximum available quantity (${selected.available_qty}) is already in the cart`, 'error');
+      return;
+    }
+    useCartStore.getState().setExpressItem({
       variantId: selected.id,
       productId: p.id,
       productName: p.name,
@@ -280,10 +292,22 @@ export function StaffProductScreen() {
       price: selected.price,
       imageUrl: p.images[0] ?? null,
       maxQty: selected.available_qty,
-      qty: safeQty,
+      qty: 1,
     });
-    setQty(1);
-    toast(`${safeQty} × ${p.name} added for ${farmerName ?? 'farmer'}`, 'success');
+    router.push('/Checkout?express=1' as Href);
+  };
+
+  const changeQty = (next: number) => {
+    if (!selected) return;
+    if (next > cartQty) {
+      if (!farmerId) {
+        toast('Select a farmer before adding products', 'error');
+        router.replace(farmersRouteForRole(profile.role) as Href);
+        return;
+      }
+      const result = addVariantToCart(selected, p, 1);
+      if (!result.ok) toast(result.message, 'error');
+    } else useCartStore.getState().setQty(selected.id, next);
   };
 
   return (
@@ -291,8 +315,15 @@ export function StaffProductScreen() {
       footer={
         <BottomBar>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button title={!canAdd && inStock ? 'Max in cart' : farmerId ? 'Add to cart' : 'Choose farmer first'} icon="cart-outline" variant="secondary" onPress={add} disabled={!canAdd} style={{ flex: 1 }} />
-            <Button title="Add & view cart" icon="flash-outline" onPress={() => { add(); if (farmerId) router.push('/Cart' as Href); }} disabled={!canAdd || !farmerId} style={{ flex: 1 }} />
+            <Button
+              title={cartQty > 0 ? 'Go to cart' : !canAdd && inStock ? 'Max in cart' : farmerId ? 'Add to cart' : 'Choose farmer first'}
+              icon={cartQty > 0 ? 'cart-outline' : 'add-circle-outline'}
+              variant="secondary"
+              onPress={add}
+              disabled={!inStock || (cartQty === 0 && !canAdd)}
+              style={{ flex: 1 }}
+            />
+            <Button title={remaining === 0 && inStock ? 'Max in cart' : 'Buy now'} icon="flash-outline" onPress={buyNow} disabled={!canAdd || !farmerId} style={{ flex: 1 }} />
           </View>
         </BottomBar>
       }
@@ -368,17 +399,22 @@ export function StaffProductScreen() {
         <Card style={{ marginTop: spacing.md }}>
           <View style={styles.rowBetween}>
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={typography.small}>Add quantity</Text>
+              <Text style={typography.small}>Quantity in cart</Text>
               <Text style={{ fontSize: 18, fontWeight: '800', color: colors.text }}>
-                {remaining > 0 ? formatCurrency(selected.price * safeQty) : 'Maximum in cart'}
-                {remaining > 0 ? <Text style={typography.small}> · {safeQty} × {formatCurrency(selected.price)}</Text> : null}
+                {cartQty} × {formatCurrency(selected.price)}
+                <Text style={typography.small}> · {formatCurrency(selected.price * cartQty)}</Text>
               </Text>
             </View>
-            {remaining > 0 ? <Stepper value={safeQty} onChange={setQty} min={1} max={remaining} /> : null}
+            <Stepper value={cartQty} onChange={changeQty} min={0} max={maxQty} />
           </View>
           <Text style={[typography.small, { marginTop: 8, fontWeight: '700', color: cartQty > 0 ? colors.primaryDark : colors.muted }]}>
-            In cart: {cartQty} · You can add {remaining} more (of {maxQty} available)
+            {remaining} more available (of {maxQty} total stock)
           </Text>
+          {remaining === 0 ? (
+            <Text style={[typography.small, { marginTop: 6, fontWeight: '700', color: colors.warning }]}>
+              Maximum available quantity is already in your cart. Remove items to buy more.
+            </Text>
+          ) : null}
           <Text style={[typography.small, { marginTop: 8 }]}>5% bulk discount applies when subtotal crosses {formatCurrency(DISCOUNT_THRESHOLD)}. Payment is cash on delivery only.</Text>
         </Card>
       ) : null}
@@ -463,7 +499,11 @@ export function StaffCheckoutScreen({ source }: { source: 'channel_partner' | 'a
   const router = useRouter();
   const toast = useToast();
   const profile = useProfile();
-  const items = useCartStore((s) => s.items);
+  const params = useLocalSearchParams<{ express?: string }>();
+  const isExpress = params.express === '1';
+  const cartItems = useCartStore((s) => s.items);
+  const expressItem = useCartStore((s) => s.expressItem);
+  const items = isExpress ? (expressItem ? [expressItem] : []) : cartItems;
   const farmerId = useCartStore((s) => s.farmerId);
   const farmerName = useCartStore((s) => s.farmerName);
   const savedAddress = useCartStore((s) => s.deliveryAddress);
@@ -476,6 +516,7 @@ export function StaffCheckoutScreen({ source }: { source: 'channel_partner' | 'a
   const totals = computeOrderTotals(items);
 
   useEffect(() => setAddress(savedAddress), [savedAddress]);
+  useFocusEffect(useCallback(() => () => { useCartStore.getState().setExpressItem(null); }, []));
 
   if (!farmerId) return <CartContextGate />;
 
@@ -501,8 +542,12 @@ export function StaffCheckoutScreen({ source }: { source: 'channel_partner' | 'a
         villageId: savedVillage ?? undefined,
         note: note.trim() || undefined,
       });
-      useCartStore.getState().clear();
-      useCartStore.setState({ farmerId: null, farmerName: null, deliveryAddress: '', villageId: null });
+      if (isExpress) {
+        useCartStore.getState().setExpressItem(null);
+      } else {
+        useCartStore.getState().clear();
+        useCartStore.setState({ farmerId: null, farmerName: null, deliveryAddress: '', villageId: null });
+      }
       toast(`Order ${order.order_no} placed for ${farmerName ?? 'farmer'}`, 'success');
       router.replace(`/OrderDetails?id=${order.id}&placed=1` as Href);
     } catch (e) {
@@ -1280,8 +1325,18 @@ export function StaffQueriesScreen({ canResolve = true, showBack = true }: { can
             </View>
           ) : selected.resolution_note ? (
             <View style={[styles.resolutionBox, { marginTop: 10 }]}>
-              <Text style={{ fontSize: 12, fontWeight: '800', color: colors.primaryDark }}>Resolved by {selected.resolved_by_name ?? 'team'}</Text>
-              <Text style={[typography.small, { color: colors.textSoft, marginTop: 2 }]}>{selected.resolution_note}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Ionicons name="checkmark-circle" size={15} color={colors.primary} />
+                <Text style={[typography.bodyStrong, { color: colors.primaryDark }]}>
+                  Resolved by {selected.resolved_by_name ?? 'Support team'}
+                </Text>
+              </View>
+              {selected.resolved_by_role ? (
+                <View style={{ alignSelf: 'flex-start', marginTop: 5, backgroundColor: colors.card, borderRadius: radius.full, borderWidth: 1, borderColor: colors.primaryMid, paddingHorizontal: 8, paddingVertical: 2 }}>
+                  <Text style={{ fontSize: 10.5, fontWeight: '800', color: colors.primaryDark }}>{ROLE_LABELS[selected.resolved_by_role]}</Text>
+                </View>
+              ) : null}
+              <Text style={[typography.small, { color: colors.textSoft, marginTop: 6 }]}>{selected.resolution_note}</Text>
             </View>
           ) : null}
         </Card>

@@ -12,7 +12,7 @@ import {
   TopBar,
   colors,
   errorMessage,
-  generateAndShareInvoice,
+  generateAndSaveInvoice,
   useFarmerByProfile,
   useOrders,
   useProfile,
@@ -63,7 +63,8 @@ export default function FarmerOrdersScreen() {
             onPress={() => router.push(`/OrderDetails?id=${item.id}` as Href)}
             onInvoice={async (o) => {
               try {
-                await generateAndShareInvoice(o);
+                const path = await generateAndSaveInvoice(o);
+                toast(`Invoice saved to ${path}`, 'success');
               } catch (e) {
                 toast(errorMessage(e), 'error');
               }

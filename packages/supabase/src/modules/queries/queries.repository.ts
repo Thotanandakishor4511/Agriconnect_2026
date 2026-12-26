@@ -78,6 +78,7 @@ export function createQueriesRepository(sb: AgriSupabaseClient) {
           farmer_phone: fp?.phone ?? '',
           village_name: q.village_id ? villageMap.get(q.village_id)?.name ?? null : null,
           resolved_by_name: q.resolved_by ? profileMap.get(q.resolved_by)?.full_name ?? null : null,
+          resolved_by_role: q.resolved_by ? profileMap.get(q.resolved_by)?.role ?? null : null,
         };
       });
     },

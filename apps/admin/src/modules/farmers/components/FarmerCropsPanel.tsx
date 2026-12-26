@@ -43,10 +43,10 @@ export function FarmerCropsPanel({ farmer }: { farmer: FarmerDetail }) {
   };
 
   /** Removes one crop from this farmer. */
-  const removeCrop = async (id: string) => {
-    setBusy(`crop-${id}`);
+  const removeCrop = async (id: string, season: string, year: number) => {
+    setBusy(`crop-${id}-${season}-${year}`);
     try {
-      await removeFarmerCrop.mutateAsync({ farmerId: farmer.id, cropId: id });
+      await removeFarmerCrop.mutateAsync({ farmerId: farmer.id, cropId: id, season: season as Season, year });
     } catch {
       // Error toast is shown by useRemoveFarmerCrop.
     } finally {
@@ -71,8 +71,8 @@ export function FarmerCropsPanel({ farmer }: { farmer: FarmerDetail }) {
               <Sprout className="size-3.5" /> {c.name} · {c.season} {c.year}
               <button
                 type="button"
-                disabled={busy === `crop-${c.crop_id}`}
-                onClick={() => void removeCrop(c.crop_id)}
+                disabled={busy === `crop-${c.crop_id}-${c.season}-${c.year}`}
+                onClick={() => void removeCrop(c.crop_id, c.season, c.year)}
                 className="cursor-pointer rounded-full p-0.5 hover:bg-agri-200 disabled:opacity-40"
                 aria-label={`Remove ${c.name}`}
               >

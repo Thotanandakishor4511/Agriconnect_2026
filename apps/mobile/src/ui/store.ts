@@ -61,6 +61,9 @@ interface CartState {
   removeItem: (variantId: string) => void;
   setContext: (ctx: { farmerId: string | null; farmerName: string | null; deliveryAddress?: string; villageId?: string | null }) => void;
   setDelivery: (patch: { deliveryAddress?: string; villageId?: string | null }) => void;
+  /** One-off item for "Buy now" — bypasses the cart, never persisted. */
+  expressItem: CartItem | null;
+  setExpressItem: (item: CartItem | null) => void;
   clear: () => void;
 }
 
@@ -72,6 +75,7 @@ export const useCartStore = create<CartState>()(
       farmerName: null,
       deliveryAddress: '',
       villageId: null,
+      expressItem: null,
       addItem: (item) =>
         set((state) => {
           if (item.maxQty <= 0) return state;
@@ -115,14 +119,59 @@ export const useCartStore = create<CartState>()(
           };
         }),
       setDelivery: (patch) => set((state) => ({ ...state, ...patch })),
-      clear: () => set({ items: [], farmerId: null, farmerName: null, deliveryAddress: '', villageId: null }),
+      setExpressItem: (expressItem) => set({ expressItem }),
+      clear: () => set({ items: [], expressItem: null, farmerId: null, farmerName: null, deliveryAddress: '', villageId: null }),
     }),
     {
       name: 'agriconnect.cart.v1',
       storage: createJSONStorage(() => AsyncStorage),
+      // Express "Buy now" item is transient and must not survive app restarts.
+      partialize: (state) => ({
+        items: state.items,
+        farmerId: state.farmerId,
+        farmerName: state.farmerName,
+        deliveryAddress: state.deliveryAddress,
+        villageId: state.villageId,
+      }),
     },
   ),
 );
+
+export interface CartVariantInput {
+  id: string;
+  pack_size: string;
+  price: number;
+  available_qty: number;
+}
+
+/**
+ * Single entry point for adding a variant to the cart from any screen
+ * (marketplace + / −, product details stepper, Add to cart, Buy now).
+ * Always reads the live cart and caps to the variant's available stock.
+ */
+export function addVariantToCart(
+  variant: CartVariantInput,
+  product: { id: string; name: string; images?: string[] },
+  qty = 1,
+): { ok: boolean; added: number; message: string } {
+  const liveQty = useCartStore.getState().items.find((i) => i.variantId === variant.id)?.qty ?? 0;
+  const remaining = Math.max(0, variant.available_qty - liveQty);
+  if (remaining <= 0) {
+    return { ok: false, added: 0, message: `Maximum available quantity (${variant.available_qty}) is already in your cart` };
+  }
+  const added = Math.min(Math.max(1, qty), remaining);
+  useCartStore.getState().addItem({
+    variantId: variant.id,
+    productId: product.id,
+    productName: product.name,
+    packSize: variant.pack_size,
+    price: variant.price,
+    imageUrl: product.images?.[0] ?? null,
+    maxQty: variant.available_qty,
+    qty: added,
+  });
+  return { ok: true, added, message: `${added} × ${product.name} (${variant.pack_size}) added to cart` };
+}
 
 export function cartSubtotal(items: CartItem[]): number {
   return items.reduce((sum, i) => sum + i.price * i.qty, 0);

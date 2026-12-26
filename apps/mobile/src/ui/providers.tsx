@@ -39,7 +39,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
         // Drop the previous account's cached queries so the next sign-in cannot see them.
         queryClient.clear();
       }
-      if (profile?.id !== current?.id || profile?.is_active !== current?.is_active) {
+      if (JSON.stringify(profile) !== JSON.stringify(current)) {
         useAuthStore.getState().setProfile(profile);
       }
       if (!useAuthStore.getState().hydrated) useAuthStore.setState({ hydrated: true });

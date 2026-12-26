@@ -22,19 +22,23 @@ export function BrandDialog({
   const [name, setName] = useState(brand?.name ?? '');
   const [logoUrl, setLogoUrl] = useState(brand?.logo_url ?? '');
   const [error, setError] = useState<string | null>(null);
+  const [logoError, setLogoError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   /** Validates and creates/updates the brand, then notifies the parent. */
   const submit = async () => {
     if (name.trim().length < 2) {
       setError('Brand name must be at least 2 characters');
+      setLogoError(null);
       return;
     }
     if (logoUrl.trim() && !/^https?:\/\//.test(logoUrl.trim())) {
-      setError('Logo must be a valid http(s) URL');
+      setLogoError('Logo must be a valid http(s) URL');
+      setError(null);
       return;
     }
     setError(null);
+    setLogoError(null);
     setBusy(true);
     try {
       await saveBrand.mutateAsync({ id: brand?.id, name: name.trim(), logo_url: logoUrl.trim() || null });
@@ -66,11 +70,12 @@ export function BrandDialog({
         </>
       }
     >
-      <Field label="Brand name" required error={error ?? undefined}>
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. GreenGrow Agro" autoFocus error={error ?? undefined} />
+      {error ? <div className="mb-3 rounded-xl border border-danger-border bg-danger-bg px-3 py-2 text-[13px] font-semibold text-danger">{error}</div> : null}
+      <Field label="Brand name" required>
+        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. GreenGrow Agro" autoFocus />
       </Field>
-      <Field label="Logo URL (optional)">
-        <Input value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://…" />
+      <Field label="Logo URL (optional)" error={logoError ?? undefined}>
+        <Input value={logoUrl} onChange={(e) => { setLogoUrl(e.target.value); setLogoError(null); }} placeholder="https://…" error={logoError ?? undefined} />
       </Field>
     </Dialog>
   );

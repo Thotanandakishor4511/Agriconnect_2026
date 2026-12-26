@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
-import { useRouter, type Href } from 'expo-router';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import {
   Chip,
   EmptyState,
@@ -14,6 +14,7 @@ import {
   colors,
   spacing,
   typography,
+  addVariantToCart,
   useCartStore,
   useCategories,
   useDebounced,
@@ -39,6 +40,8 @@ export default function FarmerMarketScreen() {
 
   const categories = useCategories();
   const products = useProducts({ search: debounced, categoryId: categoryId || undefined, inStockOnly });
+  // Re-fetch stock whenever returning from product details or checkout.
+  useFocusEffect(useCallback(() => { void products.refetch(); }, [products.refetch]));
 
   const count = useMemo(() => products.data?.length ?? 0, [products.data]);
 
@@ -99,20 +102,8 @@ export default function FarmerMarketScreen() {
                     toast('This product is out of stock', 'error');
                     return;
                   }
-                  if (cartQty >= variant.available_qty) {
-                    toast(`Only ${variant.available_qty} available for ${variant.pack_size}`, 'error');
-                    return;
-                  }
-                  useCartStore.getState().addItem({
-                    variantId: variant.id,
-                    productId: p.id,
-                    productName: p.name,
-                    packSize: variant.pack_size,
-                    price: variant.price,
-                    imageUrl: p.images[0] ?? null,
-                    maxQty: variant.available_qty,
-                    qty: 1,
-                  });
+                  const result = addVariantToCart(variant, p, 1);
+                  if (!result.ok) toast(result.message, 'error');
                 }}
                 onDecrement={() => {
                   if (variant) useCartStore.getState().setQty(variant.id, cartQty - 1);

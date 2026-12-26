@@ -60,7 +60,7 @@ export function Screen({ children, scroll = true, refreshing = false, onRefresh,
   // bottom inset to scrollable content so buttons/cards never slide under the buttons.
   const insets = useSafeAreaInsets();
   const bottomInset = edges.includes('bottom') ? 0 : insets.bottom;
-  const bottomPad = footer ? 130 : Math.max(34, bottomInset + 24);
+  const bottomPad = footer ? 110 : Math.max(34, bottomInset + 24);
   const content = scroll ? (
     <ScrollView
       style={styles.flex}
@@ -453,6 +453,12 @@ export function SelectField({
   const styles = useThemeStyles(makeStyles);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const openedAt = useRef(0);
+  const openSheet = () => { setQuery(''); openedAt.current = Date.now(); setOpen(true); };
+  const closeSheet = () => setOpen(false);
+  // On Android, the touch that opens a Modal can land on the freshly mounted
+  // backdrop; ignore backdrop taps for a short window after opening.
+  const onBackdropPress = () => { if (Date.now() - openedAt.current > 250) closeSheet(); };
   const selected = options.find((o) => o.value === value);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -468,7 +474,7 @@ export function SelectField({
         </Text>
       ) : null}
       <Pressable
-        onPress={disabled ? undefined : () => { setQuery(''); setOpen(true); }}
+        onPress={disabled ? undefined : openSheet}
         style={[styles.inputWrap, { justifyContent: 'space-between' }, disabled && { backgroundColor: colors.neutralLight, opacity: 0.7 }, error ? { borderColor: colors.danger } : null]}
         accessibilityRole="button"
       >
@@ -479,14 +485,14 @@ export function SelectField({
         <Ionicons name="chevron-down" size={18} color={colors.muted} />
       </Pressable>
       {error ? <Text style={styles.fieldError}>{error}</Text> : hint ? <Text style={styles.fieldHint}>{hint}</Text> : null}
-      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.modalBackdrop} onPress={() => setOpen(false)}>
-          <Pressable style={styles.sheetColumn} onPress={(e) => e.stopPropagation()} accessibilityRole="dialog" accessibilityLabel={label ?? placeholder}>
+      <Modal visible={open} transparent animationType="slide" onRequestClose={closeSheet}>
+        <Pressable style={styles.modalBackdrop} onPress={onBackdropPress}>
+          <Pressable style={styles.sheetColumn} onPress={(e) => e.stopPropagation()} accessibilityLabel={label ?? placeholder}>
             <SafeAreaView edges={['bottom']} style={styles.sheet}>
               <View style={styles.sheetHandle} />
               <View style={styles.rowBetween}>
                 {label ? <Text style={[typography.h3, { marginBottom: 10 }]}>{label}</Text> : <View />}
-                <Pressable onPress={() => setOpen(false)} hitSlop={8} accessibilityLabel="Close" style={{ marginBottom: 10 }}>
+                <Pressable onPress={closeSheet} hitSlop={8} accessibilityLabel="Close" style={{ marginBottom: 10 }}>
                   <Ionicons name="close" size={20} color={colors.muted} />
                 </Pressable>
               </View>
@@ -513,7 +519,7 @@ export function SelectField({
                       disabled={o.disabled}
                       onPress={() => {
                         onChange(o.value);
-                        setOpen(false);
+                        closeSheet();
                       }}
                       style={[styles.optionRow, active && { backgroundColor: colors.primaryLight }, o.disabled && { opacity: 0.4 }]}
                     >
@@ -614,14 +620,13 @@ export function NumberField({
     <TextField
       label={label}
       value={value}
-      onChangeText={(t) => onChange(t.replace(/[^0-9.]/g, ''))}
+      onChangeText={(t) => onChange(t.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'))}
       keyboardType={'decimal-pad' as KeyboardTypeOptions}
       placeholder={placeholder}
       error={error}
       hint={hint}
       required={required}
       containerStyle={containerStyle}
-      icon={prefix === '₹' ? undefined : undefined}
       right={prefix ? <Text style={{ color: colors.muted, fontSize: 15, fontWeight: '600' }}>{prefix}</Text> : undefined}
     />
   );
@@ -631,6 +636,7 @@ export function NumberField({
 
 export function Avatar({ name, uri, size = 44, tone = 'green' }: { name: string; uri?: string | null; size?: number; tone?: 'green' | 'light' }) {
   const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [uri]);
   if (uri && !failed) {
     return (
       <Image
@@ -672,7 +678,9 @@ export function RemoteImage({
   style?: StyleProp<ImageStyle>;
   contentFit?: 'cover' | 'contain';
 }) {
-  const source = uri || FALLBACK_PRODUCT_IMAGE;
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [uri]);
+  const source = uri && !failed ? uri : FALLBACK_PRODUCT_IMAGE;
   return (
     <Image
       source={{ uri: source }}
@@ -680,6 +688,7 @@ export function RemoteImage({
       contentFit={contentFit}
       transition={200}
       cachePolicy="memory-disk"
+      onError={() => setFailed(true)}
     />
   );
 }
@@ -1003,14 +1012,8 @@ export function FAB({ icon = 'add', onPress, label, style }: { icon?: IconName; 
 
 export function BottomBar({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const styles = useThemeStyles(makeStyles);
-  const insets = useSafeAreaInsets();
-  return (
-    <View style={[styles.bottomBar, style]}>
-      <SafeAreaView edges={['bottom']} style={{ paddingBottom: Math.max(insets.bottom, 10) + 12 }}>
-        {children}
-      </SafeAreaView>
-    </View>
-  );
+  // Screen wraps footer in SafeAreaView edges={['bottom']}, so no extra safe-area here.
+  return <View style={[styles.bottomBar, style]}>{children}</View>;
 }
 
 /* ─────────────────────────── Global toast ─────────────────────────── */
@@ -1136,7 +1139,7 @@ export const makeStyles = defineStyles((c) => ({
   segmentActive: { backgroundColor: c.card, ...shadowSoft },
   segmentText: { fontSize: 13, fontWeight: '600', color: c.muted },
   fab: { position: 'absolute', right: spacing.lg, bottom: 22, height: 58, paddingHorizontal: 20, borderRadius: 29, backgroundColor: c.primaryButton, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', ...shadowFloating },
-  bottomBar: { backgroundColor: c.card, borderTopWidth: 1, borderTopColor: c.border, paddingHorizontal: spacing.lg, paddingTop: 12, shadowColor: c.shadow, shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: -6 }, elevation: 12 },
+  bottomBar: { backgroundColor: c.card, borderTopWidth: 1, borderTopColor: c.border, paddingHorizontal: spacing.lg, paddingTop: 12, paddingBottom: spacing.sm, shadowColor: c.shadow, shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: -6 }, elevation: 12 },
   toastWrap: { position: 'absolute', left: 16, right: 16, bottom: 96, alignItems: 'center' },
   toast: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, paddingVertical: 12, borderRadius: radius.md, maxWidth: 520, width: '100%', ...shadowFloating },
 }));

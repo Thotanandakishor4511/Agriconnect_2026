@@ -28,7 +28,7 @@ import {
   TopBar,
   colors,
   errorMessage,
-  generateAndShareInvoice,
+  generateAndSaveInvoice,
   radius,
   spacing,
   typography,
@@ -105,14 +105,15 @@ function FarmerOrderDetailsScreen() {
       <TopBar title={o.order_no} subtitle={formatDateTime(o.created_at)} profileId={profile.id} onBack={() => router.back()} showCart={false} />
 
       <Button
-        title="Invoice · Print / Save PDF"
+        title="Save Invoice (PDF)"
         icon="print-outline"
         variant="secondary"
         size="sm"
         style={{ marginTop: spacing.md }}
         onPress={async () => {
           try {
-            await generateAndShareInvoice(o);
+            const path = await generateAndSaveInvoice(o);
+            toast(`Invoice saved to ${path}`, 'success');
           } catch (e) {
             toast(errorMessage(e), 'error');
           }

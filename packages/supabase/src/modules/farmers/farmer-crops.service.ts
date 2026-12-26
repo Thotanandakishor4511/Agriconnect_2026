@@ -21,8 +21,8 @@ export function createFarmerCropsAdminService(sb: AgriSupabaseClient): FarmerCro
     },
 
     /** Removes a crop from a farmer. */
-    async removeCropFromFarmerById(farmerId: string, cropId: string) {
-      await repo.deleteFarmerCropLink(farmerId, cropId);
+    async removeCropFromFarmerById(farmerId: string, cropId: string, season?: Season, year?: number) {
+      await repo.deleteFarmerCropLink(farmerId, cropId, season, year);
     },
   };
 }

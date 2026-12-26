@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {Text, View} from 'react-native';
-import { useRouter, type Href } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import {
   checkoutSchema,
   computeOrderTotals,
@@ -40,7 +40,11 @@ function FarmerCheckoutScreen() {
   const toast = useToast();
   const profile = useProfile();
   const villages = useVillages();
-  const items = useCartStore((s) => s.items);
+  const params = useLocalSearchParams<{ express?: string }>();
+  const isExpress = params.express === '1';
+  const cartItems = useCartStore((s) => s.items);
+  const expressItem = useCartStore((s) => s.expressItem);
+  const items = isExpress ? (expressItem ? [expressItem] : []) : cartItems;
   const farmerId = useCartStore((s) => s.farmerId);
   const farmerName = useCartStore((s) => s.farmerName);
   const savedAddress = useCartStore((s) => s.deliveryAddress);
@@ -51,6 +55,8 @@ function FarmerCheckoutScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+
+  useFocusEffect(useCallback(() => () => { useCartStore.getState().setExpressItem(null); }, []));
 
   const villageOptions = useMemo(
     () =>
@@ -91,7 +97,8 @@ function FarmerCheckoutScreen() {
         villageId: parsed.data.village_id,
       });
       useCartStore.getState().setDelivery({ deliveryAddress: parsed.data.delivery_address.trim(), villageId: parsed.data.village_id });
-      useCartStore.getState().clear();
+      if (isExpress) useCartStore.getState().setExpressItem(null);
+      else useCartStore.getState().clear();
       toast(`Order ${order.order_no} placed!`, 'success');
       router.replace(`/OrderDetails?id=${order.id}&placed=1` as Href);
     } catch (e) {

@@ -10,6 +10,7 @@ import {
   ORDER_STATUS_LABELS,
   ORDER_STATUS_TONES,
   PAYMENT_STATUS_LABELS,
+  ROLE_LABELS,
   QUERY_STATUS_LABELS,
   QUERY_STATUS_TONES,
   STOCK_STATUS_LABELS,
@@ -456,12 +457,22 @@ export function QueryCard({ query, onPress, showFarmer = false }: { query: Query
         {showFarmer ? `${query.farmer_name} · ${query.village_name ?? '—'} · ` : ''}
         {timeAgo(query.created_at)}
       </Text>
-      {query.resolution_note ? (
+      {query.resolution_note || query.resolved_by_name ? (
         <View style={styles.resolutionBox}>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primaryDark }}>Resolution</Text>
-          <Text style={[typography.small, { color: colors.textSoft, marginTop: 2 }]} numberOfLines={3}>
-            {query.resolution_note}
-          </Text>
+          <View style={[styles.rowCenter, { gap: 6 }]}>
+            <Ionicons name="checkmark-circle" size={15} color={colors.primary} />
+            <Text style={styles.resolvedBy}>Resolved by {query.resolved_by_name ?? 'Support team'}</Text>
+          </View>
+          {query.resolved_by_role ? (
+            <View style={styles.resolvedRolePill}>
+              <Text style={styles.resolvedRoleText}>{ROLE_LABELS[query.resolved_by_role]}</Text>
+            </View>
+          ) : null}
+          {query.resolution_note ? (
+            <Text style={[typography.small, { color: colors.textSoft, marginTop: 6 }]} numberOfLines={3}>
+              {query.resolution_note}
+            </Text>
+          ) : null}
         </View>
       ) : null}
     </Card>
@@ -727,7 +738,10 @@ const makeStyles = defineStyles((c) => ({
   commissionMiniValue: { color: c.white, fontSize: 14.5, fontWeight: '800', marginTop: 2 },
   commissionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
   commissionIcon: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  resolutionBox: { marginTop: 8, backgroundColor: c.primaryLight, borderRadius: radius.sm, padding: 9 },
+  resolutionBox: { marginTop: 8, backgroundColor: c.primaryLight, borderRadius: radius.sm, padding: 10, borderWidth: 1, borderColor: c.primaryMid },
+  resolvedBy: { fontSize: 13, fontWeight: '800', color: c.primaryDark },
+  resolvedRolePill: { alignSelf: 'flex-start', marginTop: 5, backgroundColor: c.card, borderRadius: radius.full, borderWidth: 1, borderColor: c.primaryMid, paddingHorizontal: 8, paddingVertical: 2 },
+  resolvedRoleText: { fontSize: 10.5, fontWeight: '800', color: c.primaryDark },
   notifRow: { flexDirection: 'row', gap: 12, padding: 13, borderRadius: radius.lg, marginBottom: 10, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, ...shadowSoft },
   notifIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary, marginTop: 6 },

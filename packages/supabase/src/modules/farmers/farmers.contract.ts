@@ -26,5 +26,5 @@ export interface FarmersContract {
 /** Farmer-crop admin methods inside `AgriApi['admin']`. */
 export interface FarmerCropsAdminContract {
   addCropToFarmerById(farmerId: string, cropId: string, season: Season, year: number): Promise<void>;
-  removeCropFromFarmerById(farmerId: string, cropId: string): Promise<void>;
+  removeCropFromFarmerById(farmerId: string, cropId: string, season?: Season, year?: number): Promise<void>;
 }

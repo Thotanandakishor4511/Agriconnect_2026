@@ -80,8 +80,8 @@ export function useAddFarmerCrop() {
 export function useRemoveFarmerCrop() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ farmerId, cropId }: { farmerId: string; cropId: string }) =>
-      api.admin.removeCropFromFarmerById(farmerId, cropId),
+    mutationFn: ({ farmerId, cropId, season, year }: { farmerId: string; cropId: string; season?: Season; year?: number }) =>
+      api.admin.removeCropFromFarmerById(farmerId, cropId, season, year),
     onSuccess: async () => {
       await refreshFarmerQueries(queryClient);
       toast.success('Crop removed');

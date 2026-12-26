@@ -444,6 +444,7 @@ export interface QueryRow extends FarmerQuery {
   farmer_phone: string;
   village_name: string | null;
   resolved_by_name: string | null;
+  resolved_by_role: Role | null;
 }
 
 export interface ConsultationRow extends Consultation {

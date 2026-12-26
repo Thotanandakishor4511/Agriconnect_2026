@@ -106,6 +106,15 @@ export default function RegisterScreen() {
     setBanner(null);
   };
 
+  const ACCOUNT_EXISTS_MSG = 'This mobile number already has an account. Please sign in instead.';
+  const showAccountExists = () => {
+    setOtpSent(false);
+    setOtpInfo(null);
+    setBanner(ACCOUNT_EXISTS_MSG);
+    setErrors({ phone: ACCOUNT_EXISTS_MSG });
+    toast(ACCOUNT_EXISTS_MSG, 'error');
+  };
+
   /** Direct visitors (without the Login OTP redirect) must verify their number here. */
   const sendPhoneOtp = async () => {
     const parsed = phoneSchema.safeParse({ phone });
@@ -122,8 +131,7 @@ export default function RegisterScreen() {
       // Lookup does NOT create a session — avoid signing into an existing account.
       const lookup = await getApi().auth.lookupUserProfileByPhone(normalized);
       if (lookup.exists) {
-        setOtpSent(false);
-        setOtpInfo('This mobile number already has an account. Please sign in instead.');
+        showAccountExists();
         return;
       }
       setOtpCode('');
@@ -150,16 +158,14 @@ export default function RegisterScreen() {
       // Guard again before calling the OTP login endpoint.
       const lookup = await getApi().auth.lookupUserProfileByPhone(normalized);
       if (lookup.exists) {
-        setOtpSent(false);
-        setOtpInfo('This mobile number already has an account. Please sign in instead.');
+        showAccountExists();
         return;
       }
       const result = await getApi().auth.verifyPhoneOtpCode(normalized, parsed.data.code);
       if (!result.needsRegistration && result.profile) {
         // Fallback for a race: clear any session minted by the OTP endpoint.
         await getApi().auth.signOutCurrentSession().catch(() => undefined);
-        setOtpInfo('This mobile number already has an account. Please sign in instead.');
-        setOtpSent(false);
+        showAccountExists();
         return;
       }
       setPhoneVerified(true);
@@ -200,6 +206,7 @@ export default function RegisterScreen() {
         if (!map[key]) map[key] = issue.message;
       }
       setErrors(map);
+      setBanner('Please check the highlighted fields and try again.');
       return;
     }
     setErrors({});
@@ -296,7 +303,7 @@ export default function RegisterScreen() {
           icon="call-outline"
           value={phone}
           editable={!phoneVerified}
-          onChangeText={(t) => { setPhone(t.replace(/[^0-9]/g, '').slice(0, 10)); if (errors.phone) setErrors((e) => ({ ...e, phone: '' })); }}
+          onChangeText={(t) => { setPhone(t.replace(/[^0-9]/g, '').slice(0, 10)); if (errors.phone) setErrors((e) => ({ ...e, phone: '' })); if (banner) setBanner(null); }}
           placeholder="10-digit mobile number"
           keyboardType="number-pad"
           maxLength={10}

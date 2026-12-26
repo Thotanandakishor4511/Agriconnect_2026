@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {Pressable, ScrollView, Text, View} from 'react-native';
-import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
   DISCOUNT_THRESHOLD,
@@ -26,6 +26,7 @@ import {
   radius,
   spacing,
   typography,
+  addVariantToCart,
   useCartStore,
   useProduct,
   StaffProductScreen,
@@ -47,7 +48,6 @@ function FarmerProductDetailsScreen() {
   const cartItems = useCartStore((s) => s.items);
 
   const [variantId, setVariantId] = useState<string>('');
-  const [qty, setQty] = useState(1);
   const [imageIndex, setImageIndex] = useState(0);
 
   const selected: VariantWithStock | undefined = useMemo(() => {
@@ -56,12 +56,11 @@ function FarmerProductDetailsScreen() {
   }, [p, variantId]);
 
   useEffect(() => {
-    setQty(1);
-  }, [variantId]);
-
-  useEffect(() => {
     setImageIndex(0);
   }, [id]);
+
+  // Refresh live stock whenever the product screen is opened or revisited.
+  useFocusEffect(useCallback(() => { void product.refetch(); }, [product.refetch]));
 
   if (product.isLoading) {
     return (
@@ -91,18 +90,34 @@ function FarmerProductDetailsScreen() {
   const remaining = Math.max(0, maxQty - cartQty);
   const canAdd = inStock && remaining > 0;
 
-  const addToCart = (goToCart: boolean) => {
+  // Single state = cart store. + / − and Add to cart stay on the cart;
+  // Buy now uses a transient express item and never changes the cart.
+  const handleAdd = () => {
+    if (!selected) return;
+    if (cartQty > 0) {
+      router.push('/Cart' as Href);
+      return;
+    }
+    if (!inStock) {
+      toast('This pack is out of stock', 'error');
+      return;
+    }
+    const result = addVariantToCart(selected, p, 1);
+    toast(result.message, result.ok ? 'success' : 'error');
+  };
+
+  const buyNow = () => {
     if (!selected) return;
     if (!inStock) {
       toast('This pack is out of stock', 'error');
       return;
     }
-    if (remaining < 1) {
-      toast(`No more available for ${selected.pack_size}`, 'error');
+    const liveQty = useCartStore.getState().items.find((i) => i.variantId === selected.id)?.qty ?? 0;
+    if (selected.available_qty - liveQty < 1) {
+      toast(`Maximum available quantity (${selected.available_qty}) is already in your cart`, 'error');
       return;
     }
-    const safeQty = Math.min(qty, remaining);
-    useCartStore.getState().addItem({
+    useCartStore.getState().setExpressItem({
       variantId: selected.id,
       productId: p.id,
       productName: p.name,
@@ -110,11 +125,17 @@ function FarmerProductDetailsScreen() {
       price: selected.price,
       imageUrl: p.images[0] ?? null,
       maxQty: selected.available_qty,
-      qty: safeQty,
+      qty: 1,
     });
-    setQty(1);
-    toast(`${safeQty} × ${p.name} (${selected.pack_size}) added to cart`, 'success');
-    if (goToCart) router.push('/Cart' as Href);
+    router.push('/Checkout?express=1' as Href);
+  };
+
+  const changeQty = (next: number) => {
+    if (!selected) return;
+    if (next > cartQty) {
+      const result = addVariantToCart(selected, p, 1);
+      if (!result.ok) toast(result.message, 'error');
+    } else useCartStore.getState().setQty(selected.id, next);
   };
 
   return (
@@ -122,8 +143,15 @@ function FarmerProductDetailsScreen() {
       footer={
         <BottomBar>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button title={remaining === 0 && inStock ? 'Max in cart' : 'Add to cart'} icon="cart-outline" variant="secondary" onPress={() => addToCart(false)} disabled={!canAdd} style={{ flex: 1 }} />
-            <Button title="Buy now" icon="flash-outline" onPress={() => addToCart(true)} disabled={!canAdd} style={{ flex: 1 }} />
+            <Button
+              title={cartQty > 0 ? 'Go to cart' : remaining === 0 && inStock ? 'Max in cart' : 'Add to cart'}
+              icon={cartQty > 0 ? 'cart-outline' : 'add-circle-outline'}
+              variant="secondary"
+              onPress={handleAdd}
+              disabled={!inStock || (cartQty === 0 && remaining === 0)}
+              style={{ flex: 1 }}
+            />
+            <Button title={remaining === 0 && inStock ? 'Max in cart' : 'Buy now'} icon="flash-outline" onPress={buyNow} disabled={!canAdd} style={{ flex: 1 }} />
           </View>
         </BottomBar>
       }
@@ -219,17 +247,22 @@ function FarmerProductDetailsScreen() {
         <Card style={{ marginTop: spacing.md }}>
           <View style={styles.rowBetween}>
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={typography.small}>Add quantity</Text>
+              <Text style={typography.small}>Quantity in cart</Text>
               <Text style={{ fontSize: 18, fontWeight: '800', color: colors.text }}>
-                {remaining > 0 ? formatCurrency(selected.price * Math.min(qty, remaining)) : 'Maximum in cart'}
-                {remaining > 0 ? <Text style={typography.small}> · {Math.min(qty, remaining)} × {formatCurrency(selected.price)}</Text> : null}
+                {cartQty} × {formatCurrency(selected.price)}
+                <Text style={typography.small}> · {formatCurrency(selected.price * cartQty)}</Text>
               </Text>
             </View>
-            {remaining > 0 ? <Stepper value={Math.min(qty, remaining)} onChange={setQty} min={1} max={remaining} /> : null}
+            <Stepper value={cartQty} onChange={changeQty} min={0} max={maxQty} />
           </View>
           <Text style={[typography.small, { marginTop: 8, fontWeight: '700', color: cartQty > 0 ? colors.primaryDark : colors.muted }]}>
-            In cart: {cartQty} · You can add {remaining} more (of {maxQty} available)
+            {remaining} more available (of {maxQty} total stock)
           </Text>
+          {remaining === 0 ? (
+            <Text style={[typography.small, { marginTop: 6, fontWeight: '700', color: colors.warning }]}>
+              Maximum available quantity is already in your cart. Remove items to buy more.
+            </Text>
+          ) : null}
           <Text style={[typography.small, { marginTop: 8 }]}>
             <Ionicons name="pricetag-outline" size={12} color={colors.primary} /> Get 5% off when your cart subtotal crosses {formatCurrency(DISCOUNT_THRESHOLD)}.
           </Text>

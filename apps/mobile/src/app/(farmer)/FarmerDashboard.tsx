@@ -111,7 +111,7 @@ export default function FarmerDashboard() {
               <Button title="Explore marketplace" icon="storefront-outline" variant="secondary" size="sm" fullWidth={false} onPress={() => router.push('/FarmerMarket' as Href)} style={{ marginTop: 12, alignSelf: 'center' }} />
             </Card>
           ) : (
-            data.recent_orders.map((o) => <OrderCard key={o.id} order={o} onPress={() => router.push(`/OrderDetails?id=${o.id}` as Href)} />)
+            data.recent_orders.slice(0, 1).map((o) => <OrderCard key={o.id} order={o} onPress={() => router.push(`/OrderDetails?id=${o.id}` as Href)} />)
           )}
 
           <SectionTitle title="Your support team" icon="people-outline" />
@@ -123,11 +123,12 @@ export default function FarmerDashboard() {
                 subtitle={`Channel Partner · ${data.farmer.village?.name ?? ''}`}
                 right={
                   <View style={styles.callBtn}>
-                    <Ionicons name="call" size={16} color={colors.primary} onPress={() => void Linking.openURL(`tel:+91${data.channel_partner?.phone}`)} />
+                    <Ionicons name="call" size={16} color={colors.primary} />
                   </View>
                 }
-                onPress={() => void Linking.openURL(`tel:+91${data.channel_partner?.phone}`)}
+                onPress={() => void Linking.openURL(`tel:+91${data.channel_partner?.phone}`).catch(() => undefined)}
                 showChevron={false}
+                last={!data.farmer.agronomist}
               />
             ) : null}
             {data.farmer.agronomist ? (
@@ -141,7 +142,7 @@ export default function FarmerDashboard() {
                     <Ionicons name="call" size={16} color={colors.purple} />
                   </View>
                 }
-                onPress={() => void Linking.openURL(`tel:+91${data.farmer.agronomist?.phone}`)}
+                onPress={() => void Linking.openURL(`tel:+91${data.farmer.agronomist?.phone}`).catch(() => undefined)}
                 showChevron={false}
                 last
               />

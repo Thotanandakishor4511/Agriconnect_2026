@@ -182,8 +182,11 @@ export function createFarmersRepository(sb: AgriSupabaseClient) {
     },
 
     /** Removes a crop link from a farmer. */
-    async deleteFarmerCropLink(farmerId: string, cropId: string): Promise<void> {
-      await unwrap(sb.from('farmer_crops').delete().eq('farmer_id', farmerId).eq('crop_id', cropId));
+    async deleteFarmerCropLink(farmerId: string, cropId: string, season?: Season, year?: number): Promise<void> {
+      let q = sb.from('farmer_crops').delete().eq('farmer_id', farmerId).eq('crop_id', cropId);
+      if (season) q = q.eq('season', season);
+      if (year != null) q = q.eq('year', year);
+      await unwrap(q);
     },
 
     /**

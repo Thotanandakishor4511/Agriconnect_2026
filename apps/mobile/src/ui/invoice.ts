@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import * as Print from 'expo-print';
-import { shareAsync } from 'expo-sharing';
+import { Directory, File, Paths } from 'expo-file-system';
 import {
   ORDER_STATUS_LABELS,
   PAYMENT_STATUS_LABELS,
@@ -89,20 +89,28 @@ ${paid ? `<div class="box"><h2 style="margin-top:0">Payment received</h2><p>Amou
 </div></body></html>`;
 }
 
-/** Generates an A4 PDF from the invoice HTML and opens Android's save/share sheet. */
-export async function generateAndShareInvoice(order: OrderWithRelations): Promise<void> {
-  if (Platform.OS === 'web') return printInvoice(order);
+/**
+ * Generates an A4 PDF and saves it directly into the app's Invoices folder
+ * (visible in the device Files app) — no share sheet.
+ */
+export async function generateAndSaveInvoice(order: OrderWithRelations): Promise<string> {
+  if (Platform.OS === 'web') {
+    await printInvoice(order);
+    return 'print dialog';
+  }
   const html = buildInvoiceHtml(order);
   const { uri } = await Print.printToFileAsync({
     html,
     width: 595.28,
     height: 841.89,
   });
-  await shareAsync(uri, {
-    UTI: '.pdf',
-    mimeType: 'application/pdf',
-    dialogTitle: `Invoice ${invoiceNumber(order.order_no)}`,
-  });
+  const folder = new Directory(Paths.document, 'Invoices');
+  if (!folder.exists) folder.create();
+  const fileName = `Invoice_${invoiceNumber(order.order_no)}.pdf`;
+  const destination = new File(folder, fileName);
+  if (destination.exists) destination.delete();
+  await new File(uri).copy(destination);
+  return `Invoices/${fileName}`;
 }
 
 /** Opens the native print dialog directly with the invoice HTML. */
